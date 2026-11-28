@@ -94,11 +94,14 @@ function ExplorePageContent() {
     const matchesCategory =
       selectedCategory === "All" || product.category === selectedCategory;
 
-    const productGender = product.gender || "Unisex";
+    const productGender = (product.gender || "Unisex").trim().toLowerCase();
+    const activeGender = selectedGender.toLowerCase();
+
     const matchesGender =
-      selectedGender === "All" ||
-      productGender === selectedGender ||
-      (selectedGender !== "Unisex" && productGender === "Unisex");
+      activeGender === "all" ||
+      productGender === activeGender ||
+      ((activeGender === "men" || activeGender === "women") &&
+        productGender === "unisex");
 
     const matchesSearch = product.name
       .toLowerCase()
@@ -218,6 +221,7 @@ function ExplorePageContent() {
                 category={product.category}
                 price={product.price}
                 image={product.image}
+                gender={product.gender}
               />
             ))}
           </div>

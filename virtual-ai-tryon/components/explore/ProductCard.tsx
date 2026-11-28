@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -10,15 +9,21 @@ interface ProductCardProps {
   category: string;
   price: number;
   image: string;
+  gender?: string;
 }
 
 export default function ProductCard({
   id,
   name,
   category,
+  gender = "Unisex",
   price,
   image,
 }: ProductCardProps) {
+
+  const trimmedGender = gender.trim() || "Unisex";
+  const normalizedGender = trimmedGender.toLowerCase().replace(/\s+/g, "-");
+
   return (
     <article className="product-card">
       {/* Product Image and Category */}
@@ -32,6 +37,11 @@ export default function ProductCard({
             loading="eager"
           />
 
+          <span
+            className={`product-gender-badge product-gender-badge--${normalizedGender}`}
+          >
+            {trimmedGender}
+          </span>
           <span className="product-card-category">{category}</span>
         </div>
 

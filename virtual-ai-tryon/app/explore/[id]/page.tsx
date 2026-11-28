@@ -244,7 +244,19 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
         </div>
 
         <div className="product-details-info">
-          <p className="product-details-category">{product.category}</p>
+          <div className="product-details-meta">
+            <span className="product-details-category">{product.category}</span>
+            {product.gender && (
+              <span
+                className={`product-details-gender product-details-gender--${product.gender
+                  .trim()
+                  .toLowerCase()
+                  .replace(/\s+/g, "-")}`}
+              >
+                {product.gender}
+              </span>
+            )}
+          </div>
 
           <h1>{product.name}</h1>
 
@@ -264,9 +276,8 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
                   <button
                     key={size}
                     type="button"
-                    className={`product-size-btn ${
-                      selectedSize === size ? "selected" : ""
-                    }`}
+                    className={`product-size-btn ${selectedSize === size ? "selected" : ""
+                      }`}
                     onClick={() => setSelectedSize(size)}
                   >
                     {size}
@@ -277,30 +288,6 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
           )}
 
           {/* Display color options when available */}
-          {/* {product.colors && product.colors.length > 0 && (
-            <div className="product-color-section">
-              <h3>
-                Select Color
-                {selectedColor && `: ${selectedColor}`}
-              </h3>
-
-              <div className="product-color-options">
-                {product.colors.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    className={`product-color-btn ${
-                      selectedColor === color ? "selected" : ""
-                    }`}
-                    style={{ backgroundColor: color.toLowerCase() }}
-                    aria-label={`Select ${color}`}
-                    aria-pressed={selectedColor === color}
-                    onClick={() => setSelectedColor(color)}
-                  />
-                ))}
-              </div>
-            </div>
-          )} */}
           {colorOptions.length > 0 && (
             <div className="product-color-section">
               <h3>
@@ -313,9 +300,8 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
                   <button
                     key={color}
                     type="button"
-                    className={`product-color-btn ${
-                      selectedColor === color ? "selected" : ""
-                    }`}
+                    className={`product-color-btn ${selectedColor === color ? "selected" : ""
+                      }`}
                     style={{ backgroundColor: getSwatchBackground(color) }}
                     aria-label={`Select ${color}`}
                     aria-pressed={selectedColor === color}
