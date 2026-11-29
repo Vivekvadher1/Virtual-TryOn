@@ -4,27 +4,27 @@ import Link from "next/link";
 const categories = [
   {
     name: "Top",
-    image: "/images/Clothing/white-shirt.jpg",
+    image: "/images/Top.jpg",
     value: "Tops",
   },
   {
     name: "Bottom",
-    image: "/images/Clothing/black-tshirt.jpg",
+    image: "/images/Bottom.jpg",
     value: "Bottoms",
   },
   {
     name: "Dress",
-    image: "/images/Clothing/white-shirt.jpg",
+    image: "/images/Dress.jpg",
     value: "Dresses",
   },
   {
     name: "Outerwear",
-    image: "/images/Clothing/denim-jacket.jpg",
+    image: "/images/Outwear.jpg",
     value: "Outerwear",
   },
   {
     name: "Ethnic Wear",
-    image: "/images/Clothing/hoddie.jpg",
+    image: "/images/Ethnic wear.jpg",
     value: "Ethnic Wear",
   },
 ];

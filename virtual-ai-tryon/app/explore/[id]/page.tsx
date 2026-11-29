@@ -8,9 +8,9 @@ import Link from "next/link";
 import type { Product } from "@/types/product";
 import ProductNotFound from "@/components/explore/ProductNotFound";
 import { getSwatchBackground } from "@/utils/colorSwatch";
+import { getWishlistItem, toggleWishlistVariant } from "@/utils/wishlist";
 
-// Shared key used by the Product Details and Wishlist pages.
-const WISHLIST_KEY = "wishlist";
+
 
 interface ProductDetailsPageProps {
   params: Promise<{
@@ -151,38 +151,53 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
   useEffect(() => {
     if (!product) return;
 
-    const savedWishlist = localStorage.getItem(WISHLIST_KEY);
+    const existingItem = getWishlistItem(product._id);
+    setIsWishlisted(Boolean(existingItem));
 
-    const wishlistIds: string[] = savedWishlist
-      ? JSON.parse(savedWishlist)
-      : [];
+    if (existingItem?.color) {
+      setSelectedColor(existingItem.color);
+    }
+    if (existingItem?.size) {
+      setSelectedSize(existingItem.size);
+    }
 
-    setIsWishlisted(wishlistIds.includes(product._id));
   }, [product]);
 
   // Add or remove the current product from the wishlist.
+  // const toggleWishlist = () => {
+  //   if (!product) return;
+
+  //   const savedWishlist = localStorage.getItem(WISHLIST_KEY);
+
+  //   const wishlistIds: string[] = savedWishlist
+  //     ? JSON.parse(savedWishlist)
+  //     : [];
+
+  //   let updatedWishlist: string[];
+
+  //   if (wishlistIds.includes(product._id)) {
+  //     // Remove product if it already exists.
+  //     updatedWishlist = wishlistIds.filter((id) => id !== product._id);
+  //   } else {
+  //     // Add product if it is not already saved.
+  //     updatedWishlist = [...wishlistIds, product._id];
+  //   }
+
+  //   localStorage.setItem(WISHLIST_KEY, JSON.stringify(updatedWishlist));
+
+  //   setIsWishlisted(updatedWishlist.includes(product._id));
+  // };
+
   const toggleWishlist = () => {
     if (!product) return;
 
-    const savedWishlist = localStorage.getItem(WISHLIST_KEY);
+    const result = toggleWishlistVariant({
+      productId: product._id,
+      color: selectedColor,
+      size: selectedSize,
+    });
 
-    const wishlistIds: string[] = savedWishlist
-      ? JSON.parse(savedWishlist)
-      : [];
-
-    let updatedWishlist: string[];
-
-    if (wishlistIds.includes(product._id)) {
-      // Remove product if it already exists.
-      updatedWishlist = wishlistIds.filter((id) => id !== product._id);
-    } else {
-      // Add product if it is not already saved.
-      updatedWishlist = [...wishlistIds, product._id];
-    }
-
-    localStorage.setItem(WISHLIST_KEY, JSON.stringify(updatedWishlist));
-
-    setIsWishlisted(updatedWishlist.includes(product._id));
+    setIsWishlisted(result.isWishlisted);
   };
 
   // Display loading message while fetching the product.
@@ -302,7 +317,7 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
                     type="button"
                     className={`product-color-btn ${selectedColor === color ? "selected" : ""
                       }`}
-                    style={{ backgroundColor: getSwatchBackground(color) }}
+                    style={{ background: getSwatchBackground(color) }}
                     aria-label={`Select ${color}`}
                     aria-pressed={selectedColor === color}
                     onClick={() => setSelectedColor(color)}

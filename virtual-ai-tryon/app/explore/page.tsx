@@ -222,6 +222,8 @@ function ExplorePageContent() {
                 price={product.price}
                 image={product.image}
                 gender={product.gender}
+                colors={product.colors}
+                colorVariants={product.colorVariants}
               />
             ))}
           </div>

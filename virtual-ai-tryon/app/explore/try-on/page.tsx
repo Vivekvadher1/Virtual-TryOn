@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, Suspense, useEffect, useMemo } from "react";
+import { useState, Suspense, useEffect, useMemo, useCallback } from "react";
 import type { Product } from "@/types/product";
 import {
   ALL_VIRTUAL_MODELS,
@@ -12,12 +12,21 @@ import {
   VirtualModel,
 } from "@/src/constant/VIrtualModels";
 import {
+  clearTryOnHistory,
+  readTryOnHistory,
+  saveTryOnHistoryItem,
+  type TryOnHistoryItem,
+} from "@/utils/TryOnHistory";
+import { getSwatchBackground } from "@/utils/colorSwatch";
+import {
   FiCamera,
   FiChevronLeft,
   FiChevronRight,
   FiChevronsLeft,
   FiDownload,
   FiPlus,
+  FiRefreshCw,
+  FiTrash2,
 } from "react-icons/fi";
 import { HiOutlineLightBulb, HiOutlineSparkles } from "react-icons/hi";
 
@@ -32,8 +41,8 @@ function normalizeImageUrl(url: string): string {
 function TryOnContent() {
   const searchParams = useSearchParams();
   const productId = searchParams.get("productId");
-  const selectedSize = searchParams.get("size");
-  const selectedColor = searchParams.get("color");
+  const sizeFromQuery = searchParams.get("size");
+  const colorFromQuery = searchParams.get("color");
 
   const [selectedMode, setSelectedMode] = useState<"personal" | "virtual">(
     "personal",
@@ -45,6 +54,12 @@ function TryOnContent() {
     string | null
   >(null);
 
+  const [selectedSize, setSelectedSize] = useState<string | null>(sizeFromQuery);
+  const [selectedColor, setSelectedColor] = useState<string | null>(
+    colorFromQuery,
+  );
+
+  const [lastUploadedFile, setLastUploadedFile] = useState<File | null>(null);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [uploadedPhotoUrl, setUploadedPhotoUrl] = useState<string | null>(null);
   const [uploadedPhotoPublicId, setUploadedPhotoPublicId] = useState<
@@ -55,19 +70,34 @@ function TryOnContent() {
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationMessage, setGenerationMessage] = useState("");
+  const [generationError, setGenerationError] = useState("");
   const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(
     null,
   );
+  const [tryOnHistory, setTryOnHistory] = useState<TryOnHistoryItem[]>([]);
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [productLoading, setProductLoading] = useState(true);
   const [productError, setProductError] = useState("");
+  const [productReloadTick, setProductReloadTick] = useState(0);
 
   const currentModels = VIRTUAL_MODELS[selectedModelGender];
   const activeModel = currentModels[modelIndex] ?? currentModels[0];
   const selectedVirtualModelDetails = ALL_VIRTUAL_MODELS.find(
     (m) => m.id === selectedVirtualModel,
   );
+
+  useEffect(() => {
+    setSelectedSize(sizeFromQuery);
+  }, [sizeFromQuery]);
+
+  useEffect(() => {
+    setSelectedColor(colorFromQuery);
+  }, [colorFromQuery]);
+
+  useEffect(() => {
+    setTryOnHistory(readTryOnHistory());
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -95,7 +125,40 @@ function TryOnContent() {
         if (!res.ok || !data.success || !data.data) {
           throw new Error(data.message || "Unable to find this product.");
         }
-        setSelectedProduct(data.data as Product);
+
+        const loadedProduct = data.data as Product;
+        setSelectedProduct(loadedProduct);
+
+        const variantColors =
+          loadedProduct.colorVariants?.map((v) => v.color.trim()) ?? [];
+        const fallbackColors = loadedProduct.colors?.map((c) => c.trim()) ?? [];
+        const seenColors = new Set<string>();
+        const allColors: string[] = [];
+
+        for (const c of [...variantColors, ...fallbackColors]) {
+          if (!c) continue;
+          const key = c.toLowerCase();
+          if (!seenColors.has(key)) {
+            seenColors.add(key);
+            allColors.push(c);
+          }
+        }
+
+        setSelectedColor((prev) => {
+          if (prev) {
+            const exactOrCaseMatch = allColors.find(
+              (c) => c.toLowerCase() === prev.trim().toLowerCase(),
+            );
+            if (exactOrCaseMatch) return exactOrCaseMatch;
+          }
+          return allColors[0] ?? null;
+        });
+
+        setSelectedSize((prev) => {
+          if (!loadedProduct.sizes?.length) return prev;
+          if (prev && loadedProduct.sizes.includes(prev)) return prev;
+          return loadedProduct.sizes[0] ?? null;
+        });
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
         setProductError(
@@ -107,7 +170,7 @@ function TryOnContent() {
     })();
 
     return () => controller.abort();
-  }, [productId]);
+  }, [productId, productReloadTick]);
 
   // Match the selected color against colorVariants first, with safe fallback.
   const activeVariant = useMemo(() => {
@@ -126,20 +189,29 @@ function TryOnContent() {
   }, [selectedProduct, selectedColor]);
 
   const activeGarmentImage = useMemo(() => {
-    const rawUrl = activeVariant?.image ?? selectedProduct?.image ?? null;
-    return rawUrl ? normalizeImageUrl(rawUrl) : null;
+    const rawUrl = activeVariant?.image ?? selectedProduct?.image ?? "";
+    return rawUrl ? normalizeImageUrl(rawUrl) : "";
   }, [activeVariant, selectedProduct]);
 
   const displayColor = selectedColor || activeVariant?.color || "Not selected";
 
   const availableColors = useMemo(() => {
     const fromVariants =
-      selectedProduct?.colorVariants?.map((v) =>
-        v.color.trim().toLowerCase(),
-      ) ?? [];
-    const fromColors =
-      selectedProduct?.colors?.map((c) => c.trim().toLowerCase()) ?? [];
-    return Array.from(new Set([...fromVariants, ...fromColors]));
+      selectedProduct?.colorVariants?.map((v) => v.color.trim()) ?? [];
+    const fromColors = selectedProduct?.colors?.map((c) => c.trim()) ?? [];
+    const seen = new Set<string>();
+    const unique: string[] = [];
+
+    for (const color of [...fromVariants, ...fromColors]) {
+      if (!color) continue;
+      const key = color.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push(color);
+      }
+    }
+
+    return unique;
   }, [selectedProduct]);
 
   const requiresSize = Boolean(selectedProduct?.sizes?.length);
@@ -151,7 +223,9 @@ function TryOnContent() {
     !requiresColor ||
     Boolean(
       selectedColor &&
-      availableColors.includes(selectedColor.trim().toLowerCase()),
+      availableColors.some(
+        (c) => c.toLowerCase() === selectedColor.trim().toLowerCase(),
+      ),
     );
 
   const sourceReady =
@@ -167,11 +241,13 @@ function TryOnContent() {
     ? { label: "Generating your Try-On...", cls: "generating" }
     : generatedImageUrl
       ? { label: "Try-On ready", cls: "ready" }
-      : generationMessage
-        ? { label: "Notice", cls: "prepared" }
-        : isReadyToGenerate
-          ? { label: "Ready to generate", cls: "ready" }
-          : { label: "Waiting for required details", cls: "waiting" };
+      : generationError
+        ? { label: "Generation failed", cls: "waiting" }
+        : generationMessage
+          ? { label: "Notice", cls: "prepared" }
+          : isReadyToGenerate
+            ? { label: "Ready to generate", cls: "ready" }
+            : { label: "Waiting for required details", cls: "waiting" };
 
   const validationErrors = [
     selectedMode === "personal" && !uploadedImage
@@ -190,38 +266,24 @@ function TryOnContent() {
 
   const clearUploadedPhoto = () => {
     if (uploadedImage) URL.revokeObjectURL(uploadedImage);
+    setLastUploadedFile(null);
     setUploadedImage(null);
     setUploadedPhotoUrl(null);
     setUploadedPhotoPublicId(null);
     setPhotoUploadError("");
     setGenerationMessage("");
+    setGenerationError("");
   };
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      setPhotoUploadError("Only JPG, PNG and WEBP images are allowed!");
-      return;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      setPhotoUploadError("Image size must not exceed 5 MB.");
-      return;
-    }
-
-    if (uploadedImage) URL.revokeObjectURL(uploadedImage);
-    setUploadedImage(URL.createObjectURL(file));
-    setUploadedPhotoUrl(null);
-    setUploadedPhotoPublicId(null);
-    setPhotoUploadError("");
-    setGenerationMessage("");
-
+  const uploadPhotoFile = useCallback(async (file: File) => {
     const formData = new FormData();
     formData.append("photo", file);
 
     try {
       setIsUploadingPhoto(true);
+      setPhotoUploadError("");
+      setGenerationError("");
+
       const res = await fetch(`${API_BASE}/api/upload/user-photo`, {
         method: "POST",
         body: formData,
@@ -239,6 +301,36 @@ function TryOnContent() {
     } finally {
       setIsUploadingPhoto(false);
     }
+  }, []);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setPhotoUploadError("Only JPG, PNG and WEBP images are allowed!");
+      return;
+    }
+    if (file.size > MAX_FILE_SIZE) {
+      setPhotoUploadError("Image size must not exceed 5 MB.");
+      return;
+    }
+
+    if (uploadedImage) URL.revokeObjectURL(uploadedImage);
+    setLastUploadedFile(file);
+    setUploadedImage(URL.createObjectURL(file));
+    setUploadedPhotoUrl(null);
+    setUploadedPhotoPublicId(null);
+    setPhotoUploadError("");
+    setGenerationMessage("");
+    setGenerationError("");
+
+    await uploadPhotoFile(file);
+  };
+
+  const handleRetryPhotoUpload = async () => {
+    if (!lastUploadedFile || isUploadingPhoto) return;
+    await uploadPhotoFile(lastUploadedFile);
   };
 
   const handleGenerateTryOn = async () => {
@@ -257,6 +349,7 @@ function TryOnContent() {
 
     setIsGenerating(true);
     setGenerationMessage("");
+    setGenerationError("");
     setGeneratedImageUrl(null);
 
     try {
@@ -273,12 +366,30 @@ function TryOnContent() {
       if (!res.ok || !data.success || !data.imageUrl) {
         throw new Error(data.message || "Virtual Try-On generation failed.");
       }
-      setGeneratedImageUrl(data.imageUrl);
+      const normalizedResultUrl = normalizeImageUrl(data.imageUrl);
+      setGeneratedImageUrl(normalizedResultUrl);
       setGenerationMessage(
         "Your virtual try-on has been generated successfully!",
       );
+
+      const updatedHistory = saveTryOnHistoryItem({
+        productId: selectedProduct._id,
+        productName: selectedProduct.name,
+        productCategory: selectedProduct.category,
+        price: selectedProduct.price,
+        color: displayColor !== "Not selected" ? displayColor : null,
+        size: selectedSize || null,
+        garmentImageUrl: activeGarmentImage,
+        sourceMode: selectedMode,
+        sourceLabel:
+          selectedMode === "personal"
+            ? "Personal Photo"
+            : (selectedVirtualModelDetails?.id ?? "AI Virtual Model"),
+        resultImageUrl: normalizedResultUrl,
+      });
+      setTryOnHistory(updatedHistory);
     } catch (err) {
-      setGenerationMessage(
+      setGenerationError(
         err instanceof Error
           ? err.message
           : "Something went wrong while generating your Try-On.",
@@ -294,6 +405,7 @@ function TryOnContent() {
     setSelectedVirtualModel(null);
     setModelIndex(0);
     setGeneratedImageUrl(null);
+    setGenerationError("");
   };
 
   const handleDownloadResult = async () => {
@@ -310,8 +422,13 @@ function TryOnContent() {
       a.remove();
       URL.revokeObjectURL(url);
     } catch {
-      alert("Unable to download the image. Please try again.");
+      setGenerationError("Unable to download the image. Please try again.");
     }
+  };
+
+  const handleClearHistory = () => {
+    clearTryOnHistory();
+    setTryOnHistory([]);
   };
 
   const previewImageSrc =
@@ -361,7 +478,7 @@ function TryOnContent() {
             </div>
           ) : selectedProduct ? (
             <div className="selected-product-card">
-              {activeGarmentImage && (
+              {activeGarmentImage !== "" && (
                 <Image
                   key={activeGarmentImage}
                   src={activeGarmentImage}
@@ -379,8 +496,73 @@ function TryOnContent() {
                 <h3>{selectedProduct.name}</h3>
                 <p>{selectedProduct.category}</p>
                 <h4>₹{selectedProduct.price.toLocaleString("en-IN")}</h4>
-                <p>Selected Size: {selectedSize || "Not selected"}</p>
-                <p>Selected Color: {displayColor}</p>
+
+                {availableColors.length > 0 && (
+                  <div className="try-on-inline-switcher">
+                    <span className="try-on-inline-label">
+                      Color: <strong>{displayColor}</strong>
+                    </span>
+                    <div
+                      className="try-on-color-swatches"
+                      role="group"
+                      aria-label="Switch product color"
+                    >
+                      {availableColors.map((color) => {
+                        const isActive =
+                          selectedColor?.trim().toLowerCase() ===
+                          color.toLowerCase();
+                        return (
+                          <button
+                            key={color}
+                            type="button"
+                            className={`try-on-color-swatch ${isActive ? "active" : ""}`}
+                            style={{ background: getSwatchBackground(color) }}
+                            title={color}
+                            aria-label={`Select color ${color}`}
+                            aria-pressed={isActive}
+                            disabled={isGenerating}
+                            onClick={() => {
+                              setSelectedColor(color);
+                              setGenerationError("");
+                            }}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {selectedProduct.sizes && selectedProduct.sizes.length > 0 && (
+                  <div className="try-on-inline-switcher">
+                    <span className="try-on-inline-label">
+                      Size: <strong>{selectedSize || "Not selected"}</strong>
+                    </span>
+                    <div
+                      className="try-on-size-pills"
+                      role="group"
+                      aria-label="Switch product size"
+                    >
+                      {selectedProduct.sizes.map((size) => {
+                        const isActive = selectedSize === size;
+                        return (
+                          <button
+                            key={size}
+                            type="button"
+                            className={`try-on-size-pill ${isActive ? "active" : ""}`}
+                            aria-pressed={isActive}
+                            disabled={isGenerating}
+                            onClick={() => {
+                              setSelectedSize(size);
+                              setGenerationError("");
+                            }}
+                          >
+                            {size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -389,9 +571,20 @@ function TryOnContent() {
                 {productError ||
                   "No product selected. Please choose a product first."}
               </p>
-              <Link href="/explore" className="upload-photo-btn">
-                Browse Products
-              </Link>
+              <div className="photo-action-buttons">
+                {productId && (
+                  <button
+                    type="button"
+                    className="upload-photo-btn"
+                    onClick={() => setProductReloadTick((t) => t + 1)}
+                  >
+                    <FiRefreshCw aria-hidden="true" /> Retry Loading
+                  </button>
+                )}
+                <Link href="/explore" className="remove-photo-btn">
+                  Browse Products
+                </Link>
+              </div>
             </div>
           )}
         </div>
@@ -430,6 +623,15 @@ function TryOnContent() {
                     </p>
                   )}
                   <div className="photo-action-buttons">
+                    {!uploadedPhotoUrl && !isUploadingPhoto && lastUploadedFile && (
+                      <button
+                        type="button"
+                        className="upload-photo-btn"
+                        onClick={handleRetryPhotoUpload}
+                      >
+                        Retry Upload
+                      </button>
+                    )}
                     <label htmlFor="photo-upload" className="upload-photo-btn">
                       Change Photo
                     </label>
@@ -613,6 +815,8 @@ function TryOnContent() {
               <span className="try-on-spinner" />
               Generating your virtual try-on...
             </>
+          ) : generationError ? (
+            "Retry Generate Try-On"
           ) : (
             "Generate Try-On"
           )}
@@ -627,16 +831,12 @@ function TryOnContent() {
           Reset Try-On
         </button>
 
+        {generationError && (
+          <p className="try-on-validation-message">{generationError}</p>
+        )}
+
         {generationMessage && (
-          <p
-            className={
-              generatedImageUrl
-                ? "generation-success-message"
-                : "try-on-validation-message"
-            }
-          >
-            {generationMessage}
-          </p>
+          <p className="generation-success-message">{generationMessage}</p>
         )}
 
         {validationErrors.map((msg) => (
@@ -717,6 +917,52 @@ function TryOnContent() {
             : "Generate your virtual try-on first to download the result."}
         </p>
       </div>
+
+      {tryOnHistory.length > 0 && (
+        <section className="try-on-history-section">
+          <div className="try-on-history-header">
+            <h2>Recent Try-Ons</h2>
+            <button
+              type="button"
+              className="clear-history-btn"
+              onClick={handleClearHistory}
+            >
+              <FiTrash2 aria-hidden="true" /> Clear History
+            </button>
+          </div>
+
+          <div className="try-on-history-grid">
+            {tryOnHistory.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="try-on-history-card"
+                onClick={() => {
+                  setGeneratedImageUrl(item.resultImageUrl);
+                  setGenerationError("");
+                  setGenerationMessage(
+                    `Loaded saved try-on for ${item.productName}${item.color ? ` (${item.color})` : ""}.`,
+                  );
+                }}
+              >
+                <img
+                  src={item.resultImageUrl}
+                  alt={`${item.productName} try-on`}
+                  className="try-on-history-thumb"
+                />
+                <div className="try-on-history-meta">
+                  <strong>{item.productName}</strong>
+                  <span>
+                    {[item.color, item.size, item.sourceLabel]
+                      .filter(Boolean)
+                      .join(" • ")}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }
