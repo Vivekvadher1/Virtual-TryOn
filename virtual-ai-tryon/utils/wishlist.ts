@@ -1,4 +1,5 @@
 export const WISHLIST_KEY = "wishlist";
+export const WISHLIST_UPDATED_EVENT = "wishlistUpdated";
 
 export interface WishlistItem {
     productId: string;
@@ -8,6 +9,26 @@ export interface WishlistItem {
 }
 
 type StoredWishlistEntry = string | WishlistItem;
+
+function notifyWishlistUpdated(items: WishlistItem[]): void {
+    if (typeof window === "undefined") return;
+    window.dispatchEvent(
+        new CustomEvent<WishlistItem[]>(WISHLIST_UPDATED_EVENT, {
+            detail: items,
+        }),
+    );
+}
+
+export function writeWishlist(items: WishlistItem[]): boolean {
+    if (typeof window === "undefined") return false;
+    try {
+        localStorage.setItem(WISHLIST_KEY, JSON.stringify(items));
+        notifyWishlistUpdated(items);
+        return true;
+    } catch {
+        return false;
+    }
+}
 
 export function readWishlist(): WishlistItem[] {
     if (typeof window === "undefined") return [];
@@ -69,7 +90,7 @@ export function toggleWishlistVariant(params: {
             ...current,
         ];
 
-    localStorage.setItem(WISHLIST_KEY, JSON.stringify(nextItems));
+    writeWishlist(nextItems);
     return { items: nextItems, isWishlisted: !exists };
 }
 
@@ -77,6 +98,6 @@ export function removeWishlistItem(productId: string): WishlistItem[] {
     const nextItems = readWishlist().filter(
         (item) => item.productId !== productId,
     );
-    localStorage.setItem(WISHLIST_KEY, JSON.stringify(nextItems));
+    writeWishlist(nextItems);
     return nextItems;
 }

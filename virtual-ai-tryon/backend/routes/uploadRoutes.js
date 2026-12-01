@@ -11,18 +11,22 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
+// Cloudinary folders matching the existing folder names.
 const CATEGORY_FOLDERS = {
-  clothing: "virtual-ai-tryon/products/clothing",
-  shoes: "virtual-ai-tryon/products/shoes",
-  bags: "virtual-ai-tryon/products/bags",
-  accessories: "virtual-ai-tryon/products/accessories",
+  tops: "virtual-ai-tryon/products/Top",
+  bottoms: "virtual-ai-tryon/products/Bottom",
+  dresses: "virtual-ai-tryon/products/Dress",
+  outerwear: "virtual-ai-tryon/products/Outwear",
+  "ethnic wear": "virtual-ai-tryon/products/Ethnicwear",
 };
 
+// Resolve the correct Cloudinary folder from the product category.
 function resolveCloudinaryFolder(categoryInput) {
-  const normalized = String(categoryInput || "clothing")
+  const normalized = String(categoryInput || "tops")
     .trim()
     .toLowerCase();
-  return CATEGORY_FOLDERS[normalized] || CATEGORY_FOLDERS.clothing;
+
+  return CATEGORY_FOLDERS[normalized] || CATEGORY_FOLDERS.tops;
 }
 
 const storage = multer.diskStorage({

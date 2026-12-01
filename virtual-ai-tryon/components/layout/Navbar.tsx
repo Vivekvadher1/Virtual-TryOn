@@ -5,42 +5,32 @@ import Link from "next/link";
 import { IoMdClose } from "react-icons/io";
 import { RxHamburgerMenu } from "react-icons/rx";
 import { GiNestedHearts } from "react-icons/gi";
-
-const WISHLIST_KEY = "wishlist";
-export const WISHLIST_UPDATED_EVENT = "wishlistUpdated";
+import { readWishlist, WISHLIST_UPDATED_EVENT } from "@/utils/wishlist";
 
 function getWishlistCount(): number {
   if (typeof window === "undefined") return 0;
-
-  try {
-    const raw = localStorage.getItem(WISHLIST_KEY);
-    if (!raw) return 0;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.length : 0;
-  } catch {
-    return 0;
-  }
+  return readWishlist().length;
 }
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  // const [wishlistCount, setWishlistCount] = useState(0);
+  const [wishlistCount, setWishlistCount] = useState(0);
 
-  // useEffect(() => {
-  //   setWishlistCount(getWishlistCount());
+  useEffect(() => {
+    const syncCount = () => {
+      setWishlistCount(getWishlistCount());
+    };
 
-  //   const handleSync = () => {
-  //     setWishlistCount(getWishlistCount());
-  //   };
+    syncCount();
 
-  //   window.addEventListener(WISHLIST_UPDATED_EVENT, handleSync);
-  //   window.addEventListener("storage", handleSync);
+    window.addEventListener(WISHLIST_UPDATED_EVENT, syncCount);
+    window.addEventListener("storage", syncCount);
 
-  //   return () => {
-  //     window.removeEventListener(WISHLIST_UPDATED_EVENT, handleSync);
-  //     window.removeEventListener("storage", handleSync);
-  //   };
-  // }, []);
+    return () => {
+      window.removeEventListener(WISHLIST_UPDATED_EVENT, syncCount);
+      window.removeEventListener("storage", syncCount);
+    };
+  }, []);
 
   return (
     <nav className="navbar">
@@ -70,14 +60,23 @@ export default function Navbar() {
           About
         </Link>
 
-        <Link href="/wishlist" onClick={() => setMenuOpen(false)}>
+        <Link
+          className="wishlist-nav-link"
+          href="/wishlist"
+          onClick={() => setMenuOpen(false)}
+        >
           <span className="wishlist-label">
-            <GiNestedHearts className="wishlist-icon" />
+            <GiNestedHearts className="wishlist-icon" aria-hidden="true" />
             <span>Wishlist</span>
           </span>
-          {/* {wishlistCount > 0 && (
-            <span className="wishlist-count">{wishlistCount}</span>
-          )} */}
+          {wishlistCount > 0 && (
+            <span
+              className="wishlist-count"
+              aria-label={`${wishlistCount} saved items`}
+            >
+              {wishlistCount}
+            </span>
+          )}
         </Link>
 
         <Link

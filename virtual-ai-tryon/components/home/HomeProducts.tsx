@@ -72,6 +72,9 @@ export default function HomeProducts() {
                 category={product.category}
                 price={product.price}
                 image={product.image}
+                gender={product.gender}
+                colors={product.colors}
+                colorVariants={product.colorVariants}
               />
             ))}
           </div>
