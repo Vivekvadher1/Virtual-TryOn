@@ -1,35 +1,69 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const Product = require("../models/product");
+const cloudinary = require("../config/cloudinary");
 
 const router = express.Router();
 
-router.get("/", async (req, res) => {
+// Helper: delete an image from Cloudinary safely
+async function destroyCloudinaryAsset(publicId) {
+  if (!publicId) return;
   try {
-    const products = await Product.find();
+    await cloudinary.uploader.destroy(publicId);
+  } catch (error) {
+    console.error(
+      `Failed to delete Cloudinary asset (${publicId}):`,
+      error.message,
+    );
+  }
+}
 
-    res.status(200).json({
+// GET /api/products
+// Supports optional ?category=, ?gender=, ?search=, ?sort=
+router.get("/", async (req, res, next) => {
+  try {
+    const { category, gender, search, sort } = req.query;
+    const filter = {};
+
+    if (category && category !== "All") {
+      filter.category = category;
+    }
+
+    if (gender && gender !== "All") {
+      filter.gender = gender;
+    }
+
+    if (typeof search === "string" && search.trim()) {
+      const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { name: { $regex: escaped, $options: "i" } },
+        { description: { $regex: escaped, $options: "i" } },
+        { category: { $regex: escaped, $options: "i" } },
+      ];
+    }
+
+    let sortOption = { createdAt: -1 };
+    if (sort === "price-asc") sortOption = { price: 1 };
+    if (sort === "price-desc") sortOption = { price: -1 };
+    if (sort === "newest") sortOption = { createdAt: -1 };
+
+    const products = await Product.find(filter).sort(sortOption);
+
+    return res.status(200).json({
       success: true,
       count: products.length,
       data: products,
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Failed to fetch products",
-      error: error.message,
-    });
+    next(error);
   }
 });
 
 // GET /api/products/:id
-// Fetch a single product using its MongoDB ID.
-router.get("/:id", async (req, res) => {
+router.get("/:id", async (req, res, next) => {
   try {
-    // Extract the product ID from the URL.
     const { id } = req.params;
 
-    // Check whether the ID is a valid MongoDB ObjectId.
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({
         success: false,
@@ -37,10 +71,8 @@ router.get("/:id", async (req, res) => {
       });
     }
 
-    // Find the product using its MongoDB ID.
     const product = await Product.findById(id);
 
-    // Check whether the product exists.
     if (!product) {
       return res.status(404).json({
         success: false,
@@ -48,25 +80,18 @@ router.get("/:id", async (req, res) => {
       });
     }
 
-    // Return the requested product.
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: product,
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Failed to fetch product",
-      error: error.message,
-    });
+    next(error);
   }
 });
 
 // POST /api/products
-// Receive product information and save it in MongoDB.
-router.post("/", async (req, res) => {
+router.post("/", async (req, res, next) => {
   try {
-    // Extract product information from the request body.
     const {
       name,
       category,
@@ -80,7 +105,6 @@ router.post("/", async (req, res) => {
       colorVariants,
     } = req.body;
 
-    // Create a new product document using the Product model.
     const newProduct = await Product.create({
       name,
       category,
@@ -94,19 +118,135 @@ router.post("/", async (req, res) => {
       colorVariants,
     });
 
-    // Send a success response with the newly created product.
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Product created successfully",
       data: newProduct,
     });
   } catch (error) {
-    // Handle validation errors and other database errors.
-    res.status(400).json({
-      success: false,
-      message: "Failed to create product",
-      error: error.message,
+    next(error);
+  }
+});
+
+// PUT /api/products/:id
+// Update product fields or colorVariants and remove replaced Cloudinary images
+router.put("/:id", async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product ID",
+      });
+    }
+
+    const existing = await Product.findById(id);
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
+
+    const allowedFields = [
+      "name",
+      "category",
+      "price",
+      "image",
+      "imagePublicId",
+      "description",
+      "sizes",
+      "colors",
+      "gender",
+      "colorVariants",
+    ];
+
+    const updates = {};
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updates[field] = req.body[field];
+      }
+    }
+
+    // Track old Cloudinary assets that are no longer referenced
+    const assetsToDelete = [];
+    if (
+      updates.imagePublicId &&
+      existing.imagePublicId &&
+      updates.imagePublicId !== existing.imagePublicId
+    ) {
+      assetsToDelete.push(existing.imagePublicId);
+    }
+
+    if (Array.isArray(updates.colorVariants)) {
+      const nextIds = new Set(
+        updates.colorVariants.map((v) => v.imagePublicId).filter(Boolean),
+      );
+      for (const oldVariant of existing.colorVariants || []) {
+        if (
+          oldVariant.imagePublicId &&
+          !nextIds.has(oldVariant.imagePublicId)
+        ) {
+          assetsToDelete.push(oldVariant.imagePublicId);
+        }
+      }
+    }
+
+    const updatedProduct = await Product.findByIdAndUpdate(id, updates, {
+      new: true,
+      runValidators: true,
     });
+
+    await Promise.all(assetsToDelete.map(destroyCloudinaryAsset));
+
+    return res.status(200).json({
+      success: true,
+      message: "Product updated successfully",
+      data: updatedProduct,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// DELETE /api/products/:id
+// Delete product from MongoDB and clean up all associated Cloudinary images
+router.delete("/:id", async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product ID",
+      });
+    }
+
+    const product = await Product.findByIdAndDelete(id);
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
+
+    const publicIds = new Set();
+    if (product.imagePublicId) publicIds.add(product.imagePublicId);
+    for (const variant of product.colorVariants || []) {
+      if (variant.imagePublicId) publicIds.add(variant.imagePublicId);
+    }
+
+    await Promise.all([...publicIds].map(destroyCloudinaryAsset));
+
+    return res.status(200).json({
+      success: true,
+      message: "Product and associated images deleted successfully",
+      data: { id: product._id },
+    });
+  } catch (error) {
+    next(error);
   }
 });
 

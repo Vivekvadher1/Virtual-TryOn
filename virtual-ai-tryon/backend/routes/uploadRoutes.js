@@ -20,7 +20,8 @@ const CATEGORY_FOLDERS = {
   "ethnic wear": "virtual-ai-tryon/products/Ethnicwear",
 };
 
-// Resolve the correct Cloudinary folder from the product category.
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
 function resolveCloudinaryFolder(categoryInput) {
   const normalized = String(categoryInput || "tops")
     .trim()
@@ -34,37 +35,35 @@ const storage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
-    const safeName = file.originalname.replace(/\s+/g, "-");
+    const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, "-");
     cb(null, `${Date.now()}-${safeName}`);
   },
 });
 
-const upload = multer({
+function imageFileFilter(req, file, cb) {
+  if (ALLOWED_IMAGE_TYPES.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    const error = new Error("Only JPG, PNG, and WEBP images are allowed!");
+    error.statusCode = 400;
+    cb(error, false);
+  }
+}
+
+const productImageUpload = multer({
   storage,
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith("image/")) {
-      cb(null, true);
-    } else {
-      cb(new Error("Only image files are allowed!"), false);
-    }
+  limits: {
+    fileSize: 5 * 1024 * 1024,
   },
+  fileFilter: imageFileFilter,
 });
 
-// Separate upload configuration for user Try-On photos.
 const userPhotoUpload = multer({
   storage,
   limits: {
-    fileSize: 5 * 1024 * 1024, // Maximum 5 MB
+    fileSize: 5 * 1024 * 1024,
   },
-  fileFilter: (req, file, cb) => {
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-
-    if (allowedTypes.includes(file.mimetype)) {
-      cb(null, true);
-    } else {
-      cb(new Error("Only JPG, PNG, and WEBP images are allowed!"), false);
-    }
-  },
+  fileFilter: imageFileFilter,
 });
 
 async function removeTempFile(filePath) {
@@ -76,65 +75,51 @@ async function removeTempFile(filePath) {
   }
 }
 
-router.post("/image", upload.single("image"), async (req, res) => {
-  const tempFilePath = req.file?.path;
+router.post(
+  "/image",
+  productImageUpload.single("image"),
+  async (req, res, next) => {
+    const tempFilePath = req.file?.path;
 
-  try {
-    if (!req.file) {
-      return res.status(400).json({
-        success: false,
-        message: "Please select an image.",
+    try {
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: "Please select an image.",
+        });
+      }
+
+      const folder = resolveCloudinaryFolder(req.body?.category);
+
+      const result = await cloudinary.uploader.upload(tempFilePath, {
+        folder,
       });
+
+      await removeTempFile(tempFilePath);
+
+      return res.status(200).json({
+        success: true,
+        message: "Image uploaded successfully!",
+        folder,
+        image: {
+          url: result.secure_url,
+          public_id: result.public_id,
+        },
+      });
+    } catch (error) {
+      await removeTempFile(tempFilePath);
+      next(error);
     }
-
-    const folder = resolveCloudinaryFolder(req.body?.category);
-
-    const result = await cloudinary.uploader.upload(tempFilePath, {
-      folder,
-    });
-
-    await removeTempFile(tempFilePath);
-
-    return res.status(200).json({
-      success: true,
-      message: "Image uploaded successfully!",
-      folder,
-      image: {
-        url: result.secure_url,
-        public_id: result.public_id,
-      },
-    });
-  } catch (error) {
-    console.log("========== CLOUDINARY ERROR ==========");
-    console.dir(error, { depth: null, colors: true });
-    console.log("Error message:", error.message);
-    console.log("HTTP code:", error.http_code);
-    console.log("Response:", error.response);
-    console.log("======================================");
-
-    await removeTempFile(tempFilePath);
-
-    return res.status(500).json({
-      success: false,
-      message: "Image upload failed.",
-      error: error.message,
-      http_code: error.http_code,
-    });
-  }
-});
-
-// ==========================================
-// USER TRY-ON PHOTO UPLOAD
-// ==========================================
+  },
+);
 
 router.post(
   "/user-photo",
   userPhotoUpload.single("photo"),
-  async (req, res) => {
+  async (req, res, next) => {
     const tempFilePath = req.file?.path;
 
     try {
-      // Check whether the user selected a photo.
       if (!req.file) {
         return res.status(400).json({
           success: false,
@@ -142,12 +127,10 @@ router.post(
         });
       }
 
-      // Upload the user's photo to a separate Cloudinary folder.
       const result = await cloudinary.uploader.upload(tempFilePath, {
         folder: "virtual-ai-tryon/user-photos",
       });
 
-      // Remove the temporary local file.
       await removeTempFile(tempFilePath);
 
       return res.status(200).json({
@@ -159,16 +142,8 @@ router.post(
         },
       });
     } catch (error) {
-      console.error("User photo upload error:", error);
-
-      // Clean up the temporary file if uploading fails.
       await removeTempFile(tempFilePath);
-
-      return res.status(500).json({
-        success: false,
-        message: "User photo upload failed.",
-        error: error.message,
-      });
+      next(error);
     }
   },
 );

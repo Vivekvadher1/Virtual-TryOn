@@ -16,7 +16,6 @@ cloudinary.config({
   cloud_name: cloudName,
   api_key: apiKey,
   api_secret: apiSecret,
-  debug: true,
 });
 
 module.exports = cloudinary;

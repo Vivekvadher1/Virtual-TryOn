@@ -2,17 +2,13 @@ const express = require("express");
 
 const router = express.Router();
 
-// Reuse the Gradio connection instead of reconnecting
-// every time someone requests a virtual try-on.
 let gradioPromise = null;
 
 async function getGradioClient() {
   if (!gradioPromise) {
     gradioPromise = (async () => {
       const { Client, handle_file } = await import("@gradio/client");
-
       const client = await Client.connect("yisol/IDM-VTON");
-
       return { client, handle_file };
     })();
   }
@@ -25,22 +21,30 @@ async function getGradioClient() {
   }
 }
 
-// Check that the supplied images are Cloudinary URLs.
 function isValidCloudinaryUrl(imageUrl) {
   try {
     const parsedUrl = new URL(imageUrl);
+    if (
+      parsedUrl.protocol !== "https:" ||
+      parsedUrl.hostname !== "res.cloudinary.com"
+    ) {
+      return false;
+    }
 
-    return (
-      parsedUrl.protocol === "https:" &&
-      parsedUrl.hostname === "res.cloudinary.com"
-    );
+    const configuredCloud = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+    if (
+      configuredCloud &&
+      !parsedUrl.pathname.startsWith(`/${configuredCloud}/`)
+    ) {
+      return false;
+    }
+
+    return true;
   } catch {
     return false;
   }
 }
 
-// Normalize person photos (including wide landscape virtual models)
-// into a 3:4 portrait JPG centered on the subject.
 function toPortraitCloudinaryUrl(imageUrl) {
   const marker = "/image/upload/";
   if (!imageUrl.includes(marker)) return imageUrl;
@@ -51,7 +55,6 @@ function toPortraitCloudinaryUrl(imageUrl) {
   return `${prefix}${marker}c_fill,g_auto,w_768,h_1024,f_jpg,q_auto,a_exif/${cleanPublicId}.jpg`;
 }
 
-// Normalize garment images into standard RGB JPGs within 1024x1024.
 function toGarmentCloudinaryUrl(imageUrl) {
   const marker = "/image/upload/";
   if (!imageUrl.includes(marker)) return imageUrl;
@@ -62,15 +65,10 @@ function toGarmentCloudinaryUrl(imageUrl) {
   return `${prefix}${marker}c_limit,w_1024,h_1024,f_jpg,q_auto,a_exif/${cleanPublicId}.jpg`;
 }
 
-// ==========================================
-// VIRTUAL AI TRY-ON
-// ==========================================
-
-router.post("/", async (req, res) => {
+router.post("/", async (req, res, next) => {
   try {
     const { personImageUrl, garmentImageUrl, garmentDescription } = req.body;
 
-    // Validate required inputs.
     if (!personImageUrl || !garmentImageUrl) {
       return res.status(400).json({
         success: false,
@@ -98,16 +96,8 @@ router.post("/", async (req, res) => {
     const formattedPersonUrl = toPortraitCloudinaryUrl(personImageUrl);
     const formattedGarmentUrl = toGarmentCloudinaryUrl(garmentImageUrl);
 
-    console.log("Starting IDM-VTON generation...", {
-      formattedPersonUrl,
-      formattedGarmentUrl,
-      garmentDescription: garmentDescription.trim(),
-    });
-
-    // Connect to the hosted IDM-VTON model.
     const { client, handle_file } = await getGradioClient();
 
-    // Send the person and garment images to IDM-VTON.
     const result = await client.predict("/tryon", {
       dict: {
         background: handle_file(formattedPersonUrl),
@@ -122,8 +112,6 @@ router.post("/", async (req, res) => {
       seed: 42,
     });
 
-    console.log("IDM-VTON generation completed.");
-
     const generatedImage = result.data?.[0];
     const maskedImage = result.data?.[1];
 
@@ -131,26 +119,24 @@ router.post("/", async (req, res) => {
       throw new Error("IDM-VTON did not return a generated image.");
     }
 
+    const imageUrl =
+      typeof generatedImage === "string" ? generatedImage : generatedImage.url;
+
     return res.status(200).json({
       success: true,
       message: "Virtual try-on generated successfully!",
       image: generatedImage,
-      imageUrl:
-        typeof generatedImage === "string"
-          ? generatedImage
-          : generatedImage.url,
+      imageUrl,
       maskedImage,
+      data: {
+        image: generatedImage,
+        imageUrl,
+        maskedImage,
+      },
     });
   } catch (error) {
-    // Reset cached Gradio client if the session errored out
     gradioPromise = null;
-    console.error("IDM-VTON generation error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Virtual try-on generation failed.",
-      error: error.message,
-    });
+    next(error);
   }
 });
 
