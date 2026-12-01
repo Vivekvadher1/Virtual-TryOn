@@ -199,21 +199,17 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
   };
 
   // Check whether the current product is already in the wishlist.
-  useEffect(() => {
-    if (!product) return;
+useEffect(() => {
+  if (!product) return;
 
-    const existingItem = getWishlistItem(product._id);
-    setIsWishlisted(Boolean(existingItem));
+  const existingItem = getWishlistItem(
+    product._id,
+    selectedColor,
+    selectedSize,
+  );
 
-    // Restore wishlist color only when no valid URL color is selected.
-    if (existingItem?.color && !urlSelectedColor) {
-      setSelectedColor(existingItem.color);
-    }
-
-    if (existingItem?.size) {
-      setSelectedSize(existingItem.size);
-    }
-  }, [product, urlSelectedColor]);
+  setIsWishlisted(Boolean(existingItem));
+}, [product, selectedColor, selectedSize]);
 
   // Add or remove the current product from the wishlist.
   // const toggleWishlist = () => {

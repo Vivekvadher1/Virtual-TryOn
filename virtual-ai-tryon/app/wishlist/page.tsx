@@ -22,8 +22,8 @@ function resolveVariantImage(product: Product, color: string | null): string {
   const variants = product.colorVariants ?? [];
   const matched = color
     ? variants.find(
-        (v) => v.color.trim().toLowerCase() === color.trim().toLowerCase(),
-      )
+      (v) => v.color.trim().toLowerCase() === color.trim().toLowerCase(),
+    )
     : undefined;
 
   const rawUrl = matched?.image || variants[0]?.image || product.image;
@@ -120,11 +120,18 @@ export default function WishlistPage() {
   }, []);
 
   // Remove a product from the wishlist.
-  const handleRemoveFromWishlist = (productId: string) => {
-    removeWishlistItem(productId);
+  const handleRemoveFromWishlist = (savedItem: WishlistItem) => {
+    removeWishlistItem(savedItem.productId, savedItem.color, savedItem.size);
 
     setWishlistEntries((previousEntries) =>
-      previousEntries.filter((entry) => entry.product._id !== productId),
+      previousEntries.filter(
+        (entry) =>
+          !(
+            entry.savedItem.productId === savedItem.productId &&
+            entry.savedItem.color === savedItem.color &&
+            entry.savedItem.size === savedItem.size
+          ),
+      ),
     );
   };
 
@@ -189,9 +196,12 @@ export default function WishlistPage() {
                 .join(" • ");
 
               return (
-                <div key={product._id} className="wishlist-card">
+                <div
+                  key={`${product._id}-${savedItem.color ?? "no-color"}-${savedItem.size ?? "no-size"}`}
+                  className="wishlist-card"
+                >
                   <Link
-                    href={`/explore/${product._id}`}
+                    href={`/explore/${product._id}?color=${encodeURIComponent(savedItem.color ?? "")}&size=${encodeURIComponent(savedItem.size ?? "")}`}
                     className="wishlist-card-link"
                   >
                     <div className="wishlist-image-wrap">
@@ -230,7 +240,7 @@ export default function WishlistPage() {
                     <button
                       type="button"
                       className="wishlist-remove-btn"
-                      onClick={() => handleRemoveFromWishlist(product._id)}
+                      onClick={() => handleRemoveFromWishlist(savedItem)}
                     >
                       ♥ Remove from Wishlist
                     </button>
