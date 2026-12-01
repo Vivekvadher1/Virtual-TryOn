@@ -54,7 +54,9 @@ function TryOnContent() {
     string | null
   >(null);
 
-  const [selectedSize, setSelectedSize] = useState<string | null>(sizeFromQuery);
+  const [selectedSize, setSelectedSize] = useState<string | null>(
+    sizeFromQuery,
+  );
   const [selectedColor, setSelectedColor] = useState<string | null>(
     colorFromQuery,
   );
@@ -353,21 +355,34 @@ function TryOnContent() {
     setGeneratedImageUrl(null);
 
     try {
+      // Build a detailed garment description for IDM-VTON.
+      const garmentDescription = [
+        `${selectedProduct.name} (${selectedProduct.category})${selectedProduct.gender ? ` for ${selectedProduct.gender}` : ""
+        }${displayColor !== "Not selected" ? `, in ${displayColor}` : ""}.`,
+        selectedProduct.description.trim(),
+      ]
+        .filter(Boolean)
+        .join(" ");
+
       const res = await fetch(`${API_BASE}/api/tryon`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           personImageUrl,
           garmentImageUrl: activeGarmentImage,
-          garmentDescription: selectedProduct.category,
+          garmentDescription,
         }),
       });
+
       const data = await res.json();
+
       if (!res.ok || !data.success || !data.imageUrl) {
         throw new Error(data.message || "Virtual Try-On generation failed.");
       }
+
       const normalizedResultUrl = normalizeImageUrl(data.imageUrl);
       setGeneratedImageUrl(normalizedResultUrl);
+
       setGenerationMessage(
         "Your virtual try-on has been generated successfully!",
       );
@@ -623,15 +638,17 @@ function TryOnContent() {
                     </p>
                   )}
                   <div className="photo-action-buttons">
-                    {!uploadedPhotoUrl && !isUploadingPhoto && lastUploadedFile && (
-                      <button
-                        type="button"
-                        className="upload-photo-btn"
-                        onClick={handleRetryPhotoUpload}
-                      >
-                        Retry Upload
-                      </button>
-                    )}
+                    {!uploadedPhotoUrl &&
+                      !isUploadingPhoto &&
+                      lastUploadedFile && (
+                        <button
+                          type="button"
+                          className="upload-photo-btn"
+                          onClick={handleRetryPhotoUpload}
+                        >
+                          Retry Upload
+                        </button>
+                      )}
                     <label htmlFor="photo-upload" className="upload-photo-btn">
                       Change Photo
                     </label>
