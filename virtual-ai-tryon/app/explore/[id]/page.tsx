@@ -9,8 +9,7 @@ import type { Product } from "@/types/product";
 import ProductNotFound from "@/components/explore/ProductNotFound";
 import { getSwatchBackground } from "@/utils/colorSwatch";
 import { getWishlistItem, toggleWishlistVariant } from "@/utils/wishlist";
-
-
+import { useSearchParams, useRouter } from "next/navigation";
 
 interface ProductDetailsPageProps {
   params: Promise<{
@@ -33,6 +32,13 @@ export default function ProductDetailsPage({
 function ProductDetails({ params }: ProductDetailsPageProps) {
   // Unwrap the params Promise
   const { id } = use(params);
+
+  // Used to update the product URL when the selected color changes.
+  const router = useRouter();
+
+  // Read the selected color from the product URL.
+  const searchParams = useSearchParams();
+  const colorFromUrl = searchParams.get("color");
 
   // Stores the product received from the backend.
   const [product, setProduct] = useState<Product | null>(null);
@@ -108,7 +114,25 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
           result.data.colorVariants?.[0]?.color ??
           result.data.colors?.[0] ??
           null;
-        setSelectedColor(defaultColor);
+
+        const requestedColor = new URLSearchParams(window.location.search).get(
+          "color",
+        );
+
+        const matchingColor =
+          result.data.colorVariants?.find(
+            (variant) =>
+              variant.color.toLowerCase() ===
+              (requestedColor ?? "").trim().toLowerCase(),
+          )?.color ??
+          result.data.colors?.find(
+            (color) =>
+              color.toLowerCase() ===
+              (requestedColor ?? "").trim().toLowerCase(),
+          ) ??
+          defaultColor;
+
+        setSelectedColor(matchingColor);
       } catch (err) {
         console.error("Product fetching error:", err);
 
@@ -147,6 +171,33 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
     return product.colorVariants?.[0]?.image || product.image;
   }, [product, selectedColor]);
 
+  // Find the matching color from the URL, ignoring letter case.
+  const urlSelectedColor =
+    colorOptions.find(
+      (color) =>
+        color.toLowerCase() === (colorFromUrl ?? "").trim().toLowerCase(),
+    ) ?? null;
+
+  // Restore the selected color whenever the URL color changes.
+  useEffect(() => {
+    if (urlSelectedColor) {
+      setSelectedColor(urlSelectedColor);
+    }
+  }, [urlSelectedColor]);
+
+  // Updates the selected color and synchronizes it with the URL.
+  const handleColorChange = (color: string) => {
+    setSelectedColor(color);
+
+    const params = new URLSearchParams(searchParams.toString());
+
+    params.set("color", color);
+
+    router.replace(`/explore/${id}?${params.toString()}`, {
+      scroll: false,
+    });
+  };
+
   // Check whether the current product is already in the wishlist.
   useEffect(() => {
     if (!product) return;
@@ -154,14 +205,15 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
     const existingItem = getWishlistItem(product._id);
     setIsWishlisted(Boolean(existingItem));
 
-    if (existingItem?.color) {
+    // Restore wishlist color only when no valid URL color is selected.
+    if (existingItem?.color && !urlSelectedColor) {
       setSelectedColor(existingItem.color);
     }
+
     if (existingItem?.size) {
       setSelectedSize(existingItem.size);
     }
-
-  }, [product]);
+  }, [product, urlSelectedColor]);
 
   // Add or remove the current product from the wishlist.
   // const toggleWishlist = () => {
@@ -320,7 +372,7 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
                     style={{ background: getSwatchBackground(color) }}
                     aria-label={`Select ${color}`}
                     aria-pressed={selectedColor === color}
-                    onClick={() => setSelectedColor(color)}
+                    onClick={() => handleColorChange(color)}
                   />
                 ))}
               </div>
