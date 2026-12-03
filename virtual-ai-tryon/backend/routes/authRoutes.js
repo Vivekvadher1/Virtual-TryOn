@@ -35,6 +35,9 @@ router.post("/register", async (req, res, next) => {
       });
     }
 
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const role = adminEmail && email === adminEmail ? "admin" : "user";
+
     const user = await User.create({
       name,
       email,

@@ -1,0 +1,167 @@
+/* =========================================================
+   Dedicated Admin Navigation Bar (app/styles/AdminNavbar.css)
+   ========================================================= */
+
+.admin-navbar {
+  position: sticky;
+  top: 14px;
+  z-index: 90;
+  width: min(1320px, calc(100% - 48px));
+  min-height: 68px;
+  margin: 14px auto 0;
+  padding: 10px 18px 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-radius: 999px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(245, 243, 255, 0.94) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(139, 92, 246, 0.22);
+  box-shadow:
+    0 10px 30px rgba(30, 27, 75, 0.08),
+    0 0 0 6px rgba(237, 233, 254, 0.55);
+}
+
+.admin-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.admin-logo {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #130b2e;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-logo span {
+  background: var(--gradient-accent-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.admin-role-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--gradient-primary);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-violet-sm);
+}
+
+/* Section tabs inside the admin dashboard */
+.admin-nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(243, 244, 246, 0.85);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(139, 92, 246, 0.12);
+}
+
+.admin-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #4b5563;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-tab-btn:hover {
+  color: #130b2e;
+}
+
+.admin-tab-btn.active {
+  background: #ffffff;
+  color: #130b2e;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(30, 27, 75, 0.08);
+}
+
+.admin-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.admin-store-link {
+  padding: 8px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b5563;
+  background: #ffffff;
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  white-space: nowrap;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.admin-store-link:hover {
+  color: #130b2e;
+  background: #f5f3ff;
+}
+
+.admin-logout-btn {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #171717 0%, #27272a 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.2s ease;
+}
+
+.admin-logout-btn:hover {
+  background: var(--gradient-primary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-violet-sm);
+}
+
+@media (max-width: 900px) {
+  .admin-navbar {
+    width: calc(100% - 24px);
+    border-radius: 24px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+
+  .admin-nav-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+  }
+
+  .admin-tab-btn {
+    flex: 1;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+}

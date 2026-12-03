@@ -9,6 +9,7 @@ const uploadRoutes = require("./routes/uploadRoutes");
 const tryonRoutes = require("./routes/tryonRoutes");
 const authRoutes = require("./routes/authRoutes");
 const wishlistRoutes = require("./routes/wishlistRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 const cloudinary = require("./config/cloudinary");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 
@@ -46,6 +47,7 @@ app.use("/api/upload", uploadRoutes);
 app.use("/api/tryon", tryonRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/admin", adminRoutes)
 
 if (process.env.NODE_ENV !== "production") {
   app.get("/api/test-cloudinary", async (req, res, next) => {

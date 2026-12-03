@@ -1,0 +1,196 @@
+/* =========================================================
+   Admin Dashboard Starter Styles (app/styles/AdminPage.css)
+   ========================================================= */
+
+.admin-page {
+    width: min(1320px, calc(100% - 48px));
+    margin: 28px auto 64px;
+    padding-bottom: 32px;
+}
+
+.admin-hero {
+    background: linear-gradient(135deg,
+            rgba(255, 255, 255, 0.96) 0%,
+            rgba(245, 243, 255, 0.92) 100%);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: 24px;
+    padding: 28px 32px;
+    box-shadow: 0 12px 30px rgba(30, 27, 75, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.admin-eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand-violet);
+    margin: 0 0 6px;
+}
+
+.admin-heading {
+    font-size: 28px;
+    font-weight: 800;
+    color: #130b2e;
+    margin: 0 0 6px;
+}
+
+.admin-subtext {
+    font-size: 14.5px;
+    color: #4b5563;
+    margin: 0;
+}
+
+.admin-refresh-btn {
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: none;
+    background: var(--gradient-primary);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow-violet-sm);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.admin-refresh-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.admin-refresh-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Status & guard messages */
+.admin-status-card {
+    margin-top: 24px;
+    background: #ffffff;
+    border: 1px solid rgba(139, 92, 246, 0.18);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 8px 24px rgba(30, 27, 75, 0.05);
+}
+
+.admin-error-box {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Stats strip */
+.admin-stats-grid {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.admin-stat-card {
+    background: #ffffff;
+    border: 1px solid rgba(139, 92, 246, 0.16);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 8px 22px rgba(30, 27, 75, 0.05);
+}
+
+.admin-stat-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b7280;
+    margin: 0 0 8px;
+}
+
+.admin-stat-value {
+    font-size: 30px;
+    font-weight: 800;
+    color: #130b2e;
+    margin: 0;
+}
+
+/* Quick link check grid */
+.admin-section-panel {
+    margin-top: 24px;
+    background: #ffffff;
+    border: 1px solid rgba(139, 92, 246, 0.16);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 8px 22px rgba(30, 27, 75, 0.05);
+}
+
+.admin-panel-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #130b2e;
+    margin: 0 0 6px;
+}
+
+.admin-panel-desc {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0 0 18px;
+}
+
+.admin-links-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.admin-test-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #130b2e;
+    background: #f5f3ff;
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.admin-test-link:hover {
+    background: #ede9fe;
+    transform: translateY(-1px);
+}
+
+.admin-action-btn {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: none;
+    background: var(--gradient-primary);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+@media (max-width: 768px) {
+    .admin-page {
+        width: calc(100% - 24px);
+        margin-top: 20px;
+    }
+
+    .admin-hero {
+        padding: 20px;
+    }
+
+    .admin-heading {
+        font-size: 22px;
+    }
+}

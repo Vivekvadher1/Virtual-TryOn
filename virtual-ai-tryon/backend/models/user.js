@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const crypto = require("crypto");
+const { type } = require("os");
 
 const wishlistItemSchema = new mongoose.Schema(
   {
@@ -45,6 +46,11 @@ const userSchema = new mongoose.Schema(
       required: true,
       select: false,
     },
+    role: {
+      type: String,
+      enum: ["user", "admin"],
+      default: "user",
+    },
     wishlist: {
       type: [wishlistItemSchema],
       default: [],
@@ -76,6 +82,7 @@ userSchema.methods.toSafeJSON = function toSafeJSON() {
     id: this._id,
     name: this.name,
     email: this.email,
+    role: this.role || "user",
     createdAt: this.createdAt,
   };
 };

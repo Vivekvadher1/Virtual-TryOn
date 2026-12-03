@@ -6,39 +6,87 @@ import { IoMdClose } from "react-icons/io";
 import { RxHamburgerMenu } from "react-icons/rx";
 import { GiNestedHearts } from "react-icons/gi";
 import { readWishlist, WISHLIST_UPDATED_EVENT } from "@/utils/wishlist";
+import { usePathname, useRouter } from "next/navigation";
+import { AUTH_UPDATED_EVENT, AuthUser, getStoredUser, logoutUser } from "@/utils/auth";
 
+/**
+ * Returns the current count of items saved in the wishlist.
+ */
 function getWishlistCount(): number {
   if (typeof window === "undefined") return 0;
   return readWishlist().length;
 }
 
+/**
+ * Main storefront navigation bar.
+ * Automatically hides on `/admin` routes so the dedicated AdminNavbar takes over.
+ */
 export default function Navbar() {
+  const pathname = usePathname();
+  const router = useRouter();
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [wishlistCount, setWishlistCount] = useState(0);
+const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
+    // Sync wishlist count across local updates and cross-tab storage changes
     const syncCount = () => {
       setWishlistCount(getWishlistCount());
     };
 
-    syncCount();
+    // Sync signed-in user profile when login/logout occurs
+    const syncAuth = () => {
+      setCurrentUser(getStoredUser());
+    };
 
-    window.addEventListener(WISHLIST_UPDATED_EVENT, syncCount);
+    syncCount();
+    syncAuth();
+
+window.addEventListener(WISHLIST_UPDATED_EVENT, syncCount);
+    window.addEventListener(AUTH_UPDATED_EVENT, syncAuth);
     window.addEventListener("storage", syncCount);
+    window.addEventListener("storage", syncAuth);
 
     return () => {
-      window.removeEventListener(WISHLIST_UPDATED_EVENT, syncCount);
+window.removeEventListener(WISHLIST_UPDATED_EVENT, syncCount);
+      window.removeEventListener(AUTH_UPDATED_EVENT, syncAuth);
       window.removeEventListener("storage", syncCount);
+      window.removeEventListener("storage", syncAuth);
     };
   }, []);
 
+  // Use the dedicated AdminNavbar inside /admin pages instead of the storefront bar
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
+
+  /**
+   * Clears the active session, closes mobile drawer, and returns to /login.
+   */
+  function handleLogout() {
+    logoutUser();
+    setCurrentUser(null);
+    setMenuOpen(false);
+    router.push("/login");
+    router.refresh();
+  }
+
+  // First name keeps the pill badge compact in the navbar
+  const firstName = currentUser?.name?.trim().split(/\s+/)[0] || "Account";
+
   return (
-    <nav className="navbar">
-      <div className="logo">
+    <nav className="navbar" aria-label="Primary navigation">
+<Link
+        href="/"
+        className="logo"
+        onClick={() => setMenuOpen(false)}
+      >
         VIRTUAL<span>AI</span>
-      </div>
+      </Link>
 
       <button
+      type="button"
         className="menu-toggle"
         onClick={() => setMenuOpen(!menuOpen)}
         aria-label="Toggle navigation menu"
@@ -79,19 +127,62 @@ export default function Navbar() {
           )}
         </Link>
 
-        <Link
-          href="/login"
-          className="mobile-login"
-          onClick={() => setMenuOpen(false)}
-        >
-          Login
-        </Link>
+{/* Quick link to Admin Panel for authenticated admin accounts */}
+        {currentUser?.role === "admin" && (
+          <Link
+            href="/admin"
+            className="admin-nav-link"
+            onClick={() => setMenuOpen(false)}
+          >
+            Admin
+          </Link>
+        )}
+
+{/* Mobile auth controls */}
+        {currentUser ? (
+          <div className="mobile-auth-group">
+            <span className="mobile-user-label">
+              Signed in as {currentUser.name}
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="mobile-logout-btn"
+            >
+              Sign Out
+            </button>
+          </div>
+        ) : (
+          <Link
+            href="/login"
+            className="mobile-login"
+            onClick={() => setMenuOpen(false)}
+          >
+            Login / Sign Up
+          </Link>
+        )}
       </div>
 
+  {/* Desktop auth actions */}
       <div className="nav-actions">
-        <Link href="/login" className="login-btn">
-          Login
-        </Link>
+        {currentUser ? (
+          <>
+            <span className="nav-user-pill" title={currentUser.email}>
+              {firstName}
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="nav-logout-btn"
+            >
+              Sign Out
+            </button>
+          </>
+        ) : (
+          <Link href="/login" className="login-btn">
+            Login / Sign Up
+          </Link>
+        )}
       </div>
     </nav>
   );

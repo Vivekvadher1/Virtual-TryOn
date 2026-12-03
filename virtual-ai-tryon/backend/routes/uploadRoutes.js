@@ -3,6 +3,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const cloudinary = require("../config/cloudinary");
+const { requireAdmin, requireAuth } = require("../middleware/authmiddleware");
 
 const router = express.Router();
 
@@ -76,7 +77,10 @@ async function removeTempFile(filePath) {
 }
 
 router.post(
+ 
   "/image",
+  requireAuth,
+  requireAdmin,
   productImageUpload.single("image"),
   async (req, res, next) => {
     const tempFilePath = req.file?.path;
@@ -147,5 +151,28 @@ router.post(
     }
   },
 );
+
+router.delete("/", requireAuth, requireAdmin, async (req, res, next) => {
+  try {
+    const publicId = req.body?.public_id?.trim();
+
+    if (!publicId || !publicId.startsWith("virtual-ai-tryon/")) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid Cloudinary public_id is required.",
+      });
+    }
+
+    const result = await cloudinary.uploader.destroy(publicId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Image removed from Cloudinary.",
+      result: result.result,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 
 module.exports = router;

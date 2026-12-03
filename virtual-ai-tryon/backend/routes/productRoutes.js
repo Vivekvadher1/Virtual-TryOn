@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Product = require("../models/product");
 const cloudinary = require("../config/cloudinary");
+const { requireAdmin, requireAuth } = require("../middleware/authmiddleware");
 
 const router = express.Router();
 
@@ -90,7 +91,7 @@ router.get("/:id", async (req, res, next) => {
 });
 
 // POST /api/products
-router.post("/", async (req, res, next) => {
+router.post("/", requireAuth, requireAdmin, async (req, res, next) => {
   try {
     const {
       name,
@@ -130,7 +131,7 @@ router.post("/", async (req, res, next) => {
 
 // PUT /api/products/:id
 // Update product fields or colorVariants and remove replaced Cloudinary images
-router.put("/:id", async (req, res, next) => {
+router.put("/:id", requireAuth, requireAdmin, async (req, res, next) => {
   try {
     const { id } = req.params;
 
@@ -212,7 +213,7 @@ router.put("/:id", async (req, res, next) => {
 
 // DELETE /api/products/:id
 // Delete product from MongoDB and clean up all associated Cloudinary images
-router.delete("/:id", async (req, res, next) => {
+router.delete("/:id", requireAuth, requireAdmin, async (req, res, next) => {
   try {
     const { id } = req.params;
 
