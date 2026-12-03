@@ -24,6 +24,7 @@
 @import "./styles/Wishlist.css";
 @import "./styles/LoginPage.css";
 @import "./styles/AdminNavbar.css";
+@import "./styles/AdminPage.css";
 
 :root {
   --brand-violet: #8b5cf6;
