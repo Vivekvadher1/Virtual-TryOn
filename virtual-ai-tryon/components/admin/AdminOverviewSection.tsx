@@ -49,7 +49,7 @@ export default function AdminOverviewSection({
       <section className="admin-panel">
         <h2 className="admin-panel-title">Quick Management</h2>
         <p className="admin-panel-desc">
-          Jump directly into product catalog CRUD or user role management.
+          Manage the User and Product data.
         </p>
         <div className="admin-form-actions">
           <button

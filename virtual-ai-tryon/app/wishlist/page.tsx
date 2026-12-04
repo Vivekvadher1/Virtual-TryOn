@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -8,6 +8,7 @@ import type { Product } from "@/types/product";
 import {
   readWishlist,
   removeWishlistItem,
+  subscribeWishlistUpdates,
   writeWishlist,
   type WishlistItem,
 } from "@/utils/wishlist";
@@ -18,124 +19,124 @@ interface WishlistedProductEntry {
   displayImage: string;
 }
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
+
 function resolveVariantImage(product: Product, color: string | null): string {
   const variants = product.colorVariants ?? [];
   const matched = color
     ? variants.find(
-      (v) => v.color.trim().toLowerCase() === color.trim().toLowerCase(),
-    )
+        (v) => v.color.trim().toLowerCase() === color.trim().toLowerCase(),
+      )
     : undefined;
 
   const rawUrl = matched?.image || variants[0]?.image || product.image;
   return rawUrl.replace(/^http:\/\//i, "https://");
 }
 
-// Wishlist page
+function normalizeVariantKey(
+  productId: string,
+  color: string | null,
+  size: string | null,
+): string {
+  return `${productId}::${(color ?? "").trim().toLowerCase()}::${(size ?? "").trim().toLowerCase()}`;
+}
+
 export default function WishlistPage() {
-  // Stores the products and saved variant details for the customer.
   const [wishlistEntries, setWishlistEntries] = useState<
     WishlistedProductEntry[]
   >([]);
-
-  // Tracks whether wishlist products are loading.
   const [loading, setLoading] = useState(true);
-
-  // Stores any error.
   const [error, setError] = useState("");
 
-  // Fetch wishlist products.
-  useEffect(() => {
-    const fetchWishlist = async () => {
-      try {
+  const loadWishlist = useCallback(async (showSpinner: boolean) => {
+    try {
+      if (showSpinner) {
         setLoading(true);
-        setError("");
+      }
+      setError("");
 
-        const savedItems = readWishlist();
+      const savedItems = readWishlist();
+      if (savedItems.length === 0) {
+        setWishlistEntries([]);
+        return;
+      }
 
-        if (savedItems.length === 0) {
-          setWishlistEntries([]);
-          return;
-        }
+      const response = await fetch(`${API_BASE_URL}/api/products`);
+      if (!response.ok) {
+        throw new Error("Failed to fetch products.");
+      }
 
-        // Fetch all products from the backend.
-        const response = await fetch("http://localhost:5000/api/products");
+      const result: { success: boolean; data: Product[] } =
+        await response.json();
 
-        if (!response.ok) {
-          throw new Error("Failed to fetch products.");
-        }
+      const list: Product[] = Array.isArray(result.data) ? result.data : [];
+      if (!result.success) {
+        throw new Error("Unable to load wishlist products.");
+      }
 
-        const result: { success: boolean; data: Product[] } =
-          await response.json();
+      const productMap = new Map(
+        list.map((product) => [String(product._id).trim(), product]),
+      );
 
-        const list: Product[] = Array.isArray(result.data) ? result.data : [];
-        console.log(
-          "Saved IDs:",
-          savedItems.map((i) => i.productId),
-        );
-        console.log(
-          "API IDs:",
-          list.map((p) => p._id),
-        );
+      const entries: WishlistedProductEntry[] = savedItems
+        .map((savedItem) => {
+          const product = productMap.get(String(savedItem.productId).trim());
+          if (!product) return null;
 
-        if (!result.success) {
-          throw new Error("Unable to load wishlist products.");
-        }
+          return {
+            product,
+            savedItem,
+            displayImage: resolveVariantImage(product, savedItem.color),
+          };
+        })
+        .filter((entry): entry is WishlistedProductEntry => entry !== null);
 
-        const productMap = new Map(
-          result.data.map((product) => [String(product._id).trim(), product]),
-        );
+      // Prune stale product IDs if a product was deleted from the catalog
+      const validSavedItems = entries.map((entry) => entry.savedItem);
+      if (validSavedItems.length !== savedItems.length) {
+        writeWishlist(validSavedItems);
+      }
 
-        const entries: WishlistedProductEntry[] = savedItems
-          .map((savedItem) => {
-            const key = String(savedItem.productId).trim();
-            const product = productMap.get(key);
-            if (!product) return null;
-
-            return {
-              product,
-              savedItem,
-              displayImage: resolveVariantImage(product, savedItem.color),
-            };
-          })
-
-          .filter((entry): entry is WishlistedProductEntry => entry !== null);
-
-        // Prune stale IDs that no longer exist in the backend products list.
-        const validSavedItems = entries.map((entry) => entry.savedItem);
-        if (validSavedItems.length !== savedItems.length) {
-          writeWishlist(validSavedItems);
-        }
-
-        setWishlistEntries(entries);
-      } catch (err) {
-        console.error("Wishlist fetching error:", err);
-
-        setError(err instanceof Error ? err.message : "Something went wrong.");
-      } finally {
+      setWishlistEntries(entries);
+    } catch (err) {
+      console.error("Wishlist fetching error:", err);
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      if (showSpinner) {
         setLoading(false);
       }
-    };
-
-    fetchWishlist();
+    }
   }, []);
 
-  // Remove a product from the wishlist.
+  useEffect(() => {
+    loadWishlist(true);
+    return subscribeWishlistUpdates(() => {
+      loadWishlist(false);
+    });
+  }, [loadWishlist]);
+
   const handleRemoveFromWishlist = (savedItem: WishlistItem) => {
     removeWishlistItem(savedItem.productId, savedItem.color, savedItem.size);
+
+    const targetKey = normalizeVariantKey(
+      savedItem.productId,
+      savedItem.color,
+      savedItem.size,
+    );
 
     setWishlistEntries((previousEntries) =>
       previousEntries.filter(
         (entry) =>
-          !(
-            entry.savedItem.productId === savedItem.productId &&
-            entry.savedItem.color === savedItem.color &&
-            entry.savedItem.size === savedItem.size
-          ),
+          normalizeVariantKey(
+            entry.savedItem.productId,
+            entry.savedItem.color,
+            entry.savedItem.size,
+          ) !== targetKey,
       ),
     );
   };
 
-  // Loading state.
   if (loading) {
     return (
       <main className="wishlist-page">
@@ -147,7 +148,6 @@ export default function WishlistPage() {
     );
   }
 
-  // Error state.
   if (error) {
     return (
       <main className="wishlist-page">
@@ -174,7 +174,6 @@ export default function WishlistPage() {
           </p>
         </div>
 
-        {/* Empty wishlist state */}
         {wishlistEntries.length === 0 ? (
           <div className="wishlist-empty">
             <span className="wishlist-empty-badge">EMPTY WISHLIST</span>
@@ -188,6 +187,7 @@ export default function WishlistPage() {
         ) : (
           <div className="wishlist-grid">
             {wishlistEntries.map(({ product, savedItem, displayImage }) => {
+              const itemKey = `${product._id}-${savedItem.color ?? "no-color"}-${savedItem.size ?? "no-size"}`;
               const variantSummary = [
                 savedItem.color ? `Color: ${savedItem.color}` : null,
                 savedItem.size ? `Size: ${savedItem.size}` : null,
@@ -196,10 +196,7 @@ export default function WishlistPage() {
                 .join(" • ");
 
               return (
-                <div
-                  key={`${product._id}-${savedItem.color ?? "no-color"}-${savedItem.size ?? "no-size"}`}
-                  className="wishlist-card"
-                >
+                <div key={itemKey} className="wishlist-card">
                   <Link
                     href={`/explore/${product._id}?color=${encodeURIComponent(savedItem.color ?? "")}&size=${encodeURIComponent(savedItem.size ?? "")}`}
                     className="wishlist-card-link"

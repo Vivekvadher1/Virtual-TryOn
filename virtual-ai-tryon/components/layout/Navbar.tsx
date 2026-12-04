@@ -1,13 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { IoMdClose } from "react-icons/io";
 import { RxHamburgerMenu } from "react-icons/rx";
 import { GiNestedHearts } from "react-icons/gi";
 import { readWishlist, WISHLIST_UPDATED_EVENT } from "@/utils/wishlist";
 import { usePathname, useRouter } from "next/navigation";
-import { AUTH_UPDATED_EVENT, AuthUser, getStoredUser, logoutUser } from "@/utils/auth";
+import {
+  AUTH_UPDATED_EVENT,
+  AuthUser,
+  getStoredUser,
+  logoutUser,
+} from "@/utils/auth";
 
 /**
  * Returns the current count of items saved in the wishlist.
@@ -18,16 +23,15 @@ function getWishlistCount(): number {
 }
 
 /**
- * Main storefront navigation bar.
- * Automatically hides on `/admin` routes so the dedicated AdminNavbar takes over.
+ * Inner storefront navigation bar that reads `usePathname()` inside `<Suspense>`.
  */
-export default function Navbar() {
+function NavbarContent() {
   const pathname = usePathname();
   const router = useRouter();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [wishlistCount, setWishlistCount] = useState(0);
-const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
     // Sync wishlist count across local updates and cross-tab storage changes
@@ -43,13 +47,13 @@ const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
     syncCount();
     syncAuth();
 
-window.addEventListener(WISHLIST_UPDATED_EVENT, syncCount);
+    window.addEventListener(WISHLIST_UPDATED_EVENT, syncCount);
     window.addEventListener(AUTH_UPDATED_EVENT, syncAuth);
     window.addEventListener("storage", syncCount);
     window.addEventListener("storage", syncAuth);
 
     return () => {
-window.removeEventListener(WISHLIST_UPDATED_EVENT, syncCount);
+      window.removeEventListener(WISHLIST_UPDATED_EVENT, syncCount);
       window.removeEventListener(AUTH_UPDATED_EVENT, syncAuth);
       window.removeEventListener("storage", syncCount);
       window.removeEventListener("storage", syncAuth);
@@ -77,16 +81,12 @@ window.removeEventListener(WISHLIST_UPDATED_EVENT, syncCount);
 
   return (
     <nav className="navbar" aria-label="Primary navigation">
-<Link
-        href="/"
-        className="logo"
-        onClick={() => setMenuOpen(false)}
-      >
+      <Link href="/" className="logo" onClick={() => setMenuOpen(false)}>
         VIRTUAL<span>AI</span>
       </Link>
 
       <button
-      type="button"
+        type="button"
         className="menu-toggle"
         onClick={() => setMenuOpen(!menuOpen)}
         aria-label="Toggle navigation menu"
@@ -127,7 +127,7 @@ window.removeEventListener(WISHLIST_UPDATED_EVENT, syncCount);
           )}
         </Link>
 
-{/* Quick link to Admin Panel for authenticated admin accounts */}
+        {/* Quick link to Admin Panel for authenticated admin accounts */}
         {currentUser?.role === "admin" && (
           <Link
             href="/admin"
@@ -138,7 +138,7 @@ window.removeEventListener(WISHLIST_UPDATED_EVENT, syncCount);
           </Link>
         )}
 
-{/* Mobile auth controls */}
+        {/* Mobile auth controls */}
         {currentUser ? (
           <div className="mobile-auth-group">
             <span className="mobile-user-label">
@@ -163,7 +163,7 @@ window.removeEventListener(WISHLIST_UPDATED_EVENT, syncCount);
         )}
       </div>
 
-  {/* Desktop auth actions */}
+      {/* Desktop auth actions */}
       <div className="nav-actions">
         {currentUser ? (
           <>
@@ -185,5 +185,16 @@ window.removeEventListener(WISHLIST_UPDATED_EVENT, syncCount);
         )}
       </div>
     </nav>
+  );
+}
+
+/**
+ * Main storefront navigation bar wrapped in Suspense for Next.js URL hooks.
+ */
+export default function Navbar() {
+  return (
+    <Suspense fallback={null}>
+      <NavbarContent />
+    </Suspense>
   );
 }

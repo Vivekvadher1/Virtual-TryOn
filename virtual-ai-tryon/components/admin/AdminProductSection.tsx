@@ -455,6 +455,22 @@ export default function AdminProductsSection({
             </div>
 
             <div className="admin-field admin-field-full">
+              <label htmlFor="prod-desc" className="admin-label">
+                Description *
+              </label>
+              <textarea
+                id="prod-desc"
+                required
+                value={form.description}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, description: e.target.value }))
+                }
+                placeholder="Fabric details, fit notes, and try-on guidance..."
+                className="admin-textarea"
+              />
+            </div>
+            
+            <div className="admin-field admin-field-full">
               <label htmlFor="prod-image-file" className="admin-label">
                 Main Image Upload (JPG, PNG, WEBP, max 5MB) *
               </label>
@@ -520,21 +536,7 @@ export default function AdminProductsSection({
               />
             </div>
 
-            <div className="admin-field admin-field-full">
-              <label htmlFor="prod-desc" className="admin-label">
-                Description *
-              </label>
-              <textarea
-                id="prod-desc"
-                required
-                value={form.description}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, description: e.target.value }))
-                }
-                placeholder="Fabric details, fit notes, and try-on guidance..."
-                className="admin-textarea"
-              />
-            </div>
+
 
             {/* Color Variants Builder (uses unique variant.rowId as key) */}
             <div className="admin-field admin-field-full">

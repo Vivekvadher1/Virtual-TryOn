@@ -199,43 +199,19 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
   };
 
   // Check whether the current product is already in the wishlist.
-useEffect(() => {
-  if (!product) return;
+  useEffect(() => {
+    if (!product) return;
 
-  const existingItem = getWishlistItem(
-    product._id,
-    selectedColor,
-    selectedSize,
-  );
+    const existingItem = getWishlistItem(
+      product._id,
+      selectedColor,
+      selectedSize,
+    );
 
-  setIsWishlisted(Boolean(existingItem));
-}, [product, selectedColor, selectedSize]);
+    setIsWishlisted(Boolean(existingItem));
+  }, [product, selectedColor, selectedSize]);
 
   // Add or remove the current product from the wishlist.
-  // const toggleWishlist = () => {
-  //   if (!product) return;
-
-  //   const savedWishlist = localStorage.getItem(WISHLIST_KEY);
-
-  //   const wishlistIds: string[] = savedWishlist
-  //     ? JSON.parse(savedWishlist)
-  //     : [];
-
-  //   let updatedWishlist: string[];
-
-  //   if (wishlistIds.includes(product._id)) {
-  //     // Remove product if it already exists.
-  //     updatedWishlist = wishlistIds.filter((id) => id !== product._id);
-  //   } else {
-  //     // Add product if it is not already saved.
-  //     updatedWishlist = [...wishlistIds, product._id];
-  //   }
-
-  //   localStorage.setItem(WISHLIST_KEY, JSON.stringify(updatedWishlist));
-
-  //   setIsWishlisted(updatedWishlist.includes(product._id));
-  // };
-
   const toggleWishlist = () => {
     if (!product) return;
 

@@ -357,7 +357,8 @@ function TryOnContent() {
     try {
       // Build a detailed garment description for IDM-VTON.
       const garmentDescription = [
-        `${selectedProduct.name} (${selectedProduct.category})${selectedProduct.gender ? ` for ${selectedProduct.gender}` : ""
+        `${selectedProduct.name} (${selectedProduct.category})${
+          selectedProduct.gender ? ` for ${selectedProduct.gender}` : ""
         }${displayColor !== "Not selected" ? `, in ${displayColor}` : ""}.`,
         selectedProduct.description.trim(),
       ]
@@ -370,6 +371,7 @@ function TryOnContent() {
         body: JSON.stringify({
           personImageUrl,
           garmentImageUrl: activeGarmentImage,
+          garmentCategory: selectedProduct.category,
           garmentDescription,
         }),
       });
