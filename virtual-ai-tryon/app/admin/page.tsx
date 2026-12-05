@@ -213,6 +213,9 @@ export default function AdminPage() {
             >
               Refresh Data
             </button>
+            <Link href="/admin/orders" className="admin-secondary-btn">
+              Manage Orders
+            </Link>
             <button
               type="button"
               onClick={() => handleTabSwitch("products")}

@@ -29,6 +29,8 @@
 @import "./styles/Checkout.css";
 @import "./styles/Order.css";
 @import "./styles/Profile.css";
+@import "./styles/TryonHistory.css";
+@import "./styles/AdminOrders.css";
 
 :root {
   --brand-violet: #8b5cf6;

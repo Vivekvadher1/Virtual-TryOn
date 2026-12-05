@@ -1,0 +1,131 @@
+// routes/tryonHistoryRoutes.js
+const express = require("express");
+const cloudinary = require("../config/cloudinary");
+const TryOnHistory = require("../models/tryonHistory");
+
+const router = express.Router();
+
+// Extracts the authenticated user ID from req.user
+function getUserId(req) {
+  return req.user?._id || req.user?.id;
+}
+
+// Uploads a base64 image or remote image URL to Cloudinary under virtual-tryon/history
+async function uploadTryOnAsset(imageInput) {
+  const normalized =
+    imageInput.startsWith("data:") || /^https?:\/\//i.test(imageInput)
+      ? imageInput
+      : `data:image/png;base64,${imageInput}`;
+
+  return cloudinary.uploader.upload(normalized, {
+    folder: "virtual-tryon/history",
+    resource_type: "image",
+  });
+}
+
+// Saves a generated virtual try-on result to Cloudinary and MongoDB for the signed-in user
+router.post("/", async (req, res, next) => {
+  try {
+    const userId = getUserId(req);
+    const {
+      resultImageBase64,
+      resultImageUrl,
+      garmentImageUrl = "",
+      productId = null,
+      productName = "Virtual Try-On Look",
+      color = "",
+      size = "",
+    } = req.body;
+
+    const sourceImage = resultImageBase64 || resultImageUrl;
+    if (!sourceImage || typeof sourceImage !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "A generated try-on image is required to save.",
+      });
+    }
+
+    let finalUrl = resultImageUrl || "";
+    let publicId = "";
+
+    // Upload to Cloudinary if we have base64 data or an external non-Cloudinary URL
+    if (resultImageBase64 || !finalUrl.includes("res.cloudinary.com")) {
+      const uploadResult = await uploadTryOnAsset(sourceImage);
+      finalUrl = uploadResult.secure_url;
+      publicId = uploadResult.public_id;
+    }
+
+    const saved = await TryOnHistory.create({
+      user: userId,
+      product: productId || null,
+      productName: String(productName || "Virtual Try-On Look").trim(),
+      color: String(color || "").trim(),
+      size: String(size || "").trim(),
+      resultImageUrl: finalUrl,
+      cloudinaryPublicId: publicId,
+      garmentImageUrl: String(garmentImageUrl || "").trim(),
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Try-on result saved to your history.",
+      data: saved,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Lists all saved try-on results for the authenticated user, newest first
+router.get("/", async (req, res, next) => {
+  try {
+    const userId = getUserId(req);
+    const history = await TryOnHistory.find({ user: userId }).sort({
+      createdAt: -1,
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: history,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Deletes a single saved try-on item belonging to the authenticated user
+router.delete("/:id", async (req, res, next) => {
+  try {
+    const userId = getUserId(req);
+    const entry = await TryOnHistory.findOne({
+      _id: req.params.id,
+      user: userId,
+    });
+
+    if (!entry) {
+      return res.status(404).json({
+        success: false,
+        message: "Saved try-on item not found.",
+      });
+    }
+
+    if (entry.cloudinaryPublicId) {
+      try {
+        await cloudinary.uploader.destroy(entry.cloudinaryPublicId);
+      } catch {
+        // Continue deleting DB record even if Cloudinary cleanup fails
+      }
+    }
+
+    await entry.deleteOne();
+
+    return res.status(200).json({
+      success: true,
+      message: "Saved try-on removed.",
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+module.exports = router;

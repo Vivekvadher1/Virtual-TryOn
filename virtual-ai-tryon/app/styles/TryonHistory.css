@@ -1,0 +1,145 @@
+/* Saved try-ons gallery styles */
+.tryons-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  color: #111827;
+}
+
+.tryons-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.tryons-back-link {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  color: #4b5563;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.tryons-header h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tryons-count-pill {
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.tryons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.35rem;
+}
+
+.tryon-card {
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.04);
+}
+
+.tryon-card-image-wrap {
+  aspect-ratio: 3 / 4;
+  background: #f3f4f6;
+  overflow: hidden;
+}
+
+.tryon-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tryon-card-body {
+  padding: 1rem;
+}
+
+.tryon-card-title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tryon-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.tryon-card-meta span {
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 0.76rem;
+}
+
+.tryon-card-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.tryon-view-btn {
+  flex: 1;
+  padding: 0.55rem 0.75rem;
+  border-radius: 9px;
+  background: #111827;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.tryon-delete-btn {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #b91c1c;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tryon-delete-btn:hover:not(:disabled) {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.tryons-state-card {
+  max-width: 520px;
+  margin: 3rem auto;
+  padding: 2.25rem 2rem;
+  border-radius: 18px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  text-align: center;
+}
+
+.tryons-primary-btn {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.75rem 1.3rem;
+  border-radius: 10px;
+  background: #111827;
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}

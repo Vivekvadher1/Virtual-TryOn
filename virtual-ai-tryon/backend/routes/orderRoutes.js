@@ -1,5 +1,7 @@
 // routes/orderRoutes.js
 const express = require("express");
+const { requireAdmin } = require("../middleware/authmiddleware");
+
 const Cart = require("../models/cart");
 const Order = require("../models/order");
 const Product = require("../models/product");
@@ -158,6 +160,64 @@ router.get("/", async (req, res, next) => {
     return res.status(200).json({
       success: true,
       data: orders,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Lists all orders across customers for admin management, newest first
+router.get("/admin", requireAdmin, async (req, res, next) => {
+  try {
+    const orders = await Order.find({})
+      .populate("user", "name email")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      data: orders,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Updates the fulfillment status of an existing order
+router.patch("/:id/status", requireAdmin, async (req, res, next) => {
+  try {
+    const allowedStatuses = [
+      "Placed",
+      "Confirmed",
+      "Shipped",
+      "Delivered",
+      "Cancelled",
+    ];
+    const nextStatus = String(req.body.status || "").trim();
+
+    if (!allowedStatuses.includes(nextStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order status value.",
+      });
+    }
+
+    const updatedOrder = await Order.findByIdAndUpdate(
+      req.params.id,
+      { $set: { status: nextStatus } },
+      { new: true, runValidators: true },
+    ).populate("user", "name email");
+
+    if (!updatedOrder) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Order status updated to ${nextStatus}.`,
+      data: updatedOrder,
     });
   } catch (err) {
     next(err);
