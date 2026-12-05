@@ -8,6 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { AUTH_UPDATED_EVENT, getAuthHeaders, getAuthToken } from "@/utils/auth";
 
 export interface CartItem {
   variantKey: string;
@@ -26,7 +27,7 @@ interface CartContextValue {
   subtotal: number;
   addToCart: (
     item: Omit<CartItem, "variantKey" | "quantity">,
-    quantity?: number
+    quantity?: number,
   ) => Promise<void>;
   updateQuantity: (variantKey: string, quantity: number) => Promise<void>;
   removeFromCart: (variantKey: string) => Promise<void>;
@@ -35,7 +36,8 @@ interface CartContextValue {
 }
 
 const STORAGE_KEY = "virtualai_cart_v1";
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
 
 const CartContext = createContext<CartContextValue | null>(null);
 
@@ -44,13 +46,7 @@ function makeVariantKey(productId: string, color = "", size = "") {
   return `${productId}__${color.trim()}__${size.trim()}`;
 }
 
-// Reads the saved JWT token from localStorage on the client
-function getAuthToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem("token") || localStorage.getItem("authToken");
-}
-
-// Provides cart state backed by localStorage with optional MongoDB sync for signed-in users
+// Provides cart state backed by localStorage with MongoDB sync for signed-in users
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
@@ -98,18 +94,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const method = currentLocal.length > 0 ? "PUT" : "GET";
       const res = await fetch(`${API_BASE}${endpoint}`, {
         method,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: currentLocal.length > 0 ? JSON.stringify({ items: currentLocal }) : undefined,
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
+        body:
+          currentLocal.length > 0
+            ? JSON.stringify({ items: currentLocal })
+            : undefined,
       });
 
       if (!res.ok) return;
       const data = await res.json();
       if (Array.isArray(data.items)) {
         const normalized: CartItem[] = data.items.map((d: any) => ({
-          variantKey: d.variantKey || makeVariantKey(String(d.product), d.color, d.size),
+          variantKey:
+            d.variantKey || makeVariantKey(String(d.product), d.color, d.size),
           productId: String(d.product),
           productName: d.productName,
           color: d.color || "",
@@ -125,11 +122,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Runs initial server cart sync once hydration finishes
+  // Syncs with MongoDB on initial hydration and whenever the user logs in
   useEffect(() => {
-    if (hydrated) {
-      syncCartWithServer();
-    }
+    if (!hydrated) return;
+    syncCartWithServer();
+
+    const handleAuthChange = () => {
+      if (getAuthToken()) {
+        syncCartWithServer();
+      }
+    };
+
+    window.addEventListener(AUTH_UPDATED_EVENT, handleAuthChange);
+    return () => {
+      window.removeEventListener(AUTH_UPDATED_EVENT, handleAuthChange);
+    };
   }, [hydrated, syncCartWithServer]);
 
   // Adds a product variant to local state immediately and syncs to MongoDB if logged in
@@ -142,21 +149,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const idx = prev.findIndex((i) => i.variantKey === variantKey);
         if (idx > -1) {
           const copy = [...prev];
-          copy[idx] = { ...copy[idx], quantity: copy[idx].quantity + qty, price: item.price };
+          copy[idx] = {
+            ...copy[idx],
+            quantity: copy[idx].quantity + qty,
+            price: item.price,
+          };
           return copy;
         }
         return [...prev, { ...item, variantKey, quantity: qty }];
       });
 
-      const token = getAuthToken();
-      if (token) {
+      if (getAuthToken()) {
         try {
           await fetch(`${API_BASE}/api/cart/items`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
+            headers: getAuthHeaders({ "Content-Type": "application/json" }),
             body: JSON.stringify({
               productId: item.productId,
               color: item.color || "",
@@ -169,44 +176,51 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         }
       }
     },
-    []
+    [],
   );
 
   // Updates quantity for a specific variant or removes it if quantity is 0 or less
-  const updateQuantity = useCallback(async (variantKey: string, quantity: number) => {
-    setItems((prev) => {
-      if (quantity <= 0) return prev.filter((i) => i.variantKey !== variantKey);
-      return prev.map((i) => (i.variantKey === variantKey ? { ...i, quantity } : i));
-    });
+  const updateQuantity = useCallback(
+    async (variantKey: string, quantity: number) => {
+      setItems((prev) => {
+        if (quantity <= 0)
+          return prev.filter((i) => i.variantKey !== variantKey);
+        return prev.map((i) =>
+          i.variantKey === variantKey ? { ...i, quantity } : i,
+        );
+      });
 
-    const token = getAuthToken();
-    if (token) {
-      try {
-        await fetch(`${API_BASE}/api/cart/items/${encodeURIComponent(variantKey)}`, {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ quantity }),
-        });
-      } catch {
-        // Keep local update if request fails
+      if (getAuthToken()) {
+        try {
+          await fetch(
+            `${API_BASE}/api/cart/items/${encodeURIComponent(variantKey)}`,
+            {
+              method: "PATCH",
+              headers: getAuthHeaders({ "Content-Type": "application/json" }),
+              body: JSON.stringify({ quantity }),
+            },
+          );
+        } catch {
+          // Keep local update if request fails
+        }
       }
-    }
-  }, []);
+    },
+    [],
+  );
 
   // Removes a single variant item from local state and MongoDB
   const removeFromCart = useCallback(async (variantKey: string) => {
     setItems((prev) => prev.filter((i) => i.variantKey !== variantKey));
 
-    const token = getAuthToken();
-    if (token) {
+    if (getAuthToken()) {
       try {
-        await fetch(`${API_BASE}/api/cart/items/${encodeURIComponent(variantKey)}`, {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        await fetch(
+          `${API_BASE}/api/cart/items/${encodeURIComponent(variantKey)}`,
+          {
+            method: "DELETE",
+            headers: getAuthHeaders(),
+          },
+        );
       } catch {
         // Keep local removal if request fails
       }

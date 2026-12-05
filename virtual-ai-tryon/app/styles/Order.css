@@ -1,0 +1,259 @@
+/* Order history page layout */
+.orders-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  color: #111827;
+}
+
+.orders-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.orders-back-link {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  color: #4b5563;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.orders-back-link:hover {
+  color: #111827;
+}
+
+.orders-header h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.orders-count-pill {
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+/* Stack of order cards */
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.order-card {
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.04);
+}
+
+.order-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.35rem;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.order-meta-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.order-meta-label {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+}
+
+.order-meta-value {
+  font-size: 0.92rem;
+  color: #111827;
+}
+
+/* Order status pills */
+.order-status-badge {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.order-status-badge--placed,
+.order-status-badge--confirmed {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.order-status-badge--shipped {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.order-status-badge--delivered {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.order-status-badge--cancelled {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Purchased items list inside an order */
+.order-items-list {
+  display: flex;
+  flex-direction: column;
+  visibility: visible;
+  padding: 0.5rem 1.35rem;
+}
+
+.order-item-row {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.order-item-row:last-child {
+  border-bottom: none;
+}
+
+.order-item-thumb {
+  width: 68px;
+  height: 84px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+
+.order-item-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.order-item-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 0.72rem;
+  color: #6b7280;
+}
+
+.order-item-name {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #111827;
+  text-decoration: none;
+}
+
+.order-item-name:hover {
+  text-decoration: underline;
+}
+
+.order-item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.order-item-tags span {
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 0.78rem;
+}
+
+.order-item-price {
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+/* Shipping summary footer */
+.order-card-footer {
+  padding: 0.85rem 1.35rem;
+  border-top: 1px solid #f3f4f6;
+  background: #fcfcfd;
+}
+
+.order-shipping-summary {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+/* Empty, loading, and unauthenticated state card */
+.orders-state-card {
+  max-width: 540px;
+  margin: 3rem auto;
+  padding: 2.25rem 2rem;
+  border-radius: 18px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.04);
+}
+
+.orders-state-card h1,
+.orders-state-card h2 {
+  margin: 0 0 0.65rem;
+}
+
+.orders-state-card p {
+  margin: 0 0 1.4rem;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.orders-primary-btn {
+  display: inline-block;
+  padding: 0.75rem 1.3rem;
+  border-radius: 10px;
+  background: #111827;
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .order-meta-group {
+    gap: 1rem;
+  }
+
+  .order-item-row {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .order-item-price {
+    grid-column: 2;
+  }
+}

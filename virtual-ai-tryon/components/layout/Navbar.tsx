@@ -149,6 +149,12 @@ function NavbarContent() {
           )}
         </Link>
 
+        {currentUser && (
+          <Link href="/order" onClick={() => setMenuOpen(false)}>
+            Orders
+          </Link>
+        )}
+
         {/* Quick link to Admin Panel for authenticated admin accounts */}
         {currentUser?.role === "admin" && (
           <Link
@@ -163,9 +169,11 @@ function NavbarContent() {
         {/* Mobile auth controls */}
         {currentUser ? (
           <div className="mobile-auth-group">
-            <span className="mobile-user-label">
+            <Link href="/profile" className="mobile-user-label">
               Signed in as {currentUser.name}
-            </span>
+            </Link>
+            {/* <span className="mobile-user-label">
+            </span> */}
             <button
               type="button"
               onClick={handleLogout}
@@ -189,9 +197,13 @@ function NavbarContent() {
       <div className="nav-actions">
         {currentUser ? (
           <>
-            <span className="nav-user-pill" title={currentUser.email}>
+            <Link
+              href="/profile"
+              className="nav-user-pill"
+              title={currentUser.email}
+            >
               {firstName}
-            </span>
+            </Link>
             <button
               type="button"
               onClick={handleLogout}

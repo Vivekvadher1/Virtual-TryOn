@@ -10,8 +10,11 @@ const tryonRoutes = require("./routes/tryonRoutes");
 const authRoutes = require("./routes/authRoutes");
 const wishlistRoutes = require("./routes/wishlistRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const cartRoutes = require("./routes/cartRoutes");
+const orderRoutes = require("./routes/orderRoutes");
 const cloudinary = require("./config/cloudinary");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
+const { requireAuth } = require("./middleware/authmiddleware");
 
 const app = express();
 
@@ -27,6 +30,7 @@ app.use(
 );
 app.use(express.json());
 
+// Root status check endpoint
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -34,6 +38,7 @@ app.get("/", (req, res) => {
   });
 });
 
+// Server health check endpoint
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
@@ -42,13 +47,19 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// Public & domain-specific API routes
 app.use("/api/products", productRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api/tryon", tryonRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/wishlist", wishlistRoutes);
-app.use("/api/admin", adminRoutes)
+app.use("/api/admin", adminRoutes);
 
+// Authenticated cart and order routes
+app.use("/api/cart", requireAuth, cartRoutes);
+app.use("/api/orders", requireAuth, orderRoutes);
+
+// Development-only Cloudinary connectivity check
 if (process.env.NODE_ENV !== "production") {
   app.get("/api/test-cloudinary", async (req, res, next) => {
     try {
@@ -88,9 +99,11 @@ app.get("/api/test-cloudinary", async (req, res) => {
 
 app.use(notFoundHandler);
 app.use(errorHandler);
+app.use;
 
 const PORT = process.env.PORT || 5000;
 
+// Connects to MongoDB and starts the Express HTTP server
 const startServer = async () => {
   await connectDB();
 

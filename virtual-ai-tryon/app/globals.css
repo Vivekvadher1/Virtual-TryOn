@@ -26,6 +26,9 @@
 @import "./styles/AdminNavbar.css";
 @import "./styles/AdminPage.css";
 @import "./styles/Cart.css";
+@import "./styles/Checkout.css";
+@import "./styles/Order.css";
+@import "./styles/Profile.css";
 
 :root {
   --brand-violet: #8b5cf6;

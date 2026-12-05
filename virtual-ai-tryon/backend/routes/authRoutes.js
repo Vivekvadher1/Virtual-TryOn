@@ -107,4 +107,36 @@ router.get("/me", requireAuth, async (req, res) => {
   });
 });
 
+// Updates the signed-in user's profile details (such as display name)
+router.patch("/me", requireAuth, async (req, res, next) => {
+  try {
+    const name = String(req.body.name || "").trim();
+    if (!name || name.length < 2) {
+      return res.status(400).json({
+        success: false,
+        message: "Name must be at least 2 characters long.",
+      });
+    }
+
+    req.user.name = name;
+    await req.user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully.",
+      data: {
+        user: {
+          id: req.user._id,
+          name: req.user.name,
+          email: req.user.email,
+          role: req.user.role,
+          createdAt: req.user.createdAt,
+        },
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;
