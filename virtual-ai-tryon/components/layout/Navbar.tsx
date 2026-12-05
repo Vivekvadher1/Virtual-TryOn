@@ -13,6 +13,8 @@ import {
   getStoredUser,
   logoutUser,
 } from "@/utils/auth";
+import { useCart } from "@/context/CartContext";
+import { FiShoppingBag } from "react-icons/fi";
 
 /**
  * Returns the current count of items saved in the wishlist.
@@ -28,6 +30,7 @@ function getWishlistCount(): number {
 function NavbarContent() {
   const pathname = usePathname();
   const router = useRouter();
+  const { totalItems: cartCount } = useCart();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [wishlistCount, setWishlistCount] = useState(0);
@@ -127,6 +130,25 @@ function NavbarContent() {
           )}
         </Link>
 
+        <Link
+          className="cart-nav-link"
+          href="/cart"
+          onClick={() => setMenuOpen(false)}
+        >
+          <span className="cart-label">
+            <FiShoppingBag className="cart-icon" aria-hidden="true" />
+            <span>Cart</span>
+          </span>
+          {cartCount > 0 && (
+            <span
+              className="cart-count"
+              aria-label={`${cartCount} items in cart`}
+            >
+              {cartCount}
+            </span>
+          )}
+        </Link>
+
         {/* Quick link to Admin Panel for authenticated admin accounts */}
         {currentUser?.role === "admin" && (
           <Link
@@ -158,7 +180,7 @@ function NavbarContent() {
             className="mobile-login"
             onClick={() => setMenuOpen(false)}
           >
-            Login / Sign Up
+            Sign In / Sign Up
           </Link>
         )}
       </div>
@@ -180,7 +202,7 @@ function NavbarContent() {
           </>
         ) : (
           <Link href="/login" className="login-btn">
-            Login / Sign Up
+            Sign In / Sign Up
           </Link>
         )}
       </div>

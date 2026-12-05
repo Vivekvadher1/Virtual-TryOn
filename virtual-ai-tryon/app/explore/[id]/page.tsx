@@ -10,6 +10,7 @@ import ProductNotFound from "@/components/explore/ProductNotFound";
 import { getSwatchBackground } from "@/utils/colorSwatch";
 import { getWishlistItem, toggleWishlistVariant } from "@/utils/wishlist";
 import { useSearchParams, useRouter } from "next/navigation";
+import { useCart } from "@/context/CartContext";
 
 interface ProductDetailsPageProps {
   params: Promise<{
@@ -40,6 +41,9 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
   const searchParams = useSearchParams();
   const colorFromUrl = searchParams.get("color");
 
+  // Access cart actions from CartContext
+  const { addToCart } = useCart();
+
   // Stores the product received from the backend.
   const [product, setProduct] = useState<Product | null>(null);
 
@@ -60,6 +64,9 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
 
   // Track whether the current product is in the wishlist.
   const [isWishlisted, setIsWishlisted] = useState(false);
+
+  // Shows brief confirmation feedback after clicking Add to Cart
+  const [addedToCart, setAddedToCart] = useState(false);
 
   // Checks whether the provided ID is a valid MongoDB ObjectId.
   const isValidProductId = /^[0-9a-fA-F]{24}$/.test(id);
@@ -224,6 +231,28 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
     setIsWishlisted(result.isWishlisted);
   };
 
+  // Adds the selected product variant to the cart and triggers brief visual feedback
+  const handleAddToCart = async () => {
+    if (!product) return;
+
+    const resolvedSize = selectedSize ?? product.sizes?.[0] ?? "";
+
+    await addToCart(
+      {
+        productId: product._id,
+        productName: product.name,
+        color: selectedColor ?? "",
+        size: resolvedSize,
+        price: product.price,
+        imageUrl: activeImage,
+      },
+      1,
+    );
+
+    setAddedToCart(true);
+    setTimeout(() => setAddedToCart(false), 1500);
+  };
+
   // Display loading message while fetching the product.
   if (loading) {
     return (
@@ -315,8 +344,9 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
                   <button
                     key={size}
                     type="button"
-                    className={`product-size-btn ${selectedSize === size ? "selected" : ""
-                      }`}
+                    className={`product-size-btn ${
+                      selectedSize === size ? "selected" : ""
+                    }`}
                     onClick={() => setSelectedSize(size)}
                   >
                     {size}
@@ -339,8 +369,9 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
                   <button
                     key={color}
                     type="button"
-                    className={`product-color-btn ${selectedColor === color ? "selected" : ""
-                      }`}
+                    className={`product-color-btn ${
+                      selectedColor === color ? "selected" : ""
+                    }`}
                     style={{ background: getSwatchBackground(color) }}
                     aria-label={`Select ${color}`}
                     aria-pressed={selectedColor === color}
@@ -353,6 +384,14 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
 
           {/* Add or remove the product from the wishlist */}
           <div className="product-details-actions">
+            <button
+              type="button"
+              className={`product-cart-btn ${addedToCart ? "added" : ""}`}
+              onClick={handleAddToCart}
+            >
+              {addedToCart ? "✓ Added to Cart" : "Add to Cart"}
+            </button>
+
             <button
               type="button"
               className={`product-wishlist-btn ${isWishlisted ? "active" : ""}`}
