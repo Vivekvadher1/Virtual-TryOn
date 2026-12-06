@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export default function Hero() {
   return (
@@ -18,8 +19,8 @@ export default function Hero() {
         </p>
 
         <div className="hero-buttons">
-          <button>Start Your Try-On</button>
-          <button>Explore Collection</button>
+          <Link href="/explore/try-on">Start Your Try-On</Link>
+          <Link href="/explore">Explore Collection</Link>
         </div>
       </div>
 

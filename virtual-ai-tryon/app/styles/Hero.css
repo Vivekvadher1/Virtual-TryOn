@@ -63,25 +63,29 @@
   gap: 15px;
 }
 
-.hero-buttons button {
+.hero-buttons a {
   position: relative;
   overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 15px 26px;
   border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.hero-buttons button:first-child {
+.hero-buttons a:first-child {
   background: var(--gradient-primary);
   color: #ffffff;
   border: none;
   box-shadow: var(--shadow-violet-sm);
 }
 
-.hero-buttons button:first-child::after {
+.hero-buttons a:first-child::after {
   content: "";
   position: absolute;
   top: 0;
@@ -92,23 +96,23 @@
   transition: left 0.55s ease;
 }
 
-.hero-buttons button:first-child:hover {
+.hero-buttons a:first-child:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-violet-md);
 }
 
-.hero-buttons button:first-child:hover::after {
+.hero-buttons a:first-child:hover::after {
   left: 135%;
 }
 
-.hero-buttons button:last-child {
+.hero-buttons a:last-child {
   background: rgba(255, 255, 255, 0.85);
   color: #171717;
   border: 1px solid #d4d4d8;
   backdrop-filter: blur(8px);
 }
 
-.hero-buttons button:last-child:hover {
+.hero-buttons a:last-child:hover {
   border-color: #8b5cf6;
   color: #7c3aed;
   background: #f5f3ff;
@@ -144,6 +148,7 @@
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -217,7 +222,7 @@
     width: 100%;
   }
 
-  .hero-buttons button {
+  .hero-buttons a {
     width: 100%;
   }
 
@@ -227,9 +232,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .hero-content,
   .hero-image,
-  .hero-buttons button,
+  .hero-buttons a,
   .hero-image img {
     animation: none;
     transition: none;
