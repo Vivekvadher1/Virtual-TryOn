@@ -31,6 +31,7 @@
 @import "./styles/Profile.css";
 @import "./styles/TryonHistory.css";
 @import "./styles/AdminOrders.css";
+@import "./styles/Pagination.css";
 
 :root {
   --brand-violet: #8b5cf6;
@@ -48,6 +49,17 @@
       #fdfaff 100%);
   --shadow-violet-sm: 0 6px 18px rgba(139, 92, 246, 0.22);
   --shadow-violet-md: 0 12px 28px rgba(124, 58, 237, 0.28);
+
+  --surface-card: #ffffff;
+  --surface-subtle: #faf7ff;
+  --surface-muted: #f3f4f6;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --border-subtle: #e5e7eb;
+  --border-control: #d1d5db;
+  --radius-card: 16px;
+  --radius-control: 10px;
 }
 
 @keyframes uiFadeUp {

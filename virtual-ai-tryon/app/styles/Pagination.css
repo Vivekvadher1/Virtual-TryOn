@@ -1,0 +1,113 @@
+/* Reusable pagination bar styles */
+.pagination-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding: 1rem 1.25rem;
+    border-radius: 16px;
+    border: 1px solid #e9e5f5;
+    background: linear-gradient(180deg, #ffffff 0%, #fdfaff 100%);
+    box-shadow: 0 8px 24px rgba(76, 29, 149, 0.04);
+    font-variant-numeric: tabular-nums;
+}
+
+.pagination-summary {
+    margin: 0;
+    font-size: 0.86rem;
+    color: #4b5563;
+}
+
+.pagination-summary strong {
+    color: #111827;
+    font-weight: 650;
+}
+
+.pagination-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.pagination-pages {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.pagination-nav-btn,
+.pagination-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.3rem;
+    border-radius: 999px;
+    border: 1px solid #d8d4e6;
+    background: #ffffff;
+    color: #111827;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        color 0.16s ease,
+        transform 0.16s ease,
+        box-shadow 0.16s ease;
+}
+
+.pagination-nav-btn {
+    padding: 0 0.95rem;
+}
+
+.pagination-page-btn {
+    min-width: 2.3rem;
+    padding: 0 0.65rem;
+}
+
+.pagination-nav-btn:hover:not(:disabled),
+.pagination-page-btn:hover:not(.is-active) {
+    background: #faf7ff;
+    border-color: var(--brand-purple);
+    color: #4c1d95;
+}
+
+.pagination-page-btn.is-active {
+    border-color: transparent;
+    background: var(--gradient-primary);
+    color: #ffffff;
+    box-shadow: var(--shadow-violet-sm);
+}
+
+.pagination-nav-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.pagination-nav-btn:focus-visible,
+.pagination-page-btn:focus-visible {
+    outline: 2px solid var(--brand-violet);
+    outline-offset: 2px;
+}
+
+.pagination-ellipsis {
+    padding: 0 0.35rem;
+    font-size: 0.88rem;
+    color: #6b7280;
+    user-select: none;
+}
+
+@media (max-width: 640px) {
+    .pagination-bar {
+        justify-content: center;
+        padding: 0.9rem 1rem;
+    }
+
+    .pagination-summary {
+        width: 100%;
+        text-align: center;
+    }
+}

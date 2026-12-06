@@ -12,7 +12,7 @@ const wishlistRoutes = require("./routes/wishlistRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const cartRoutes = require("./routes/cartRoutes");
 const orderRoutes = require("./routes/orderRoutes");
-const tryonHistoryRoutes = require("./routes/tryonRoutes");
+const tryonHistoryRoutes = require("./routes/tryonHistoryRoutes");
 const cloudinary = require("./config/cloudinary");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 const { requireAuth } = require("./middleware/authmiddleware");
@@ -63,23 +63,7 @@ app.use("/api/orders", requireAuth, orderRoutes);
 // Authenticated try-on history routes
 app.use("/api/tryon-history", requireAuth, tryonHistoryRoutes);
 
-// Development-only Cloudinary connectivity check
-if (process.env.NODE_ENV !== "production") {
-  app.get("/api/test-cloudinary", async (req, res, next) => {
-    try {
-      const result = await cloudinary.api.ping();
-      res.status(200).json({
-        success: true,
-        message: "Cloudinary connected successfully!",
-        status: result.status,
-      });
-    } catch (error) {
-      next(error);
-    }
-  });
-}
-
-// Test Cloudinary credentials and connectivity.
+// Test Cloudinary credentials and connectivity
 app.get("/api/test-cloudinary", async (req, res) => {
   try {
     const result = await cloudinary.api.ping();

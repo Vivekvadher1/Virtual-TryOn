@@ -17,6 +17,7 @@ import {
   saveTryOnHistoryItem,
   type TryOnHistoryItem,
 } from "@/utils/TryOnHistory";
+import { getAuthHeaders, getAuthToken } from "@/utils/auth";
 import { getSwatchBackground } from "@/utils/colorSwatch";
 import {
   FiCamera,
@@ -30,7 +31,8 @@ import {
 } from "react-icons/fi";
 import { HiOutlineLightBulb, HiOutlineSparkles } from "react-icons/hi";
 
-const API_BASE = "http://localhost:5000";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -225,9 +227,9 @@ function TryOnContent() {
     !requiresColor ||
     Boolean(
       selectedColor &&
-      availableColors.some(
-        (c) => c.toLowerCase() === selectedColor.trim().toLowerCase(),
-      ),
+        availableColors.some(
+          (c) => c.toLowerCase() === selectedColor.trim().toLowerCase(),
+        ),
     );
 
   const sourceReady =
@@ -405,6 +407,29 @@ function TryOnContent() {
         resultImageUrl: normalizedResultUrl,
       });
       setTryOnHistory(updatedHistory);
+
+      // Persist look to backend history for signed-in users
+      if (getAuthToken()) {
+        try {
+          await fetch(`${API_BASE}/api/tryon-history`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...getAuthHeaders(),
+            },
+            body: JSON.stringify({
+              productId: selectedProduct._id,
+              productName: selectedProduct.name,
+              color: displayColor !== "Not selected" ? displayColor : "",
+              size: selectedSize || "",
+              garmentImageUrl: activeGarmentImage,
+              resultImageUrl: normalizedResultUrl,
+            }),
+          });
+        } catch {
+          // Keep local try-on result usable if cloud history sync fails
+        }
+      }
     } catch (err) {
       setGenerationError(
         err instanceof Error
@@ -941,13 +966,18 @@ function TryOnContent() {
         <section className="try-on-history-section">
           <div className="try-on-history-header">
             <h2>Recent Try-Ons</h2>
-            <button
-              type="button"
-              className="clear-history-btn"
-              onClick={handleClearHistory}
-            >
-              <FiTrash2 aria-hidden="true" /> Clear History
-            </button>
+            <div className="photo-action-buttons">
+              <Link href="/tryonhistory" className="upload-photo-btn">
+                Saved Gallery
+              </Link>
+              <button
+                type="button"
+                className="clear-history-btn"
+                onClick={handleClearHistory}
+              >
+                <FiTrash2 aria-hidden="true" /> Clear History
+              </button>
+            </div>
           </div>
 
           <div className="try-on-history-grid">

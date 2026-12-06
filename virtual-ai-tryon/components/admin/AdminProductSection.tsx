@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { getAuthHeaders } from "@/utils/auth";
 import {
   ColorVariantItem,
@@ -14,6 +14,9 @@ import {
   ProductGender,
   ProductItem,
 } from "@/types/admin";
+import Pagination from "../ui/Pagination";
+
+const ADMIN_ITEMS_PER_PAGE = 10;
 
 interface AdminProductsSectionProps {
   apiBaseUrl: string;
@@ -53,6 +56,7 @@ export default function AdminProductsSection({
   const [uploadingVariantRowId, setUploadingVariantRowId] = useState<
     string | null
   >(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -67,6 +71,24 @@ export default function AdminProductsSection({
       return matchesCategory && matchesSearch;
     });
   }, [products, searchQuery, categoryFilter]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, categoryFilter]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProducts.length / ADMIN_ITEMS_PER_PAGE),
+  );
+  const safePage = Math.min(currentPage, totalPages);
+
+  const paginatedProducts = useMemo(() => {
+    const startIndex = (safePage - 1) * ADMIN_ITEMS_PER_PAGE;
+    return filteredProducts.slice(
+      startIndex,
+      startIndex + ADMIN_ITEMS_PER_PAGE,
+    );
+  }, [filteredProducts, safePage]);
 
   function resetForm() {
     setEditingProductId(null);
@@ -469,7 +491,7 @@ export default function AdminProductsSection({
                 className="admin-textarea"
               />
             </div>
-            
+
             <div className="admin-field admin-field-full">
               <label htmlFor="prod-image-file" className="admin-label">
                 Main Image Upload (JPG, PNG, WEBP, max 5MB) *
@@ -535,8 +557,6 @@ export default function AdminProductsSection({
                 className="admin-input"
               />
             </div>
-
-
 
             {/* Color Variants Builder (uses unique variant.rowId as key) */}
             <div className="admin-field admin-field-full">
@@ -696,59 +716,68 @@ export default function AdminProductsSection({
         ) : filteredProducts.length === 0 ? (
           <p className="admin-subtext">No matching products found.</p>
         ) : (
-          <div className="admin-table-wrap">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Image</th>
-                  <th>Name</th>
-                  <th>Category</th>
-                  <th>Gender</th>
-                  <th>Price</th>
-                  <th>Variants</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredProducts.map((product) => (
-                  <tr key={product._id}>
-                    <td>
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="admin-thumb"
-                      />
-                    </td>
-                    <td>
-                      <strong>{product.name}</strong>
-                    </td>
-                    <td>{product.category}</td>
-                    <td>{product.gender || "Unisex"}</td>
-                    <td>₹{Number(product.price).toLocaleString("en-IN")}</td>
-                    <td>{product.colorVariants?.length || 0}</td>
-                    <td>
-                      <div className="admin-row-actions">
-                        <button
-                          type="button"
-                          onClick={() => startEdit(product)}
-                          className="admin-secondary-btn"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(product)}
-                          className="admin-danger-btn"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
+          <>
+            <div className="admin-table-wrap">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Gender</th>
+                    <th>Price</th>
+                    <th>Variants</th>
+                    <th>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {paginatedProducts.map((product) => (
+                    <tr key={product._id}>
+                      <td>
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="admin-thumb"
+                        />
+                      </td>
+                      <td>
+                        <strong>{product.name}</strong>
+                      </td>
+                      <td>{product.category}</td>
+                      <td>{product.gender || "Unisex"}</td>
+                      <td>₹{Number(product.price).toLocaleString("en-IN")}</td>
+                      <td>{product.colorVariants?.length || 0}</td>
+                      <td>
+                        <div className="admin-row-actions">
+                          <button
+                            type="button"
+                            onClick={() => startEdit(product)}
+                            className="admin-secondary-btn"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(product)}
+                            className="admin-danger-btn"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Pagination
+              currentPage={safePage}
+              totalItems={filteredProducts.length}
+              itemsPerPage={ADMIN_ITEMS_PER_PAGE}
+              onPageChange={setCurrentPage}
+              itemLabel="products"
+            />
+          </>
         )}
       </section>
     </>

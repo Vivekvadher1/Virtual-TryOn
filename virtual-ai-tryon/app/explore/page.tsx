@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useState, Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import ProductCard from "@/components/explore/ProductCard";
 import ProductCategoryFilter from "@/components/explore/ProductCategoryFilter";
@@ -8,6 +8,9 @@ import ProductCategoryFilter from "@/components/explore/ProductCategoryFilter";
 import ProductSortDropdown from "@/components/explore/ProductSortDropdown";
 import ProductSearchBar from "@/components/explore/ProductSearchBar";
 import type { Product, ProductsApiResponse } from "@/types/product";
+import Pagination from "@/components/ui/Pagination";
+
+const ITEMS_PER_PAGE = 12;
 
 function ExplorePageContent() {
   const searchParams = useSearchParams();
@@ -29,6 +32,9 @@ function ExplorePageContent() {
 
   // Stores products received from the backend.
   const [products, setProducts] = useState<Product[]>([]);
+
+  // Stores the active pagination page number.
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Tracks whether products are being fetched.
   const [loading, setLoading] = useState(true);
@@ -87,7 +93,13 @@ function ExplorePageContent() {
     setSelectedGender("All");
     setSearchTerm("");
     setSortOption("default");
+    setCurrentPage(1);
   };
+
+  // Resets pagination to page 1 when active filters, search, or sort change.
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, selectedGender, searchTerm, sortOption]);
 
   // Filters products based on the selected category and search term.
   const filteredProducts = products.filter((product) => {
@@ -126,6 +138,28 @@ function ExplorePageContent() {
         return 0;
     }
   });
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(sortedProducts.length / ITEMS_PER_PAGE),
+  );
+  const safePage = Math.min(currentPage, totalPages);
+
+  // Slices sorted products for the active page.
+  const paginatedProducts = useMemo(() => {
+    const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
+    return sortedProducts.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  }, [sortedProducts, safePage]);
+
+  // Updates the active page and scrolls cleanly back to the product controls.
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    const controlsEl = document.querySelector(".product-controls");
+    if (controlsEl) {
+      controlsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  };
+
   return (
     <main className="explore-page">
       {/* Explore page heading */}
@@ -212,21 +246,31 @@ function ExplorePageContent() {
             </button>
           </div>
         ) : sortedProducts.length > 0 ? (
-          <div className="product-listing-grid">
-            {sortedProducts.map((product) => (
-              <ProductCard
-                key={product._id}
-                id={product._id}
-                name={product.name}
-                category={product.category}
-                price={product.price}
-                image={product.image}
-                gender={product.gender}
-                colors={product.colors}
-                colorVariants={product.colorVariants}
-              />
-            ))}
-          </div>
+          <>
+            <div className="product-listing-grid">
+              {paginatedProducts.map((product) => (
+                <ProductCard
+                  key={product._id}
+                  id={product._id}
+                  name={product.name}
+                  category={product.category}
+                  price={product.price}
+                  image={product.image}
+                  gender={product.gender}
+                  colors={product.colors}
+                  colorVariants={product.colorVariants}
+                />
+              ))}
+            </div>
+
+            <Pagination
+              currentPage={safePage}
+              totalItems={sortedProducts.length}
+              itemsPerPage={ITEMS_PER_PAGE}
+              onPageChange={handlePageChange}
+              itemLabel="products"
+            />
+          </>
         ) : (
           <div className="empty-state-card">
             <span className="empty-state-badge">NO MATCHES</span>

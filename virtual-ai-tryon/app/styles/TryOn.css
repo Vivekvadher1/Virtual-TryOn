@@ -338,7 +338,7 @@
   margin: 0 auto 20px;
   padding: 12px;
   box-sizing: border-box;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
   background: #f5f3ff;
   border: 1px solid rgba(139, 92, 246, 0.14);
@@ -1026,18 +1026,20 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   width: 100%;
+  align-items: stretch;
 }
 
 .comparison-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
   padding: 20px;
   border: 1px solid rgba(139, 92, 246, 0.2);
   border-radius: 22px;
   background: linear-gradient(180deg, #ffffff 0%, #faf7ff 100%);
-  box-shadow: 0 10px 26px rgba(30, 27, 75, 0.06);
-  transition:
-    transform 0.28s ease,
-    box-shadow 0.28s ease,
-    border-color 0.28s ease;
+  box-shadow: 0 10px 26px rgba(30, 27, 42, 0.06);
 }
 
 .comparison-card:hover {
@@ -1047,26 +1049,29 @@
 }
 
 .comparison-card h3 {
-  margin: 0 0 14px;
-  color: #130b2e;
-  font-size: 16.5px;
-  font-weight: 800;
+  width: 100%;
+  margin: 0 0 12px;
+  color: #18181b;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   text-align: center;
 }
 
 .comparison-image {
-  display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
+  display: flex;
   width: 100%;
   aspect-ratio: 3/4;
-  height: auto;
-  max-height: 440px;
+  /* height: auto; */
+  max-height: 460px;
   overflow: hidden;
   border-radius: 16px;
-  border: 1px solid rgba(139, 92, 246, 0.14);
-  background: linear-gradient(145deg, #faf7ff 0%, #f1edfc 100%);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  background: #f4f4f5;
 }
 
 .comparison-image img {
@@ -1074,34 +1079,32 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
+  object-position: center top;
 }
 
 /* Applies ONLY to the second card (Virtual Try-On Result) */
 .try-on-result-section .try-on-comparison .comparison-card:nth-child(2) {
   border-color: rgba(124, 58, 237, 0.35);
   background: linear-gradient(180deg, #ffffff 0%, #f3e8ff 100%);
-  box-shadow: 0 14px 32px rgba(124, 58, 237, 0.14);
+  box-shadow: 0 14px 32px rgba(124, 58, 237, 0.1);
 }
 
-/* Tightly wrap the result image so there are no side pillarbox strips */
+/* Match the container cleanly with the first card */
 .try-on-result-section .try-on-comparison .comparison-card:nth-child(2) .comparison-image {
-  width: fit-content;
-  max-width: 100%;
-  height: 440px;
-  aspect-ratio: auto;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 440px;
   margin: 0 auto;
-  background: #d8d8d8;
-  /* matches the studio grey fallback */
+  background: transparent;
 }
 
+/* Fill the frame edge-to-edge without side strips or leg cropping */
 .try-on-result-section .try-on-comparison .comparison-card:nth-child(2) .comparison-image img {
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center;
-  transform: translateX(5%) scale(1.04);
+  object-fit: cover;
+  object-position: center top;
+  transform: none;
 }
 
 .comparison-placeholder {
