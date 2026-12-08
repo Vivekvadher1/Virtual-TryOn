@@ -15,6 +15,7 @@ import {
 } from "@/utils/productVariants";
 import { useCart } from "@/context/CartContext";
 import { recordVisitedProduct } from "@/utils/recentlyViewed";
+import TryCombinationsSection from "@/components/explore/TryCombinationsSection";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
@@ -255,6 +256,10 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
           />
         </div>
       </section>
+      <TryCombinationsSection
+        currentProduct={product}
+        selectedColor={selectedColor}
+      />
     </main>
   );
 }
