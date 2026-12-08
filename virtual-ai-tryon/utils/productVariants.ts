@@ -8,13 +8,13 @@ export interface ResolvedProductMedia {
 
 export function getActiveProductMedia(
     product: Pick<Product, "image" | "imagePublicId" | "colors" | "colorVariants">,
-    selectedColor?: string
+    selectedColor?: string,
 ): ResolvedProductMedia {
     const variants = product.colorVariants ?? [];
 
     if (selectedColor) {
         const matchedVariant = variants.find(
-            (v) => v.color.toLowerCase() === selectedColor.toLowerCase()
+            (v) => v.color.toLowerCase() === selectedColor.toLowerCase(),
         );
         if (matchedVariant) {
             return {
@@ -38,4 +38,23 @@ export function getActiveProductMedia(
         image: product.image,
         imagePublicId: product.imagePublicId,
     };
+}
+
+export function getProductColorOptions(
+    product: Pick<Product, "colors" | "colorVariants"> | null,
+): string[] {
+    if (!product) return [];
+    if (product.colorVariants && product.colorVariants.length > 0) {
+        return product.colorVariants.map((variant) => variant.color);
+    }
+    return product.colors ?? [];
+}
+
+export function matchColorOption(
+    options: string[],
+    candidate: string | null,
+): string | null {
+    const normalized = (candidate ?? "").trim().toLowerCase();
+    if (!normalized) return null;
+    return options.find((color) => color.toLowerCase() === normalized) ?? null;
 }

@@ -32,6 +32,11 @@
 @import "./styles/TryonHistory.css";
 @import "./styles/AdminOrders.css";
 @import "./styles/Pagination.css";
+@import "./styles/TryOnProductPanel.css";
+@import "./styles/TryOnRecentHistory.css";
+@import "./styles/TryOnResultSection.css";
+@import "./styles/TryOnSourceSection.css";
+@import "./styles/RecommendedProducts.css";
 
 :root {
   --brand-violet: #8b5cf6;

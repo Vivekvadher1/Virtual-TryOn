@@ -1,35 +1,21 @@
 "use client";
 
 import { useCart } from "@/context/CartContext";
+import { calculateOrderTotals, formatInr } from "@/utils/pricing";
 import Image from "next/image";
 import Link from "next/link";
 
-// Formats a numeric amount in Indian Rupees
-function formatInr(amount: number): string {
-  return `₹${Math.round(amount).toLocaleString("en-IN")}`;
+function getProductVariantHref(productId: string, color?: string): string {
+  if (!color) return `/explore/${productId}`;
+  return `/explore/${productId}?color=${encodeURIComponent(color)}`;
 }
 
-// Renders the shopping bag page with variant line items, quantity controls, and summary
 export default function CartPage() {
   const { items, subtotal, updateQuantity, removeFromCart } = useCart();
-
-  // Decrements item quantity by 1 or removes the item when quantity reaches 0
-  function handleDecrement(variantKey: string, currentQty: number) {
-    updateQuantity(variantKey, currentQty - 1);
-  }
-
-  // Increments item quantity by 1
-  function handleIncrement(variantKey: string, currentQty: number) {
-    updateQuantity(variantKey, currentQty + 1);
-  }
-
-  // Removes a single variant row from the cart
-  function handleRemoveItem(variantKey: string) {
-    removeFromCart(variantKey);
-  }
-
-  const deliveryFee = items.length > 0 && subtotal < 1999 ? 99 : 0;
-  const totalPayable = subtotal + deliveryFee;
+  const { deliveryFee, totalPayable } = calculateOrderTotals(
+    subtotal,
+    items.length,
+  );
 
   if (items.length === 0) {
     return (
@@ -65,16 +51,15 @@ export default function CartPage() {
       <section className="cart-layout">
         <div className="cart-items-list">
           {items.map((item) => {
+            const productHref = getProductVariantHref(
+              item.productId,
+              item.color,
+            );
             const lineTotal = item.price * item.quantity;
 
             return (
               <article key={item.variantKey} className="cart-item-card">
-                <Link
-                  href={`/explore/${item.productId}${
-                    item.color ? `?color=${encodeURIComponent(item.color)}` : ""
-                  }`}
-                  className="cart-item-image-wrap"
-                >
+                <Link href={productHref} className="cart-item-image-wrap">
                   {item.imageUrl ? (
                     <Image
                       src={item.imageUrl}
@@ -90,20 +75,13 @@ export default function CartPage() {
 
                 <div className="cart-item-details">
                   <div className="cart-item-top">
-                    <Link
-                      href={`/explore/${item.productId}${
-                        item.color
-                          ? `?color=${encodeURIComponent(item.color)}`
-                          : ""
-                      }`}
-                      className="cart-item-title"
-                    >
+                    <Link href={productHref} className="cart-item-title">
                       {item.productName}
                     </Link>
 
                     <button
                       type="button"
-                      onClick={() => handleRemoveItem(item.variantKey)}
+                      onClick={() => removeFromCart(item.variantKey)}
                       className="cart-remove-btn"
                       aria-label={`Remove ${item.productName}`}
                     >
@@ -125,7 +103,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() =>
-                          handleDecrement(item.variantKey, item.quantity)
+                          updateQuantity(item.variantKey, item.quantity - 1)
                         }
                         aria-label="Decrease quantity"
                       >
@@ -135,7 +113,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() =>
-                          handleIncrement(item.variantKey, item.quantity)
+                          updateQuantity(item.variantKey, item.quantity + 1)
                         }
                         aria-label="Increase quantity"
                       >

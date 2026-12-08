@@ -1,16 +1,11 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { useState, Suspense, useEffect, useMemo, useCallback } from "react";
+import { FiChevronsLeft } from "react-icons/fi";
 import type { Product } from "@/types/product";
-import {
-  ALL_VIRTUAL_MODELS,
-  ModelGender,
-  VIRTUAL_MODELS,
-  VirtualModel,
-} from "@/src/constant/VIrtualModels";
+import { ALL_VIRTUAL_MODELS, ModelGender } from "@/src/constant/VirtualModel";
 import {
   clearTryOnHistory,
   readTryOnHistory,
@@ -18,27 +13,20 @@ import {
   type TryOnHistoryItem,
 } from "@/utils/TryOnHistory";
 import { getAuthHeaders, getAuthToken } from "@/utils/auth";
-import { getSwatchBackground } from "@/utils/colorSwatch";
 import {
-  FiCamera,
-  FiChevronLeft,
-  FiChevronRight,
-  FiChevronsLeft,
-  FiDownload,
-  FiPlus,
-  FiRefreshCw,
-  FiTrash2,
-} from "react-icons/fi";
-import { HiOutlineLightBulb, HiOutlineSparkles } from "react-icons/hi";
+  getUniqueProductColors,
+  normalizeImageUrl,
+  resolveActiveColorVariant,
+} from "@/utils/tryOnCatalog";
+import TryOnProductPanel from "@/components/try-on/TryOnProductPanel";
+import TryOnResultSection from "@/components/try-on/TryOnResultSection";
+import TryOnRecentHistory from "@/components/try-on/TryOnRecentHistory";
+import TryOnSourceSection from "@/components/try-on/TryOnSourceSection";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
-
-function normalizeImageUrl(url: string): string {
-  return url.replace(/^http:\/\//i, "https://");
-}
 
 function TryOnContent() {
   const searchParams = useSearchParams();
@@ -66,9 +54,7 @@ function TryOnContent() {
   const [lastUploadedFile, setLastUploadedFile] = useState<File | null>(null);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [uploadedPhotoUrl, setUploadedPhotoUrl] = useState<string | null>(null);
-  const [uploadedPhotoPublicId, setUploadedPhotoPublicId] = useState<
-    string | null
-  >(null);
+  const [, setUploadedPhotoPublicId] = useState<string | null>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [photoUploadError, setPhotoUploadError] = useState("");
 
@@ -85,8 +71,6 @@ function TryOnContent() {
   const [productError, setProductError] = useState("");
   const [productReloadTick, setProductReloadTick] = useState(0);
 
-  const currentModels = VIRTUAL_MODELS[selectedModelGender];
-  const activeModel = currentModels[modelIndex] ?? currentModels[0];
   const selectedVirtualModelDetails = ALL_VIRTUAL_MODELS.find(
     (m) => m.id === selectedVirtualModel,
   );
@@ -133,27 +117,13 @@ function TryOnContent() {
         const loadedProduct = data.data as Product;
         setSelectedProduct(loadedProduct);
 
-        const variantColors =
-          loadedProduct.colorVariants?.map((v) => v.color.trim()) ?? [];
-        const fallbackColors = loadedProduct.colors?.map((c) => c.trim()) ?? [];
-        const seenColors = new Set<string>();
-        const allColors: string[] = [];
-
-        for (const c of [...variantColors, ...fallbackColors]) {
-          if (!c) continue;
-          const key = c.toLowerCase();
-          if (!seenColors.has(key)) {
-            seenColors.add(key);
-            allColors.push(c);
-          }
-        }
-
+        const allColors = getUniqueProductColors(loadedProduct);
         setSelectedColor((prev) => {
           if (prev) {
-            const exactOrCaseMatch = allColors.find(
+            const match = allColors.find(
               (c) => c.toLowerCase() === prev.trim().toLowerCase(),
             );
-            if (exactOrCaseMatch) return exactOrCaseMatch;
+            if (match) return match;
           }
           return allColors[0] ?? null;
         });
@@ -176,21 +146,10 @@ function TryOnContent() {
     return () => controller.abort();
   }, [productId, productReloadTick]);
 
-  // Match the selected color against colorVariants first, with safe fallback.
-  const activeVariant = useMemo(() => {
-    if (!selectedProduct) return null;
-
-    const variants = selectedProduct.colorVariants ?? [];
-    if (selectedColor && variants.length > 0) {
-      const matched = variants.find(
-        (v) =>
-          v.color.trim().toLowerCase() === selectedColor.trim().toLowerCase(),
-      );
-      if (matched) return matched;
-    }
-
-    return variants[0] ?? null;
-  }, [selectedProduct, selectedColor]);
+  const activeVariant = useMemo(
+    () => resolveActiveColorVariant(selectedProduct, selectedColor),
+    [selectedProduct, selectedColor],
+  );
 
   const activeGarmentImage = useMemo(() => {
     const rawUrl = activeVariant?.image ?? selectedProduct?.image ?? "";
@@ -198,25 +157,10 @@ function TryOnContent() {
   }, [activeVariant, selectedProduct]);
 
   const displayColor = selectedColor || activeVariant?.color || "Not selected";
-
-  const availableColors = useMemo(() => {
-    const fromVariants =
-      selectedProduct?.colorVariants?.map((v) => v.color.trim()) ?? [];
-    const fromColors = selectedProduct?.colors?.map((c) => c.trim()) ?? [];
-    const seen = new Set<string>();
-    const unique: string[] = [];
-
-    for (const color of [...fromVariants, ...fromColors]) {
-      if (!color) continue;
-      const key = color.toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        unique.push(color);
-      }
-    }
-
-    return unique;
-  }, [selectedProduct]);
+  const availableColors = useMemo(
+    () => getUniqueProductColors(selectedProduct),
+    [selectedProduct],
+  );
 
   const requiresSize = Boolean(selectedProduct?.sizes?.length);
   const requiresColor = availableColors.length > 0;
@@ -357,7 +301,6 @@ function TryOnContent() {
     setGeneratedImageUrl(null);
 
     try {
-      // Build a detailed garment description for IDM-VTON.
       const garmentDescription = [
         `${selectedProduct.name} (${selectedProduct.category})${
           selectedProduct.gender ? ` for ${selectedProduct.gender}` : ""
@@ -379,14 +322,12 @@ function TryOnContent() {
       });
 
       const data = await res.json();
-
       if (!res.ok || !data.success || !data.imageUrl) {
         throw new Error(data.message || "Virtual Try-On generation failed.");
       }
 
       const normalizedResultUrl = normalizeImageUrl(data.imageUrl);
       setGeneratedImageUrl(normalizedResultUrl);
-
       setGenerationMessage(
         "Your virtual try-on has been generated successfully!",
       );
@@ -408,7 +349,6 @@ function TryOnContent() {
       });
       setTryOnHistory(updatedHistory);
 
-      // Persist look to backend history for signed-in users
       if (getAuthToken()) {
         try {
           await fetch(`${API_BASE}/api/tryon-history`, {
@@ -473,6 +413,14 @@ function TryOnContent() {
     setTryOnHistory([]);
   };
 
+  const handleSelectHistoryItem = (item: TryOnHistoryItem) => {
+    setGeneratedImageUrl(item.resultImageUrl);
+    setGenerationError("");
+    setGenerationMessage(
+      `Loaded saved try-on for ${item.productName}${item.color ? ` (${item.color})` : ""}.`,
+    );
+  };
+
   const previewImageSrc =
     selectedMode === "personal"
       ? uploadedImage
@@ -512,298 +460,45 @@ function TryOnContent() {
           </div>
         </section>
 
-        <div className="try-on-product">
-          <h2>Selected Product</h2>
-          {productLoading ? (
-            <div className="selected-product-placeholder">
-              <p>Loading selected product...</p>
-            </div>
-          ) : selectedProduct ? (
-            <div className="selected-product-card">
-              {activeGarmentImage !== "" && (
-                <Image
-                  key={activeGarmentImage}
-                  src={activeGarmentImage}
-                  alt={
-                    displayColor !== "Not selected"
-                      ? `${selectedProduct.name} - ${displayColor}`
-                      : selectedProduct.name
-                  }
-                  width={300}
-                  height={350}
-                  className="selected-product-image"
-                />
-              )}
-              <div className="selected-product-info">
-                <h3>{selectedProduct.name}</h3>
-                <p>{selectedProduct.category}</p>
-                <h4>₹{selectedProduct.price.toLocaleString("en-IN")}</h4>
+        <TryOnProductPanel
+          productId={productId}
+          product={selectedProduct}
+          loading={productLoading}
+          error={productError}
+          activeGarmentImage={activeGarmentImage}
+          displayColor={displayColor}
+          availableColors={availableColors}
+          selectedColor={selectedColor}
+          selectedSize={selectedSize}
+          isGenerating={isGenerating}
+          onSelectColor={(color) => {
+            setSelectedColor(color);
+            setGenerationError("");
+          }}
+          onSelectSize={(size) => {
+            setSelectedSize(size);
+            setGenerationError("");
+          }}
+          onRetryLoad={() => setProductReloadTick((t) => t + 1)}
+        />
 
-                {availableColors.length > 0 && (
-                  <div className="try-on-inline-switcher">
-                    <span className="try-on-inline-label">
-                      Color: <strong>{displayColor}</strong>
-                    </span>
-                    <div
-                      className="try-on-color-swatches"
-                      role="group"
-                      aria-label="Switch product color"
-                    >
-                      {availableColors.map((color) => {
-                        const isActive =
-                          selectedColor?.trim().toLowerCase() ===
-                          color.toLowerCase();
-                        return (
-                          <button
-                            key={color}
-                            type="button"
-                            className={`try-on-color-swatch ${isActive ? "active" : ""}`}
-                            style={{ background: getSwatchBackground(color) }}
-                            title={color}
-                            aria-label={`Select color ${color}`}
-                            aria-pressed={isActive}
-                            disabled={isGenerating}
-                            onClick={() => {
-                              setSelectedColor(color);
-                              setGenerationError("");
-                            }}
-                          />
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {selectedProduct.sizes && selectedProduct.sizes.length > 0 && (
-                  <div className="try-on-inline-switcher">
-                    <span className="try-on-inline-label">
-                      Size: <strong>{selectedSize || "Not selected"}</strong>
-                    </span>
-                    <div
-                      className="try-on-size-pills"
-                      role="group"
-                      aria-label="Switch product size"
-                    >
-                      {selectedProduct.sizes.map((size) => {
-                        const isActive = selectedSize === size;
-                        return (
-                          <button
-                            key={size}
-                            type="button"
-                            className={`try-on-size-pill ${isActive ? "active" : ""}`}
-                            aria-pressed={isActive}
-                            disabled={isGenerating}
-                            onClick={() => {
-                              setSelectedSize(size);
-                              setGenerationError("");
-                            }}
-                          >
-                            {size}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="selected-product-placeholder">
-              <p>
-                {productError ||
-                  "No product selected. Please choose a product first."}
-              </p>
-              <div className="photo-action-buttons">
-                {productId && (
-                  <button
-                    type="button"
-                    className="upload-photo-btn"
-                    onClick={() => setProductReloadTick((t) => t + 1)}
-                  >
-                    <FiRefreshCw aria-hidden="true" /> Retry Loading
-                  </button>
-                )}
-                <Link href="/explore" className="remove-photo-btn">
-                  Browse Products
-                </Link>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {selectedMode === "personal" ? (
-          <div className="try-on-upload">
-            <h2>Upload Your Photo</h2>
-            <div className="upload-placeholder">
-              <input
-                type="file"
-                id="photo-upload"
-                accept="image/png, image/jpeg, image/webp"
-                onChange={handleImageUpload}
-                onClick={(e) => {
-                  e.currentTarget.value = "";
-                }}
-                hidden
-              />
-              {uploadedImage ? (
-                <>
-                  <img
-                    src={uploadedImage}
-                    alt="Uploaded preview"
-                    className="uploaded-photo-preview"
-                  />
-                  <p>
-                    {isUploadingPhoto
-                      ? "Uploading your photo to Cloudinary..."
-                      : uploadedPhotoUrl
-                        ? "Photo uploaded successfully!"
-                        : "Photo preview ready. Upload failed or incomplete."}
-                  </p>
-                  {photoUploadError && (
-                    <p className="try-on-validation-message">
-                      {photoUploadError}
-                    </p>
-                  )}
-                  <div className="photo-action-buttons">
-                    {!uploadedPhotoUrl &&
-                      !isUploadingPhoto &&
-                      lastUploadedFile && (
-                        <button
-                          type="button"
-                          className="upload-photo-btn"
-                          onClick={handleRetryPhotoUpload}
-                        >
-                          Retry Upload
-                        </button>
-                      )}
-                    <label htmlFor="photo-upload" className="upload-photo-btn">
-                      Change Photo
-                    </label>
-                    <button
-                      type="button"
-                      className="remove-photo-btn"
-                      onClick={clearUploadedPhoto}
-                    >
-                      Remove Photo
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="upload-icon">
-                    <FiPlus aria-hidden="true" />
-                  </div>
-                  <h3>Upload Your Image</h3>
-                  <p>Select a photo to start your virtual try-on experience.</p>
-                  <label htmlFor="photo-upload" className="upload-photo-btn">
-                    Choose Photo
-                  </label>
-                  <span>PNG, JPG or JPEG</span>
-                  <p className="upload-guidance-text">
-                    <HiOutlineLightBulb aria-hidden="true" /> Use a clear,
-                    well-lit photo. Keep your full body visible for clothing
-                    try-on.
-                  </p>
-                </>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="virtual-model-section">
-            <h2>Choose Your AI Virtual Model</h2>
-            <div className="virtual-model-panel">
-              <div className="model-gender-options">
-                {(["male", "female"] as const).map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    className={selectedModelGender === g ? "active" : ""}
-                    onClick={() => {
-                      setSelectedModelGender(g);
-                      setModelIndex(0);
-                    }}
-                  >
-                    {g === "male" ? "Male" : "Female"}
-                  </button>
-                ))}
-              </div>
-
-              <div className="virtual-model-carousel">
-                <button
-                  type="button"
-                  className="model-nav-btn"
-                  aria-label="Previous model"
-                  onClick={() =>
-                    setModelIndex(
-                      (i) =>
-                        (i - 1 + currentModels.length) % currentModels.length,
-                    )
-                  }
-                >
-                  <FiChevronLeft aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  className={
-                    selectedVirtualModel === activeModel.id
-                      ? "virtual-model-card selected"
-                      : "virtual-model-card"
-                  }
-                  onClick={() =>
-                    setSelectedVirtualModel((prev) =>
-                      prev === activeModel.id ? null : activeModel.id,
-                    )
-                  }
-                >
-                  <div className="virtual-model-image-wrap">
-                    <img
-                      src={activeModel.image}
-                      alt={activeModel.id}
-                      className="virtual-model-image"
-                    />
-                  </div>
-                  <div className="virtual-model-meta">
-                    <span className="virtual-model-name">{activeModel.id}</span>
-                    {selectedVirtualModel === activeModel.id ? (
-                      <span className="model-selected-label">Selected</span>
-                    ) : (
-                      <span className="model-unselected-hint">Select</span>
-                    )}
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  className="model-nav-btn"
-                  aria-label="Next model"
-                  onClick={() =>
-                    setModelIndex((i) => (i + 1) % currentModels.length)
-                  }
-                >
-                  <FiChevronRight aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="model-carousel-dots">
-                {currentModels.map((model: VirtualModel, idx: number) => (
-                  <button
-                    key={model.id}
-                    type="button"
-                    aria-label={`View ${model.id}`}
-                    className={
-                      idx === modelIndex ? "model-dot active" : "model-dot"
-                    }
-                    onClick={() => {
-                      setModelIndex(idx);
-                      setSelectedVirtualModel(model.id);
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+        <TryOnSourceSection
+          selectedMode={selectedMode}
+          uploadedImage={uploadedImage}
+          uploadedPhotoUrl={uploadedPhotoUrl}
+          isUploadingPhoto={isUploadingPhoto}
+          photoUploadError={photoUploadError}
+          lastUploadedFile={lastUploadedFile}
+          onImageUpload={handleImageUpload}
+          onRetryPhotoUpload={handleRetryPhotoUpload}
+          onClearUploadedPhoto={clearUploadedPhoto}
+          selectedModelGender={selectedModelGender}
+          onChangeModelGender={setSelectedModelGender}
+          modelIndex={modelIndex}
+          onChangeModelIndex={setModelIndex}
+          selectedVirtualModel={selectedVirtualModel}
+          onSelectVirtualModel={setSelectedVirtualModel}
+        />
       </section>
 
       <section className="try-on-summary-section">
@@ -890,128 +585,19 @@ function TryOnContent() {
         ))}
       </section>
 
-      <section className="try-on-result-section">
-        <div className={`try-on-status ${status.cls}`}>
-          <span className="status-dot" />
-          <p>{status.label}</p>
-        </div>
+      <TryOnResultSection
+        status={status}
+        previewImageSrc={previewImageSrc}
+        generatedImageUrl={generatedImageUrl}
+        isGenerating={isGenerating}
+        onDownloadResult={handleDownloadResult}
+      />
 
-        <h2>Your Try-On Result</h2>
-
-        <div className="try-on-comparison">
-          <div className="comparison-card">
-            <h3>Original Photo</h3>
-            <div className="comparison-image">
-              {previewImageSrc ? (
-                <img src={previewImageSrc} alt="Selected try-on source" />
-              ) : (
-                <div className="comparison-placeholder">
-                  <span>
-                    <FiCamera aria-hidden="true" />
-                  </span>
-                  <p>Your uploaded photo will appear here.</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="comparison-card">
-            <h3>Virtual Try-On Result</h3>
-            <div
-              className={
-                isGenerating
-                  ? "comparison-image is-scanning"
-                  : "comparison-image"
-              }
-            >
-              {generatedImageUrl ? (
-                <img
-                  src={generatedImageUrl}
-                  alt="AI-generated virtual try-on result"
-                />
-              ) : (
-                <div className="comparison-placeholder">
-                  <span>
-                    <HiOutlineSparkles aria-hidden="true" />
-                  </span>
-                  <p>
-                    {isGenerating
-                      ? "Generating your virtual try-on..."
-                      : "Your virtual try-on result will appear here."}
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="download-result-section">
-        <button
-          type="button"
-          className="download-result-btn"
-          disabled={!generatedImageUrl}
-          onClick={handleDownloadResult}
-        >
-          <FiDownload aria-hidden="true" /> Download Try-On Result
-        </button>
-        <p>
-          {generatedImageUrl
-            ? "Your generated Try-On image is ready to download."
-            : "Generate your virtual try-on first to download the result."}
-        </p>
-      </div>
-
-      {tryOnHistory.length > 0 && (
-        <section className="try-on-history-section">
-          <div className="try-on-history-header">
-            <h2>Recent Try-Ons</h2>
-            <div className="photo-action-buttons">
-              <Link href="/tryonhistory" className="upload-photo-btn">
-                Saved Gallery
-              </Link>
-              <button
-                type="button"
-                className="clear-history-btn"
-                onClick={handleClearHistory}
-              >
-                <FiTrash2 aria-hidden="true" /> Clear History
-              </button>
-            </div>
-          </div>
-
-          <div className="try-on-history-grid">
-            {tryOnHistory.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className="try-on-history-card"
-                onClick={() => {
-                  setGeneratedImageUrl(item.resultImageUrl);
-                  setGenerationError("");
-                  setGenerationMessage(
-                    `Loaded saved try-on for ${item.productName}${item.color ? ` (${item.color})` : ""}.`,
-                  );
-                }}
-              >
-                <img
-                  src={item.resultImageUrl}
-                  alt={`${item.productName} try-on`}
-                  className="try-on-history-thumb"
-                />
-                <div className="try-on-history-meta">
-                  <strong>{item.productName}</strong>
-                  <span>
-                    {[item.color, item.size, item.sourceLabel]
-                      .filter(Boolean)
-                      .join(" • ")}
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+      <TryOnRecentHistory
+        items={tryOnHistory}
+        onSelectItem={handleSelectHistoryItem}
+        onClearHistory={handleClearHistory}
+      />
     </main>
   );
 }

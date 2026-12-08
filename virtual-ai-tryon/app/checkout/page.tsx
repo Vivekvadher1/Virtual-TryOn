@@ -1,61 +1,55 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { getAuthHeaders, getAuthToken, getStoredUser } from "@/utils/auth";
+import { calculateOrderTotals, formatInr } from "@/utils/pricing";
+import CheckoutSummary from "@/components/checkout/CheckoutSummary";
+import OrderConfirmation, {
+  PlacedOrderData,
+  ShippingAddressData,
+} from "@/components/checkout/OrderConfirmation";
 
 type PaymentMethod = "COD" | "UPI" | "CARD";
-
-interface ShippingForm {
-  fullName: string;
-  phone: string;
-  addressLine1: string;
-  addressLine2: string;
-  city: string;
-  state: string;
-  postalCode: string;
-}
-
-interface PlacedOrderSummary {
-  orderNumber: string;
-  totalAmount: number;
-  paymentMethod: string;
-  status: string;
-  shippingAddress: ShippingForm;
-}
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
 
-// Formats a numeric amount in Indian Rupees
-function formatInr(amount: number): string {
-  return `₹${Math.round(amount).toLocaleString("en-IN")}`;
-}
+const INITIAL_FORM: ShippingAddressData = {
+  fullName: "",
+  phone: "",
+  addressLine1: "",
+  addressLine2: "",
+  city: "",
+  state: "",
+  postalCode: "",
+};
 
-// Renders the checkout page with shipping form, payment option, order summary, and confirmation state
+const PAYMENT_OPTIONS: ReadonlyArray<{ id: PaymentMethod; label: string }> = [
+  { id: "COD", label: "Cash on Delivery (COD)" },
+  { id: "UPI", label: "UPI" },
+  { id: "CARD", label: "Credit / Debit Card" },
+];
+
+const REQUIRED_FIELDS: ReadonlyArray<keyof ShippingAddressData> = [
+  "fullName",
+  "phone",
+  "addressLine1",
+  "city",
+  "state",
+  "postalCode",
+];
+
 export default function CheckoutPage() {
   const { items, subtotal, clearCartLocal } = useCart();
 
-  const [form, setForm] = useState<ShippingForm>({
-    fullName: "",
-    phone: "",
-    addressLine1: "",
-    addressLine2: "",
-    city: "",
-    state: "",
-    postalCode: "",
-  });
-
+  const [form, setForm] = useState<ShippingAddressData>(INITIAL_FORM);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("COD");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const [placedOrder, setPlacedOrder] = useState<PlacedOrderSummary | null>(
-    null,
-  );
+  const [placedOrder, setPlacedOrder] = useState<PlacedOrderData | null>(null);
 
-  // Pre-fills customer name if signed in and no name has been typed yet
   useEffect(() => {
     const user = getStoredUser();
     if (user?.name) {
@@ -66,67 +60,42 @@ export default function CheckoutPage() {
     }
   }, []);
 
-  // Updates an individual shipping form field
-  function handleFieldChange(field: keyof ShippingForm, value: string) {
+  function handleFieldChange(field: keyof ShippingAddressData, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (errorMsg) setErrorMsg("");
   }
 
-  // Submits the order to the backend and clears cart state on success
   async function handlePlaceOrder(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg("");
 
-    if (items.length === 0) {
-      setErrorMsg("Your cart is empty.");
-      return;
-    }
-
+    if (items.length === 0) return setErrorMsg("Your cart is empty.");
     if (!getAuthToken()) {
-      setErrorMsg("Please sign in first to place your order.");
-      return;
+      return setErrorMsg("Please sign in first to place your order.");
     }
-
-    if (
-      !form.fullName.trim() ||
-      !form.phone.trim() ||
-      !form.addressLine1.trim() ||
-      !form.city.trim() ||
-      !form.state.trim() ||
-      !form.postalCode.trim()
-    ) {
-      setErrorMsg("Please fill in all required shipping details.");
-      return;
+    if (REQUIRED_FIELDS.some((field) => !form[field].trim())) {
+      return setErrorMsg("Please fill in all required shipping details.");
     }
 
     setSubmitting(true);
-
     try {
       const res = await fetch(`${API_BASE}/api/orders`, {
         method: "POST",
         headers: getAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
-          shippingAddress: {
-            ...form,
-            country: "India",
-          },
+          shippingAddress: { ...form, country: "India" },
           paymentMethod,
           items,
         }),
       });
 
       const data = await res.json();
-
       if (!res.ok || !data.success) {
-        if (res.status === 401) {
-          setErrorMsg(
-            "Please sign in first to save your order in your account.",
-          );
-        } else {
-          setErrorMsg(
-            data.message || "Could not place your order. Please try again.",
-          );
-        }
+        setErrorMsg(
+          res.status === 401
+            ? "Please sign in first to save your order in your account."
+            : data.message || "Could not place your order. Please try again.",
+        );
         return;
       }
 
@@ -138,7 +107,6 @@ export default function CheckoutPage() {
         status: created.status,
         shippingAddress: created.shippingAddress,
       });
-
       clearCartLocal();
     } catch {
       setErrorMsg(
@@ -149,45 +117,13 @@ export default function CheckoutPage() {
     }
   }
 
-  const deliveryFee = items.length > 0 && subtotal < 1999 ? 99 : 0;
-  const totalPayable = subtotal + deliveryFee;
+  const { deliveryFee, totalPayable } = calculateOrderTotals(
+    subtotal,
+    items.length,
+  );
 
   if (placedOrder) {
-    return (
-      <main className="checkout-page">
-        <section className="checkout-confirmation">
-          <span className="checkout-badge">Order Confirmed</span>
-          <h1>Thank you, {placedOrder.shippingAddress.fullName}!</h1>
-          <p className="checkout-order-id">
-            Order ID: <strong>{placedOrder.orderNumber}</strong>
-          </p>
-          <p className="checkout-subtext">
-            Total Paid / Payable:{" "}
-            <strong>{formatInr(placedOrder.totalAmount)}</strong> (
-            {placedOrder.paymentMethod}) · Status:{" "}
-            <strong>{placedOrder.status}</strong>
-          </p>
-          <p className="checkout-address-note">
-            Delivering to {placedOrder.shippingAddress.addressLine1},{" "}
-            {placedOrder.shippingAddress.city},{" "}
-            {placedOrder.shippingAddress.state} -{" "}
-            {placedOrder.shippingAddress.postalCode}
-          </p>
-
-          <div className="checkout-actions-row">
-            <Link href="/explore" className="checkout-primary-btn">
-              Continue Shopping
-            </Link>
-            <Link href="/explore/try-on" className="checkout-secondary-btn">
-              Try More Outfits
-            </Link>
-            <Link href="/order" className="checkout-primary-btn">
-              View My Orders
-            </Link>
-          </div>
-        </section>
-      </main>
-    );
+    return <OrderConfirmation order={placedOrder} />;
   }
 
   if (items.length === 0) {
@@ -248,9 +184,7 @@ export default function CheckoutPage() {
             <input
               type="text"
               value={form.addressLine1}
-              onChange={(e) =>
-                handleFieldChange("addressLine1", e.target.value)
-              }
+              onChange={(e) => handleFieldChange("addressLine1", e.target.value)}
               placeholder="Flat / House no., street, locality"
               required
             />
@@ -261,9 +195,7 @@ export default function CheckoutPage() {
             <input
               type="text"
               value={form.addressLine2}
-              onChange={(e) =>
-                handleFieldChange("addressLine2", e.target.value)
-              }
+              onChange={(e) => handleFieldChange("addressLine2", e.target.value)}
               placeholder="Nearby landmark or building name"
             />
           </label>
@@ -307,13 +239,7 @@ export default function CheckoutPage() {
 
           <h2 className="checkout-section-gap">Payment Method</h2>
           <div className="checkout-payment-options">
-            {(
-              [
-                { id: "COD", label: "Cash on Delivery (COD)" },
-                { id: "UPI", label: "UPI" },
-                { id: "CARD", label: "Credit / Debit Card" },
-              ] as const
-            ).map((option) => (
+            {PAYMENT_OPTIONS.map((option) => (
               <label
                 key={option.id}
                 className={`checkout-payment-pill ${
@@ -343,58 +269,12 @@ export default function CheckoutPage() {
           </button>
         </form>
 
-        <aside className="checkout-summary-card">
-          <h2>Order Summary ({items.length})</h2>
-
-          <div className="checkout-items">
-            {items.map((item) => (
-              <div key={item.variantKey} className="checkout-mini-item">
-                {item.imageUrl ? (
-                  <Image
-                    src={item.imageUrl}
-                    alt={item.productName}
-                    width={56}
-                    height={70}
-                    className="checkout-mini-img"
-                  />
-                ) : (
-                  <div className="checkout-mini-placeholder">No Img</div>
-                )}
-
-                <div className="checkout-mini-info">
-                  <p className="checkout-mini-name">{item.productName}</p>
-                  <span className="checkout-mini-meta">
-                    {[item.color, item.size].filter(Boolean).join(" · ")} · Qty:{" "}
-                    {item.quantity}
-                  </span>
-                </div>
-
-                <strong className="checkout-mini-price">
-                  {formatInr(item.price * item.quantity)}
-                </strong>
-              </div>
-            ))}
-          </div>
-
-          <div className="checkout-summary-divider" />
-
-          <div className="checkout-summary-row">
-            <span>Subtotal</span>
-            <span>{formatInr(subtotal)}</span>
-          </div>
-
-          <div className="checkout-summary-row">
-            <span>Delivery</span>
-            <span>{deliveryFee === 0 ? "Free" : formatInr(deliveryFee)}</span>
-          </div>
-
-          <div className="checkout-summary-divider" />
-
-          <div className="checkout-summary-row checkout-summary-total">
-            <span>Total</span>
-            <span>{formatInr(totalPayable)}</span>
-          </div>
-        </aside>
+        <CheckoutSummary
+          items={items}
+          subtotal={subtotal}
+          deliveryFee={deliveryFee}
+          totalPayable={totalPayable}
+        />
       </section>
     </main>
   );
