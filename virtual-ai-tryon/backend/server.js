@@ -61,7 +61,7 @@ app.use("/api/cart", requireAuth, cartRoutes);
 app.use("/api/orders", requireAuth, orderRoutes);
 
 // Authenticated try-on history routes
-app.use("/api/tryon-history", requireAuth, tryonHistoryRoutes);
+app.use("/api/tryon-history", tryonHistoryRoutes);
 
 // Test Cloudinary credentials and connectivity
 app.get("/api/test-cloudinary", async (req, res) => {

@@ -40,6 +40,7 @@
 @import "./styles/TryCombinations.css";
 @import "./styles/ProductVariantSelector.css";
 @import "./styles/ScrollToTopButton.css";
+@import "./styles/Look.css";
 
 :root {
   --brand-violet: #8b5cf6;

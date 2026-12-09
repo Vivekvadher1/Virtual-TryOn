@@ -1,7 +1,8 @@
-// routes/tryonHistoryRoutes.js
 const express = require("express");
+const mongoose = require("mongoose");
 const cloudinary = require("../config/cloudinary");
-const TryOnHistory = require("../models/tryonHistory");
+const TryOnHistory = require("../models/TryOnHistory");
+const { requireAuth } = require("../middleware/authmiddleware");
 
 const router = express.Router();
 
@@ -22,6 +23,42 @@ async function uploadTryOnAsset(imageInput) {
     resource_type: "image",
   });
 }
+
+// Publicly fetches non-sensitive look details for a shared try-on output
+router.get("/share/:id", async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({
+        success: false,
+        message: "Shared look not found.",
+      });
+    }
+
+    const look = await TryOnHistory.findById(id)
+      .select(
+        "product productName color size resultImageUrl garmentImageUrl createdAt"
+      )
+      .lean();
+
+    if (!look) {
+      return res.status(404).json({
+        success: false,
+        message: "Shared look not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: look,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Everything below requires authentication
+router.use(requireAuth);
 
 // Saves a generated virtual try-on result to Cloudinary and MongoDB for the signed-in user
 router.post("/", async (req, res, next) => {
