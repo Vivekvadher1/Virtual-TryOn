@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { FiCheck, FiShare2 } from "react-icons/fi";
 import { getAuthHeaders, getAuthToken } from "@/utils/auth";
+import BackButton from "@/components/ui/BackButton";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 interface SavedTryOnItem {
   _id: string;
@@ -126,7 +128,7 @@ export default function SavedTryOnsPage() {
     return (
       <main className="tryons-page">
         <section className="tryons-state-card">
-          <p>Loading your saved try-ons...</p>
+          <LoadingSpinner label="Loading your saved try-ons..." />
         </section>
       </main>
     );
@@ -164,9 +166,7 @@ export default function SavedTryOnsPage() {
     <main className="tryons-page">
       <div className="tryons-header">
         <div>
-          <Link href="/explore/try-on" className="tryons-back-link">
-            ← Back to Virtual Try-On
-          </Link>
+          <BackButton href="/explore/try-on" label="Back to Virtual Try-On" />
           <h1>My Saved Try-Ons</h1>
         </div>
         <span className="tryons-count-pill">

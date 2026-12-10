@@ -26,38 +26,6 @@
     gap: 0.6rem;
 }
 
-.profile-back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    width: fit-content;
-    padding: 0.34rem 0.78rem;
-    border-radius: 999px;
-    border: 1px solid #e6e1f5;
-    background: #faf7ff;
-    color: #4b5563;
-    font-size: 0.82rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition:
-        color 0.15s ease,
-        background-color 0.15s ease,
-        border-color 0.15s ease,
-        transform 0.15s ease;
-}
-
-.profile-back-link:hover {
-    color: #4c1d95;
-    background: #f3e8ff;
-    border-color: var(--brand-purple);
-    transform: translateX(-2px);
-}
-
-.profile-back-link:focus-visible {
-    outline: 2px solid var(--brand-violet);
-    outline-offset: 2px;
-}
-
 .profile-header h1 {
     margin: 0;
     font-size: clamp(1.75rem, 2.5vw, 2.15rem);

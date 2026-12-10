@@ -2,8 +2,8 @@
 
 import { use, useState, Suspense, useEffect, useMemo } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
+
 import type { Product } from "@/types/product";
 import ProductNotFound from "@/components/explore/ProductNotFound";
 import ProductVariantSelector from "@/components/explore/ProductVariantSelector";
@@ -16,6 +16,8 @@ import {
 import { useCart } from "@/context/CartContext";
 import { recordVisitedProduct } from "@/utils/recentlyViewed";
 import TryCombinationsSection from "@/components/explore/TryCombinationsSection";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import BackButton from "@/components/ui/BackButton";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
@@ -30,7 +32,7 @@ export default function ProductDetailsPage({
   params,
 }: ProductDetailsPageProps) {
   return (
-    <Suspense fallback={<p>Loading product details...</p>}>
+    <Suspense fallback={<LoadingSpinner label="Loading product details..." />}>
       <ProductDetails params={params} />
     </Suspense>
   );
@@ -177,7 +179,7 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
   if (loading) {
     return (
       <main className="product-not-found">
-        <p>Loading product details...</p>
+        <LoadingSpinner label="Loading product details..." />
       </main>
     );
   }
@@ -191,16 +193,14 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
       <main className="product-not-found">
         <h1>{error ? "Unable to Load Product" : "Product Not Found"}</h1>
         <p>{error || "Sorry, we couldn't find this product."}</p>
-        <Link href="/explore">Back to Explore</Link>
+        <BackButton href="/explore" label="Back to Explore" />
       </main>
     );
   }
 
   return (
     <main className="product-details-page">
-      <Link href="/explore" className="back-to-explore">
-        ← Back to Explore
-      </Link>
+      <BackButton href="/explore" label="Back to Explore" />
 
       <section className="product-details-container">
         <div className="product-details-image">

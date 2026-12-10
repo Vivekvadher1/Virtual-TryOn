@@ -12,6 +12,7 @@ import {
   writeWishlist,
   type WishlistItem,
 } from "@/utils/wishlist";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 interface WishlistedProductEntry {
   product: Product;
@@ -142,7 +143,7 @@ export default function WishlistPage() {
       <main className="wishlist-page">
         <div className="wishlist-status-card">
           <span className="wishlist-badge">SAVED PICKS</span>
-          <p className="wishlist-status-text">Loading your wishlist...</p>
+          <LoadingSpinner label="Loading your wishlist..." />
         </div>
       </main>
     );

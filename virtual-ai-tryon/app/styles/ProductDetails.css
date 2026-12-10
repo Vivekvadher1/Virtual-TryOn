@@ -6,26 +6,6 @@
   animation: uiFadeUp 0.55s ease forwards;
 }
 
-/* Back to Explore link */
-.back-to-explore {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 24px;
-  color: #52525b;
-  font-size: 14.5px;
-  font-weight: 600;
-  text-decoration: none;
-  transition:
-    color 0.25s ease,
-    transform 0.25s ease;
-}
-
-.back-to-explore:hover {
-  color: #7c3aed;
-  transform: translateX(-3px);
-}
-
 /* Product image and information layout */
 .product-details-container {
   display: grid;
@@ -172,11 +152,6 @@
 @media (max-width: 768px) {
   .product-details-page {
     padding: 20px 16px 56px;
-  }
-
-  .back-to-explore {
-    margin-bottom: 18px;
-    font-size: 14px;
   }
 
   .product-details-container {

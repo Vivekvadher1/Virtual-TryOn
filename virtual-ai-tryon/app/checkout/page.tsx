@@ -10,6 +10,7 @@ import OrderConfirmation, {
   PlacedOrderData,
   ShippingAddressData,
 } from "@/components/checkout/OrderConfirmation";
+import BackButton from "@/components/ui/BackButton";
 
 type PaymentMethod = "COD" | "UPI" | "CARD";
 
@@ -143,9 +144,7 @@ export default function CheckoutPage() {
   return (
     <main className="checkout-page">
       <div className="checkout-header">
-        <Link href="/cart" className="checkout-back-link">
-          ← Back to Cart
-        </Link>
+        <BackButton href="/cart" label="Back to Cart" />
         <h1>Checkout</h1>
       </div>
 

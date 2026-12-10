@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getAuthHeaders, getAuthToken } from "@/utils/auth";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import BackButton from "@/components/ui/BackButton";
 
 interface OrderItem {
   variantKey: string;
@@ -114,7 +116,7 @@ export default function OrdersPage() {
     return (
       <main className="orders-page">
         <section className="orders-state-card">
-          <p>Loading your orders...</p>
+          <LoadingSpinner label="Loading your orders..." />
         </section>
       </main>
     );
@@ -143,9 +145,7 @@ export default function OrdersPage() {
         <section className="orders-state-card">
           <h1>Unable to Load Orders</h1>
           <p>{errorMsg}</p>
-          <Link href="/explore" className="orders-primary-btn">
-            Back to Explore
-          </Link>
+          <BackButton href="/explore" label="Back to Explore" />
         </section>
       </main>
     );
@@ -155,9 +155,7 @@ export default function OrdersPage() {
     <main className="orders-page">
       <div className="orders-header">
         <div>
-          <Link href="/explore" className="orders-back-link">
-            ← Back to Explore
-          </Link>
+          <BackButton href="/explore" label="Back to Explore" />
           <h1>My Orders</h1>
         </div>
         <span className="orders-count-pill">
@@ -273,8 +271,9 @@ export default function OrdersPage() {
                 <div className="order-card-footer">
                   <p className="order-shipping-summary">
                     <strong>Deliver to:</strong>{" "}
-                    {order.shippingAddress.fullName} ({order.shippingAddress.phone})
-                    — {order.shippingAddress.addressLine1},{" "}
+                    {order.shippingAddress.fullName} (
+                    {order.shippingAddress.phone}) —{" "}
+                    {order.shippingAddress.addressLine1},{" "}
                     {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
                     - {order.shippingAddress.postalCode}
                   </p>

@@ -2,6 +2,7 @@
 
 import { AdminStatsData } from "@/types/admin";
 import { AdminSectionTab } from "../layout/AdminNavbar";
+import LoadingSpinner from "../ui/LoadingSpinner";
 
 interface AdminOverviewSectionProps {
   stats: AdminStatsData | null;
@@ -27,30 +28,40 @@ export default function AdminOverviewSection({
         <div className="admin-stat-card">
           <p className="admin-stat-label">Total Products</p>
           <p className="admin-stat-value">
-            {loadingStats ? "..." : (stats?.totalProducts ?? 0)}
+            {loadingStats ? (
+              <LoadingSpinner label="Loading total products..." />
+            ) : (
+              (stats?.totalProducts ?? 0)
+            )}
           </p>
         </div>
 
         <div className="admin-stat-card">
           <p className="admin-stat-label">Registered Users</p>
           <p className="admin-stat-value">
-            {loadingStats ? "..." : (stats?.totalUsers ?? 0)}
+            {loadingStats ? (
+              <LoadingSpinner label="Loading registered users..." />
+            ) : (
+              (stats?.totalUsers ?? 0)
+            )}
           </p>
         </div>
 
         <div className="admin-stat-card">
           <p className="admin-stat-label">Admin Accounts</p>
           <p className="admin-stat-value">
-            {loadingStats ? "..." : (stats?.adminUsers ?? 0)}
+            {loadingStats ? (
+              <LoadingSpinner label="Loading admin accounts..." />
+            ) : (
+              (stats?.adminUsers ?? 0)
+            )}
           </p>
         </div>
       </section>
 
       <section className="admin-panel">
         <h2 className="admin-panel-title">Quick Management</h2>
-        <p className="admin-panel-desc">
-          Manage the User and Product data.
-        </p>
+        <p className="admin-panel-desc">Manage the User and Product data.</p>
         <div className="admin-form-actions">
           <button
             type="button"

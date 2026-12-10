@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getAuthHeaders, getAuthToken, getStoredUser } from "@/utils/auth";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import BackButton from "@/components/ui/BackButton";
 
 type OrderStatus =
   | "Placed"
@@ -59,12 +61,10 @@ const STATUS_OPTIONS: OrderStatus[] = [
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
 
-// Formats a numeric amount in Indian Rupees
 function formatInr(amount: number): string {
   return `₹${Math.round(amount).toLocaleString("en-IN")}`;
 }
 
-// Formats an order timestamp into a readable date string
 function formatDate(isoDate: string): string {
   try {
     return new Date(isoDate).toLocaleDateString("en-IN", {
@@ -77,7 +77,6 @@ function formatDate(isoDate: string): string {
   }
 }
 
-// Renders the admin order management view with status filters and live status updates
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("All");
@@ -86,9 +85,7 @@ export default function AdminOrdersPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
-  // Loads all orders for admin review on initial mount
   useEffect(() => {
-    // Fetches orders from GET /api/orders/admin after verifying admin role
     async function loadAdminOrders() {
       const token = getAuthToken();
       const storedUser = getStoredUser();
@@ -137,7 +134,6 @@ export default function AdminOrdersPage() {
     loadAdminOrders();
   }, []);
 
-  // Updates an order's fulfillment status via PATCH /api/orders/:id/status
   async function handleStatusChange(orderId: string, nextStatus: OrderStatus) {
     setUpdatingId(orderId);
     setErrorMsg("");
@@ -168,7 +164,6 @@ export default function AdminOrdersPage() {
     }
   }
 
-  // Filters orders by selected status tab
   const filteredOrders = useMemo(() => {
     if (statusFilter === "All") return orders;
     return orders.filter((order) => order.status === statusFilter);
@@ -178,7 +173,7 @@ export default function AdminOrdersPage() {
     return (
       <main className="admin-orders-page">
         <section className="admin-orders-state">
-          <p>Loading orders...</p>
+          <LoadingSpinner label="Loading orders..." />
         </section>
       </main>
     );
@@ -202,13 +197,15 @@ export default function AdminOrdersPage() {
     <main className="admin-orders-page">
       <div className="admin-orders-header">
         <div>
-          <Link href="/admin" className="admin-orders-back">
-            ← Back to Admin Panel
-          </Link>
+          <BackButton href="/admin" label="Back to Admin Panel" />
           <h1>Order Management</h1>
         </div>
 
-        <div className="admin-orders-filters" role="group" aria-label="Filter by status">
+        <div
+          className="admin-orders-filters"
+          role="group"
+          aria-label="Filter by status"
+        >
           {["All", ...STATUS_OPTIONS].map((tab) => (
             <button
               key={tab}
@@ -310,9 +307,10 @@ export default function AdminOrdersPage() {
                   </ul>
 
                   <p className="admin-order-address">
-                    <strong>Shipping:</strong> {order.shippingAddress.addressLine1},{" "}
-                    {order.shippingAddress.city}, {order.shippingAddress.state} -{" "}
-                    {order.shippingAddress.postalCode} ·{" "}
+                    <strong>Shipping:</strong>{" "}
+                    {order.shippingAddress.addressLine1},{" "}
+                    {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
+                    - {order.shippingAddress.postalCode} ·{" "}
                     {order.shippingAddress.phone}
                   </p>
                 </div>

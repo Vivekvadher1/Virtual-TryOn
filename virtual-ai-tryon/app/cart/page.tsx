@@ -1,5 +1,6 @@
 "use client";
 
+import BackButton from "@/components/ui/BackButton";
 import { useCart } from "@/context/CartContext";
 import { calculateOrderTotals, formatInr } from "@/utils/pricing";
 import Image from "next/image";
@@ -42,9 +43,7 @@ export default function CartPage() {
   return (
     <main className="cart-page">
       <div className="cart-header">
-        <Link href="/explore" className="back-to-explore">
-          ← Continue Shopping
-        </Link>
+        <BackButton href="/explore" label="Continue Shopping" />
         <h1>Your Shopping Bag</h1>
       </div>
 

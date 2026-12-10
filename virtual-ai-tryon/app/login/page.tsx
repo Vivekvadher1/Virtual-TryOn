@@ -10,6 +10,7 @@ import {
   loginUser,
   logoutUser,
   registerUser,
+  syncSessionWithServerBoot,
 } from "@/utils/auth";
 
 type AuthMode = "login" | "register";
@@ -44,7 +45,8 @@ export default function LoginPage() {
     setShowPassword(false);
   }
 
-  // On mount: read optional ?redirect=/path query param and verify any existing session
+  // On mount: read optional ?redirect=/path query param, verify server bootId,
+  // and keep the user signed in across normal page refreshes.
   useEffect(() => {
     clearFormFields();
 
@@ -57,19 +59,32 @@ export default function LoginPage() {
       }
     }
 
-    const cached = getStoredUser();
-    if (cached) {
-      setActiveUser(cached);
+    let isActive = true;
+
+    async function initSession() {
+      const hasValidBootSession = await syncSessionWithServerBoot();
+      if (!isActive) return;
+
+      if (!hasValidBootSession) {
+        setActiveUser(null);
+        return;
+      }
+
+      const cached = getStoredUser();
+      if (cached) {
+        setActiveUser(cached);
+      }
+
+      const fresh = await fetchCurrentUser();
+      if (!isActive) return;
+      setActiveUser(fresh);
     }
 
-    // Re-validate stored token with /api/auth/me
-    fetchCurrentUser().then((fresh) => {
-      if (fresh) {
-        setActiveUser(fresh);
-      } else {
-        setActiveUser(null);
-      }
-    });
+    initSession();
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   /**
@@ -78,7 +93,7 @@ export default function LoginPage() {
    */
   function getDestination(user: AuthUser): string {
     if (redirectTo) return redirectTo;
-    return user.role === "admin" ? "/admin" : "/explore";
+    return user.role === "admin" ? "/admin" : "/";
   }
 
   /**
@@ -248,7 +263,7 @@ export default function LoginPage() {
             <div className="auth-password-wrapper">
               <input
                 id="auth-password"
-                name="{`${mode}_password`}"
+                name={`${mode}_password`}
                 type={showPassword ? "text" : "password"}
                 required
                 minLength={6}

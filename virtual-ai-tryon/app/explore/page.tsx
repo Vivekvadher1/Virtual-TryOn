@@ -15,6 +15,7 @@ import {
   type GenderOption,
 } from "@/utils/productCatalog";
 import ProductStatusCard from "@/components/explore/ProductStatusCard";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
@@ -164,7 +165,7 @@ function ExplorePageContent() {
 
       <section className="product-listing-section">
         {loading ? (
-          <p className="loading-products-message">Loading products...</p>
+          <LoadingSpinner label="Loading products..." />
         ) : error ? (
           <ProductStatusCard
             badge="CONNECTION ISSUE"
@@ -217,7 +218,7 @@ function ExplorePageContent() {
 
 export default function ExplorePage() {
   return (
-    <Suspense fallback={<p>Loading products...</p>}>
+    <Suspense fallback={<LoadingSpinner label="Loading products..." />}>
       <ExplorePageContent />
     </Suspense>
   );

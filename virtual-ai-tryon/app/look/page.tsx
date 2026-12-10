@@ -3,13 +3,10 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import {
-  FiCheck,
-  FiExternalLink,
-  FiShare2,
-} from "react-icons/fi";
-import { ChevronLeft } from "lucide-react";
+import { FiCheck, FiExternalLink, FiShare2 } from "react-icons/fi";
 import { IoSparklesSharp } from "react-icons/io5";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import BackButton from "@/components/ui/BackButton";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
@@ -44,7 +41,7 @@ export default function SharedLookPage() {
       fallback={
         <main className="shared-look-state-page">
           <div className="shared-look-state-card">
-            <p>Loading shared look...</p>
+            <LoadingSpinner label="Loading shared look..." />
           </div>
         </main>
       }
@@ -123,8 +120,7 @@ function SharedLookContent() {
     return (
       <main className="shared-look-state-page">
         <div className="shared-look-state-card">
-          <div className="shared-look-spinner" aria-hidden="true" />
-          <p>Loading shared look...</p>
+          <LoadingSpinner label="Loading shared look..." />
         </div>
       </main>
     );
@@ -164,10 +160,7 @@ function SharedLookContent() {
 
       <div className="shared-look-shell">
         <div className="shared-look-topbar">
-          <Link href="/explore" className="shared-look-back-link">
-            <ChevronLeft className="shared-look-back-icon" aria-hidden="true" />
-            <span>Back to Explore</span>
-          </Link>
+          <BackButton href="/explore" label="Back to Explore" />
 
           {createdLabel && (
             <span className="shared-look-date">Styled on {createdLabel}</span>
@@ -260,7 +253,7 @@ function SharedLookContent() {
               </Link>
 
               <Link href={tryOnHref} className="shared-look-primary-btn">
-                <IoSparklesSharp 
+                <IoSparklesSharp
                   className="shared-look-btn-icon"
                   aria-hidden="true"
                 />

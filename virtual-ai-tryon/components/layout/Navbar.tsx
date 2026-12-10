@@ -12,6 +12,7 @@ import {
   AuthUser,
   getStoredUser,
   logoutUser,
+  syncSessionWithServerBoot,
 } from "@/utils/auth";
 import { useCart } from "@/context/CartContext";
 import { FiShoppingBag } from "react-icons/fi";
@@ -37,6 +38,8 @@ function NavbarContent() {
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
+    let isActive = true;
+
     // Sync wishlist count across local updates and cross-tab storage changes
     const syncCount = () => {
       setWishlistCount(getWishlistCount());
@@ -50,12 +53,18 @@ function NavbarContent() {
     syncCount();
     syncAuth();
 
+    syncSessionWithServerBoot().then((valid) => {
+      if (!isActive) return;
+      setCurrentUser(valid ? getStoredUser() : null);
+    });
+
     window.addEventListener(WISHLIST_UPDATED_EVENT, syncCount);
     window.addEventListener(AUTH_UPDATED_EVENT, syncAuth);
     window.addEventListener("storage", syncCount);
     window.addEventListener("storage", syncAuth);
 
     return () => {
+      isActive = false;
       window.removeEventListener(WISHLIST_UPDATED_EVENT, syncCount);
       window.removeEventListener(AUTH_UPDATED_EVENT, syncAuth);
       window.removeEventListener("storage", syncCount);
@@ -172,8 +181,6 @@ function NavbarContent() {
             <Link href="/profile" className="mobile-user-label">
               Signed in as {currentUser.name}
             </Link>
-            {/* <span className="mobile-user-label">
-            </span> */}
             <button
               type="button"
               onClick={handleLogout}

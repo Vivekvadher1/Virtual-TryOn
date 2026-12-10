@@ -41,6 +41,8 @@
 @import "./styles/ProductVariantSelector.css";
 @import "./styles/ScrollToTopButton.css";
 @import "./styles/Look.css";
+@import "./styles/BackButton.css";
+@import "./styles/LoadingSpinner.css";
 
 :root {
   --brand-violet: #8b5cf6;

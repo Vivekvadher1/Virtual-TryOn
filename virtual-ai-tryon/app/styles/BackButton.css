@@ -1,0 +1,48 @@
+/* Reusable pill back button */
+.ui-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px 0 10px;
+  width: fit-content;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e4dff5;
+  color: #3d3659;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(42, 27, 84, 0.04);
+  transition:
+    transform 0.16s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ui-back-btn:hover {
+  background: #ffffff;
+  border-color: #c7bcf0;
+  transform: translateX(-2px);
+  box-shadow: 0 6px 16px rgba(42, 27, 84, 0.08);
+}
+
+.ui-back-btn:focus-visible {
+  outline: 2px solid #7c4dff;
+  outline-offset: 2px;
+}
+
+.ui-back-btn__icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.3;
+  color: #6d4aff;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+
+.ui-back-btn:hover .ui-back-btn__icon {
+  transform: translateX(-2px);
+}

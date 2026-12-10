@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+
 import {
   AuthUser,
   fetchCurrentUser,
@@ -14,6 +15,8 @@ import {
 } from "@/utils/auth";
 import { readWishlist } from "@/utils/wishlist";
 import { useCart } from "@/context/CartContext";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import BackButton from "@/components/ui/BackButton";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
@@ -156,7 +159,7 @@ export default function ProfilePage() {
     return (
       <main className="profile-page">
         <section className="profile-state-card">
-          <p>Loading your profile...</p>
+          <LoadingSpinner label="Loading your profile..." />
         </section>
       </main>
     );
@@ -182,9 +185,7 @@ export default function ProfilePage() {
     <main className="profile-page">
       <div className="profile-header">
         <div>
-          <Link href="/explore" className="profile-back-link">
-            ← Back to Explore
-          </Link>
+          <BackButton href="/explore" label="Back to Explore" />
           <h1>My Profile</h1>
         </div>
 

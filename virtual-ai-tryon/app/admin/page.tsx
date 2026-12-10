@@ -14,15 +14,17 @@ import {
 import { AdminStatsData, AdminUserRow, ProductItem } from "@/types/admin";
 import AdminNavbar, { AdminSectionTab } from "@/components/layout/AdminNavbar";
 import AdminProductsSection from "@/components/admin/AdminProductSection";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import BackButton from "@/components/ui/BackButton";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
 
 /**
- * Slim Admin Dashboard container:
- * - Guards access so only `admin` accounts can view the console
- * - Loads stats, products, and users from the backend
- * - Delegates UI rendering to modular section components
+- Slim Admin Dashboard container:
+- - Guards access so only `admin` accounts can view the console
+- - Loads stats, products, and users from the backend
+- - Delegates UI rendering to modular section components
  */
 export default function AdminPage() {
   const router = useRouter();
@@ -152,7 +154,7 @@ export default function AdminPage() {
     return (
       <main className="admin-page">
         <div className="admin-status-card">
-          <p className="admin-subtext">Verifying admin session...</p>
+          <LoadingSpinner label="Verifying admin session..." />
         </div>
       </main>
     );
@@ -169,9 +171,7 @@ export default function AdminPage() {
             ).
           </p>
           <div className="admin-form-actions">
-            <Link href="/explore" className="admin-secondary-btn">
-              Back to Explore
-            </Link>
+            <BackButton href="/explore" label="Back to Explore" />
             <Link href="/login" className="admin-primary-btn">
               Switch Account
             </Link>

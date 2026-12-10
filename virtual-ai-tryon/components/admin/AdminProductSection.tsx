@@ -15,6 +15,7 @@ import {
   ProductItem,
 } from "@/types/admin";
 import Pagination from "../ui/Pagination";
+import LoadingSpinner from "../ui/LoadingSpinner";
 
 const ADMIN_ITEMS_PER_PAGE = 10;
 
@@ -712,7 +713,7 @@ export default function AdminProductsSection({
         </div>
 
         {loadingProducts ? (
-          <p className="admin-subtext">Loading products...</p>
+          <LoadingSpinner label="Loading products..." />
         ) : filteredProducts.length === 0 ? (
           <p className="admin-subtext">No matching products found.</p>
         ) : (

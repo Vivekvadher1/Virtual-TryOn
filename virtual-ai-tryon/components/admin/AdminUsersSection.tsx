@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { getAuthHeaders } from "@/utils/auth";
 import { AdminUserRow } from "@/types/admin";
+import LoadingSpinner from "../ui/LoadingSpinner";
 
 interface AdminUsersSectionProps {
   apiBaseUrl: string;
@@ -81,7 +82,7 @@ export default function AdminUsersSection({
       </div>
 
       {loadingUsers ? (
-        <p className="admin-subtext">Loading users...</p>
+        <LoadingSpinner label="Loading users..." />
       ) : users.length === 0 ? (
         <p className="admin-subtext">No users found.</p>
       ) : (

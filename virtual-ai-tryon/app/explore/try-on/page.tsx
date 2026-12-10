@@ -1,9 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { useState, Suspense, useEffect, useMemo, useCallback } from "react";
-import { FiChevronsLeft } from "react-icons/fi";
 import type { Product } from "@/types/product";
 import { ALL_VIRTUAL_MODELS, ModelGender } from "@/src/constant/VirtualModel";
 import {
@@ -22,6 +20,8 @@ import TryOnProductPanel from "@/components/try-on/TryOnProductPanel";
 import TryOnResultSection from "@/components/try-on/TryOnResultSection";
 import TryOnRecentHistory from "@/components/try-on/TryOnRecentHistory";
 import TryOnSourceSection from "@/components/try-on/TryOnSourceSection";
+import BackButton from "@/components/ui/BackButton";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
@@ -171,9 +171,9 @@ function TryOnContent() {
     !requiresColor ||
     Boolean(
       selectedColor &&
-        availableColors.some(
-          (c) => c.toLowerCase() === selectedColor.trim().toLowerCase(),
-        ),
+      availableColors.some(
+        (c) => c.toLowerCase() === selectedColor.trim().toLowerCase(),
+      ),
     );
 
   const sourceReady =
@@ -429,9 +429,7 @@ function TryOnContent() {
   return (
     <main className="try-on-page">
       <div className="try-on-header">
-        <Link href="/explore" className="back-to-explore">
-          <FiChevronsLeft aria-hidden="true" /> Back to Explore
-        </Link>
+        <BackButton href="/explore" label="Back to Explore" />
         <h1>Virtual AI Try-On</h1>
         <p>
           Experience your style before you buy. Upload your photo or pick an AI
@@ -607,7 +605,7 @@ export default function TryOnPage() {
     <Suspense
       fallback={
         <main className="try-on-page">
-          <p>Loading Try-On workspace...</p>
+          <LoadingSpinner label="Loading Try-On workspace..." />
         </main>
       }
     >

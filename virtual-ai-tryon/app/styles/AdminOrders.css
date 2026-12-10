@@ -19,25 +19,10 @@
   border-bottom: 1px solid #ece9f5;
 }
 
-.admin-orders-back {
-  display: inline-block;
-  margin-bottom: 0.45rem;
-  color: #4b5563;
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 0.16s ease, transform 0.16s ease;
-}
-
-.admin-orders-back:hover {
-  color: var(--brand-violet);
-  transform: translateX(-2px);
-}
-
-.admin-orders-back:focus-visible {
-  outline: 2px solid var(--brand-violet);
-  outline-offset: 3px;
-  border-radius: 6px;
+.admin-orders-header > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
 }
 
 .admin-orders-header h1 {

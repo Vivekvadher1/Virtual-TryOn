@@ -1,5 +1,6 @@
 require("dotenv").config();
 
+const crypto = require("crypto");
 const express = require("express");
 const cors = require("cors");
 
@@ -17,6 +18,7 @@ const cloudinary = require("./config/cloudinary");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 const { requireAuth } = require("./middleware/authmiddleware");
 
+const SERVER_BOOT_ID = crypto.randomUUID();
 const app = express();
 
 const allowedOrigins = process.env.CLIENT_ORIGIN
@@ -44,6 +46,7 @@ app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
     status: "ok",
+    bootId: SERVER_BOOT_ID,
     timestamp: new Date().toISOString(),
   });
 });
