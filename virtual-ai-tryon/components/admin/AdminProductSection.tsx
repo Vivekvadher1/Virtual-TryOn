@@ -16,12 +16,25 @@ import {
 } from "@/types/admin";
 import Pagination from "../ui/Pagination";
 import LoadingSpinner from "../ui/LoadingSpinner";
+import ProductSearchBar from "../explore/ProductSearchBar";
+import ProductCategoryFilter from "../explore/ProductCategoryFilter";
+import ProductSortDropdown from "../explore/ProductSortDropdown";
 
 const ADMIN_ITEMS_PER_PAGE = 10;
 
+interface VariantStockEntry {
+  color: string;
+  size: string;
+  stock: number;
+}
+
+type ProductWithStock = ProductItem & {
+  variantStock?: VariantStockEntry[];
+};
+
 interface AdminProductsSectionProps {
   apiBaseUrl: string;
-  products: ProductItem[];
+  products: ProductWithStock[];
   loadingProducts: boolean;
   onRefreshData: () => Promise<void>;
   onError: (msg: string | null) => void;
@@ -29,14 +42,42 @@ interface AdminProductsSectionProps {
 }
 
 function splitCommaList(raw: string): string[] {
-  return raw
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (const part of raw.split(",")) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(trimmed);
+    }
+  }
+
+  return result;
+}
+
+function stockKey(color: string, size: string): string {
+  return `${color.trim().toLowerCase()}__${size.trim().toLowerCase()}`;
+}
+
+function getTotalStockForProduct(product: ProductWithStock): number {
+  if (
+    !Array.isArray(product.variantStock) ||
+    product.variantStock.length === 0
+  ) {
+    return 0;
+  }
+  return product.variantStock.reduce(
+    (sum, entry) => sum + Math.max(0, Number(entry.stock) || 0),
+    0,
+  );
 }
 
 /**
- * Handles Product Create, Edit, Delete, Cloudinary Image Upload, and Catalog Filtering.
+ * Handles Product Create, Edit, Delete, Cloudinary Image Upload,
+ * Per-Color/Per-Size Stock Management, and Catalog Filtering/Sorting.
  */
 export default function AdminProductsSection({
   apiBaseUrl,
@@ -48,10 +89,12 @@ export default function AdminProductsSection({
 }: AdminProductsSectionProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
+  const [sortOption, setSortOption] = useState<string>("default");
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [form, setForm] = useState<ProductFormState>(() =>
     createEmptyProductForm(),
   );
+  const [stockMap, setStockMap] = useState<Record<string, number>>({});
   const [saving, setSaving] = useState(false);
   const [uploadingMain, setUploadingMain] = useState(false);
   const [uploadingVariantRowId, setUploadingVariantRowId] = useState<
@@ -59,9 +102,26 @@ export default function AdminProductsSection({
   >(null);
   const [currentPage, setCurrentPage] = useState(1);
 
+  const activeColors = useMemo(() => {
+    const fromText = splitCommaList(form.colorsText);
+    if (fromText.length > 0) return fromText;
+
+    const fromVariants = Array.from(
+      new Set(form.colorVariants.map((v) => v.color.trim()).filter(Boolean)),
+    );
+    if (fromVariants.length > 0) return fromVariants;
+
+    return ["Default"];
+  }, [form.colorsText, form.colorVariants]);
+
+  const activeSizes = useMemo(() => {
+    const fromText = splitCommaList(form.sizesText);
+    return fromText.length > 0 ? fromText : ["One Size"];
+  }, [form.sizesText]);
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return products.filter((item) => {
+    const matched = products.filter((item) => {
       const matchesCategory =
         categoryFilter === "All" || item.category === categoryFilter;
       const matchesSearch =
@@ -71,11 +131,21 @@ export default function AdminProductsSection({
         item.gender.toLowerCase().includes(q);
       return matchesCategory && matchesSearch;
     });
-  }, [products, searchQuery, categoryFilter]);
+
+    const sorted = [...matched];
+    if (sortOption === "price-low-high") {
+      sorted.sort((a, b) => Number(a.price) - Number(b.price));
+    } else if (sortOption === "price-high-low") {
+      sorted.sort((a, b) => Number(b.price) - Number(a.price));
+    } else if (sortOption === "name-a-z") {
+      sorted.sort((a, b) => a.name.localeCompare(b.name));
+    }
+    return sorted;
+  }, [products, searchQuery, categoryFilter, sortOption]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, categoryFilter]);
+  }, [searchQuery, categoryFilter, sortOption]);
 
   const totalPages = Math.max(
     1,
@@ -94,6 +164,32 @@ export default function AdminProductsSection({
   function resetForm() {
     setEditingProductId(null);
     setForm(createEmptyProductForm());
+    setStockMap({});
+  }
+
+  function handleStockChange(color: string, size: string, rawValue: string) {
+    const parsed =
+      rawValue === "" ? 0 : Math.max(0, Math.floor(Number(rawValue)));
+    const safeValue = Number.isFinite(parsed) ? parsed : 0;
+    const key = stockKey(color, size);
+
+    setStockMap((prev) => ({
+      ...prev,
+      [key]: safeValue,
+    }));
+  }
+
+  function applyBulkStock(value: number) {
+    const safeValue = Math.max(0, Math.floor(Number(value) || 0));
+    setStockMap((prev) => {
+      const next = { ...prev };
+      for (const color of activeColors) {
+        for (const size of activeSizes) {
+          next[stockKey(color, size)] = safeValue;
+        }
+      }
+      return next;
+    });
   }
 
   /**
@@ -204,7 +300,7 @@ export default function AdminProductsSection({
     }));
   }
 
-  function startEdit(product: ProductItem) {
+  function startEdit(product: ProductWithStock) {
     onError(null);
     onSuccess(null);
     setEditingProductId(product._id);
@@ -222,6 +318,17 @@ export default function AdminProductsSection({
         createVariantRow(v),
       ),
     });
+
+    const nextStockMap: Record<string, number> = {};
+    for (const entry of product.variantStock || []) {
+      if (!entry.color || !entry.size) continue;
+      nextStockMap[stockKey(entry.color, entry.size)] = Math.max(
+        0,
+        Number(entry.stock) || 0,
+      );
+    }
+    setStockMap(nextStockMap);
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -257,20 +364,36 @@ export default function AdminProductsSection({
     }
 
     const parsedColors = splitCommaList(form.colorsText);
+    const resolvedColors =
+      parsedColors.length > 0
+        ? parsedColors
+        : Array.from(new Set(cleanedVariants.map((v) => v.color)));
+    const parsedSizes = splitCommaList(form.sizesText);
+
+    const variantStock: VariantStockEntry[] = [];
+    for (const color of activeColors) {
+      for (const size of activeSizes) {
+        const count = Math.max(0, Number(stockMap[stockKey(color, size)] ?? 0));
+        variantStock.push({
+          color,
+          size,
+          stock: count,
+        });
+      }
+    }
+
     const payload = {
       name: form.name.trim(),
       category: form.category,
       gender: form.gender,
       price: numericPrice,
       description: form.description.trim(),
-      sizes: splitCommaList(form.sizesText),
-      colors:
-        parsedColors.length > 0
-          ? parsedColors
-          : Array.from(new Set(cleanedVariants.map((v) => v.color))),
+      sizes: parsedSizes,
+      colors: resolvedColors,
       image: form.image.trim(),
       imagePublicId: form.imagePublicId.trim(),
       colorVariants: cleanedVariants,
+      variantStock,
     };
 
     setSaving(true);
@@ -305,7 +428,7 @@ export default function AdminProductsSection({
     }
   }
 
-  async function handleDelete(product: ProductItem) {
+  async function handleDelete(product: ProductWithStock) {
     const confirmed = window.confirm(
       `Delete "${product.name}"? This removes the product and its Cloudinary images.`,
     );
@@ -335,6 +458,16 @@ export default function AdminProductsSection({
     }
   }
 
+  const formTotalStock = useMemo(() => {
+    let total = 0;
+    for (const color of activeColors) {
+      for (const size of activeSizes) {
+        total += Math.max(0, Number(stockMap[stockKey(color, size)] ?? 0));
+      }
+    }
+    return total;
+  }, [activeColors, activeSizes, stockMap]);
+
   return (
     <>
       {/* Product Create / Edit Form */}
@@ -347,7 +480,7 @@ export default function AdminProductsSection({
             <p className="admin-panel-desc">
               {editingProductId
                 ? `Editing product ID: ${editingProductId}`
-                : "Upload garment images to Cloudinary and save to MongoDB."}
+                : "Upload garment images to Cloudinary, set per-color/per-size stock, and save to MongoDB."}
             </p>
           </div>
           {editingProductId && (
@@ -475,6 +608,85 @@ export default function AdminProductsSection({
                 placeholder="Black, Lavender, Charcoal"
                 className="admin-input"
               />
+            </div>
+
+            {/* Per-Size and Per-Color Stock Matrix */}
+            <div className="admin-field admin-field-full">
+              <div className="admin-variants-box">
+                <div className="admin-panel-header">
+                  <div>
+                    <span className="admin-label">
+                      Stock by Color &amp; Size (Total: {formTotalStock})
+                    </span>
+                    <p className="admin-hint">
+                      Updates automatically from the Colors and Sizes above. Set
+                      0 for out-of-stock variants.
+                    </p>
+                  </div>
+                  <div className="admin-row-actions">
+                    <button
+                      type="button"
+                      onClick={() => applyBulkStock(10)}
+                      className="admin-secondary-btn"
+                    >
+                      Set All = 10
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyBulkStock(0)}
+                      className="admin-secondary-btn"
+                    >
+                      Clear All (0)
+                    </button>
+                  </div>
+                </div>
+
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Color</th>
+                        {activeSizes.map((size) => (
+                          <th key={size}>{size}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activeColors.map((color) => (
+                        <tr key={color}>
+                          <td>
+                            <strong>{color}</strong>
+                          </td>
+                          {activeSizes.map((size) => {
+                            const key = stockKey(color, size);
+                            const value = stockMap[key] ?? 0;
+
+                            return (
+                              <td key={key}>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="1"
+                                  aria-label={`Stock for ${color} ${size}`}
+                                  value={value}
+                                  onChange={(e) =>
+                                    handleStockChange(
+                                      color,
+                                      size,
+                                      e.target.value,
+                                    )
+                                  }
+                                  className="admin-input"
+                                />
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
 
             <div className="admin-field admin-field-full">
@@ -690,26 +902,22 @@ export default function AdminProductsSection({
           </div>
         </div>
 
-        <div className="admin-filter-row">
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by name, category, or gender..."
-            className="admin-input admin-filter-input"
+        <div className="admin-catalog-controls">
+          <div className="admin-toolbar-top">
+            <ProductSearchBar
+              searchTerm={searchQuery}
+              onSearchChange={setSearchQuery}
+            />
+            <ProductSortDropdown
+              sortOption={sortOption}
+              onSortChange={setSortOption}
+            />
+          </div>
+
+          <ProductCategoryFilter
+            selectedCategory={categoryFilter}
+            onCategoryChange={setCategoryFilter}
           />
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="admin-select admin-filter-select"
-          >
-            <option value="All">All Categories</option>
-            {PRODUCT_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
         </div>
 
         {loadingProducts ? (
@@ -728,6 +936,7 @@ export default function AdminProductsSection({
                     <th>Gender</th>
                     <th>Price</th>
                     <th>Variants</th>
+                    <th>Total Stock</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
@@ -748,6 +957,7 @@ export default function AdminProductsSection({
                       <td>{product.gender || "Unisex"}</td>
                       <td>₹{Number(product.price).toLocaleString("en-IN")}</td>
                       <td>{product.colorVariants?.length || 0}</td>
+                      <td>{getTotalStockForProduct(product)}</td>
                       <td>
                         <div className="admin-row-actions">
                           <button

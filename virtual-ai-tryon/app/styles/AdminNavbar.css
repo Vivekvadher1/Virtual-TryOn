@@ -3,10 +3,10 @@
    ========================================================= */
 
 .admin-navbar {
-  position: sticky;
-  top: 14px;
-  z-index: 90;
+  position: relative;
+  z-index: 20;
   width: min(1320px, calc(100% - 48px));
+  max-width: 100%;
   min-height: 68px;
   margin: 14px auto 0;
   padding: 10px 18px 10px 24px;
@@ -15,6 +15,7 @@
   justify-content: space-between;
   gap: 16px;
   border-radius: 999px;
+  box-sizing: border-box;
 
   background: linear-gradient(
     135deg,
@@ -32,8 +33,9 @@
 .admin-brand-group {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-shrink: 0;
+  min-width: 0;
 }
 
 .admin-logo {
@@ -62,6 +64,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   box-shadow: var(--shadow-violet-sm);
+  white-space: nowrap;
 }
 
 /* Section tabs inside the admin dashboard */
@@ -73,6 +76,7 @@
   padding: 4px;
   border-radius: 999px;
   border: 1px solid rgba(139, 92, 246, 0.12);
+  min-width: 0;
 }
 
 .admin-tab-btn {
@@ -102,7 +106,7 @@
 .admin-nav-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -146,22 +150,49 @@
 @media (max-width: 900px) {
   .admin-navbar {
     width: calc(100% - 24px);
-    border-radius: 24px;
+    border-radius: 22px;
     flex-wrap: wrap;
-    padding: 12px 16px;
+    padding: 12px 14px;
+    gap: 10px;
+    box-shadow: 0 8px 22px rgba(30, 27, 75, 0.07);
+  }
+
+  .admin-brand-group {
+    gap: 8px;
+  }
+
+  .admin-logo {
+    font-size: 17px;
+  }
+
+  .admin-role-badge {
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+
+  .admin-nav-actions {
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .admin-store-link,
+  .admin-logout-btn {
+    padding: 6px 11px;
+    font-size: 12px;
   }
 
   .admin-nav-tabs {
     order: 3;
     width: 100%;
     justify-content: space-between;
-    overflow-x: auto;
+    padding: 3px;
+    gap: 4px;
   }
 
   .admin-tab-btn {
     flex: 1;
     text-align: center;
-    padding: 8px 10px;
+    padding: 7px 8px;
     font-size: 12.5px;
   }
 }

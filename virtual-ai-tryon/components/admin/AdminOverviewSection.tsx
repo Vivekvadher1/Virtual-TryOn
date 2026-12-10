@@ -27,35 +27,35 @@ export default function AdminOverviewSection({
       <section className="admin-stats-grid" aria-label="Overview metrics">
         <div className="admin-stat-card">
           <p className="admin-stat-label">Total Products</p>
-          <p className="admin-stat-value">
+          <div className="admin-stat-value">
             {loadingStats ? (
               <LoadingSpinner label="Loading total products..." />
             ) : (
               (stats?.totalProducts ?? 0)
             )}
-          </p>
+          </div>
         </div>
 
         <div className="admin-stat-card">
           <p className="admin-stat-label">Registered Users</p>
-          <p className="admin-stat-value">
+          <div className="admin-stat-value">
             {loadingStats ? (
               <LoadingSpinner label="Loading registered users..." />
             ) : (
               (stats?.totalUsers ?? 0)
             )}
-          </p>
+          </div>
         </div>
 
         <div className="admin-stat-card">
           <p className="admin-stat-label">Admin Accounts</p>
-          <p className="admin-stat-value">
+          <div className="admin-stat-value">
             {loadingStats ? (
               <LoadingSpinner label="Loading admin accounts..." />
             ) : (
               (stats?.adminUsers ?? 0)
             )}
-          </p>
+          </div>
         </div>
       </section>
 

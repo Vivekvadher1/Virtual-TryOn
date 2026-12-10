@@ -11,6 +11,16 @@ const colorVariantSchema = new mongoose.Schema(
   { _id: false },
 );
 
+// Inventory count for a specific color + size combination
+const variantStockSchema = new mongoose.Schema(
+  {
+    color: { type: String, required: true, trim: true },
+    size: { type: String, required: true, trim: true },
+    stock: { type: Number, required: true, min: 0, default: 0 },
+  },
+  { _id: false },
+);
+
 // A schema defines the structure and validation
 // rules for every product stored in MongoDB.
 const productSchema = new mongoose.Schema(
@@ -78,6 +88,11 @@ const productSchema = new mongoose.Schema(
 
     colorVariants: {
       type: [colorVariantSchema],
+      default: [],
+    },
+
+    variantStock: {
+      type: [variantStockSchema],
       default: [],
     },
   },

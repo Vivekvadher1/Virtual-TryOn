@@ -24,6 +24,19 @@ function calculateDeliveryFee(subtotal) {
   return subtotal > 0 && subtotal < 1999 ? 99 : 0;
 }
 
+// Finds the stock entry matching a product's color and size (case-insensitive)
+function findStockEntry(product, color, size) {
+  const list = Array.isArray(product.variantStock) ? product.variantStock : [];
+  const targetColor = String(color || "").trim().toLowerCase();
+  const targetSize = String(size || "").trim().toLowerCase();
+
+  return list.find(
+    (item) =>
+      String(item.color || "").trim().toLowerCase() === targetColor &&
+      String(item.size || "").trim().toLowerCase() === targetSize,
+  );
+}
+
 // Creates a new order from submitted items or the user's persisted MongoDB cart
 router.post("/", async (req, res, next) => {
   try {
@@ -64,6 +77,8 @@ router.post("/", async (req, res, next) => {
     }
 
     const verifiedItems = [];
+const stockDeductions = [];
+
     for (const raw of sourceItems) {
       const productId = raw.productId || raw.product;
       const quantity = Math.max(1, Number(raw.quantity) || 1);
@@ -79,9 +94,30 @@ router.post("/", async (req, res, next) => {
 
       const color = raw.color || "";
       const size = raw.size || "";
-      const variantKey =
-        raw.variantKey ||
-        `${String(product._id)}__${color.trim()}__${size.trim()}`;
+
+      // Enforce per-size and per-color stock when variantStock entries exist
+      if (Array.isArray(product.variantStock) && product.variantStock.length > 0) {
+        const stockEntry = findStockEntry(product, color, size);
+        const availableStock = stockEntry ? Number(stockEntry.stock) : 0;
+
+        if (!stockEntry || availableStock < quantity) {
+          const label = [color, size].filter(Boolean).join(" / ") || "selected variant";
+          return res.status(400).json({
+            success: false,
+            message: `Insufficient stock for "${product.name}" (${label}). Available: ${availableStock}.`,
+          });
+        }
+
+        stockDeductions.push({
+          productId: product._id,
+          color: stockEntry.color,
+          size: stockEntry.size,
+          quantity,
+        });
+      }
+
+    const variantKey =
+        raw.variantKey || `${String(product._id)}__${color}__${size}`;
       const imageUrl =
         product.colorVariants?.find(
           (v) => v.color?.toLowerCase() === color.toLowerCase(),
@@ -107,6 +143,50 @@ router.post("/", async (req, res, next) => {
         success: false,
         message: "No valid items found to place an order.",
       });
+    }
+
+    // Atomically decrement per-color, per-size stock where tracked
+    const appliedDeductions = [];
+    for (const deduction of stockDeductions) {
+      const updated = await Product.findOneAndUpdate(
+        {
+          _id: deduction.productId,
+          variantStock: {
+            $elemMatch: {
+              color: deduction.color,
+              size: deduction.size,
+              stock: { $gte: deduction.quantity },
+            },
+          },
+        },
+        {
+          $inc: { "variantStock.$.stock": -deduction.quantity },
+        },
+        { new: true },
+      );
+
+      if (!updated) {
+        // Roll back earlier deductions in this request if a concurrent order won the stock
+        for (const prev of appliedDeductions) {
+          await Product.findOneAndUpdate(
+            {
+              _id: prev.productId,
+              "variantStock.color": prev.color,
+              "variantStock.size": prev.size,
+            },
+            {
+              $inc: { "variantStock.$.stock": prev.quantity },
+            },
+          );
+        }
+
+        return res.status(400).json({
+          success: false,
+          message: `Stock changed while placing your order for ${deduction.color} / ${deduction.size}. Please review your cart.`,
+        });
+      }
+
+      appliedDeductions.push(deduction);
     }
 
     const subtotal = verifiedItems.reduce(
@@ -183,6 +263,46 @@ router.get("/admin", requireAdmin, async (req, res, next) => {
 });
 
 // Updates the fulfillment status of an existing order
+// router.patch("/:id/status", requireAdmin, async (req, res, next) => {
+//   try {
+//     const allowedStatuses = [
+//       "Placed",
+//       "Confirmed",
+//       "Shipped",
+//       "Delivered",
+//       "Cancelled",
+//     ];
+//     const nextStatus = String(req.body.status || "").trim();
+
+//     if (!allowedStatuses.includes(nextStatus)) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Invalid order status value.",
+//       });
+//     }
+
+//     const updatedOrder = await Order.findByIdAndUpdate(
+//       req.params.id,
+//       { $set: { status: nextStatus } },
+//       { new: true, runValidators: true },
+//     ).populate("user", "name email");
+
+//     if (!updatedOrder) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Order not found.",
+//       });
+//     }
+
+//     return res.status(200).json({
+//       success: true,
+//       message: `Order status updated to ${nextStatus}.`,
+//       data: updatedOrder,
+//     });
+//   } catch (err) {
+//     next(err);
+//   }
+// });
 router.patch("/:id/status", requireAdmin, async (req, res, next) => {
   try {
     const allowedStatuses = [
@@ -201,23 +321,41 @@ router.patch("/:id/status", requireAdmin, async (req, res, next) => {
       });
     }
 
-    const updatedOrder = await Order.findByIdAndUpdate(
-      req.params.id,
-      { $set: { status: nextStatus } },
-      { new: true, runValidators: true },
-    ).populate("user", "name email");
-
-    if (!updatedOrder) {
+    const existingOrder = await Order.findById(req.params.id);
+    if (!existingOrder) {
       return res.status(404).json({
         success: false,
         message: "Order not found.",
       });
     }
 
+    const previousStatus = existingOrder.status;
+
+    // Restore stock when an active order moves to Cancelled
+    if (previousStatus !== "Cancelled" && nextStatus === "Cancelled") {
+      for (const item of existingOrder.items || []) {
+        if (!item.product || !item.color || !item.size) continue;
+        await Product.findOneAndUpdate(
+          {
+            _id: item.product,
+            "variantStock.color": item.color,
+            "variantStock.size": item.size,
+          },
+          {
+            $inc: { "variantStock.$.stock": Number(item.quantity) || 1 },
+          },
+        );
+      }
+    }
+
+    existingOrder.status = nextStatus;
+    await existingOrder.save();
+    await existingOrder.populate("user", "name email");
+
     return res.status(200).json({
       success: true,
       message: `Order status updated to ${nextStatus}.`,
-      data: updatedOrder,
+      data: existingOrder,
     });
   } catch (err) {
     next(err);

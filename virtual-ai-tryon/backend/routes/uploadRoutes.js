@@ -119,6 +119,7 @@ router.post(
 
 router.post(
   "/user-photo",
+  requireAuth,
   userPhotoUpload.single("photo"),
   async (req, res, next) => {
     const tempFilePath = req.file?.path;

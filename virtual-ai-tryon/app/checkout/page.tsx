@@ -152,7 +152,16 @@ export default function CheckoutPage() {
         <form className="checkout-form-card" onSubmit={handlePlaceOrder}>
           <h2>Shipping Details</h2>
 
-          {errorMsg && <div className="checkout-error">{errorMsg}</div>}
+          {errorMsg && (
+            <div role="alert" className="checkout-error">
+              <p>{errorMsg}</p>
+              {errorMsg.toLowerCase().includes("stock") && (
+                <Link href="/cart" className="checkout-inline-link">
+                  Review quantities in Cart
+                </Link>
+              )}
+            </div>
+          )}
 
           <div className="checkout-grid-2">
             <label className="checkout-field">

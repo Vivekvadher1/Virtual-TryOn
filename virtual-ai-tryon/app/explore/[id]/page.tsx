@@ -13,6 +13,10 @@ import {
   getProductColorOptions,
   matchColorOption,
 } from "@/utils/productVariants";
+import {
+  getVariantStockCount,
+  hasTrackedVariantStock,
+} from "@/utils/variantStock";
 import { useCart } from "@/context/CartContext";
 import { recordVisitedProduct } from "@/utils/recentlyViewed";
 import TryCombinationsSection from "@/components/explore/TryCombinationsSection";
@@ -21,6 +25,9 @@ import BackButton from "@/components/ui/BackButton";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
+
+// Only surface stock badges when inventory is scarce or sold out
+const LOW_STOCK_THRESHOLD = 2;
 
 interface ProductDetailsPageProps {
   params: Promise<{
@@ -53,6 +60,7 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
+  const [stockError, setStockError] = useState("");
 
   const isValidProductId = /^[0-9a-fA-F]{24}$/.test(id);
 
@@ -61,6 +69,7 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
       try {
         setLoading(true);
         setError("");
+        setStockError("");
         setProduct(null);
         setIsNotFound(false);
 
@@ -95,6 +104,7 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
           matchColorOption(options, requestedColor) ?? options[0] ?? null;
 
         setSelectedColor(matchedColor);
+        setSelectedSize(result.data.sizes?.[0] ?? null);
       } catch (err) {
         console.error("Product fetching error:", err);
         setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -137,6 +147,34 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
     setIsWishlisted(Boolean(existingItem));
   }, [product, selectedColor, selectedSize]);
 
+  useEffect(() => {
+    setStockError("");
+  }, [selectedColor, selectedSize]);
+
+  const tracksStock = useMemo(() => hasTrackedVariantStock(product), [product]);
+
+  const resolvedSize = useMemo(() => {
+    if (selectedSize) return selectedSize;
+    return product?.sizes?.[0] ?? "";
+  }, [selectedSize, product]);
+
+  const availableVariantStock = useMemo(() => {
+    if (!product || !tracksStock) return null;
+    return getVariantStockCount(product, selectedColor, resolvedSize || null);
+  }, [product, tracksStock, selectedColor, resolvedSize]);
+
+  const isOutOfStock =
+    tracksStock && availableVariantStock !== null && availableVariantStock <= 0;
+
+  const showStockNotice =
+    tracksStock &&
+    availableVariantStock !== null &&
+    availableVariantStock <= LOW_STOCK_THRESHOLD;
+
+  const variantLabel = [selectedColor, resolvedSize]
+    .filter(Boolean)
+    .join(" • ");
+
   const handleColorChange = (color: string) => {
     setSelectedColor(color);
     const nextParams = new URLSearchParams(searchParams.toString());
@@ -158,8 +196,15 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
 
   const handleAddToCart = async () => {
     if (!product) return;
-    const resolvedSize = selectedSize ?? product.sizes?.[0] ?? "";
 
+    if (isOutOfStock) {
+      setStockError(
+        "This color and size combination is currently out of stock.",
+      );
+      return;
+    }
+
+    setStockError("");
     await addToCart(
       {
         productId: product._id,
@@ -240,6 +285,26 @@ function ProductDetails({ params }: ProductDetailsPageProps) {
           </p>
 
           <p className="product-details-description">{product.description}</p>
+
+          {showStockNotice && (
+            <p
+              className={`product-stock-status ${
+                availableVariantStock <= 0 ? "out-of-stock" : "low-stock"
+              }`}
+            >
+              {availableVariantStock <= 0
+                ? `Out of stock${variantLabel ? ` for ${variantLabel}` : ""}`
+                : `Only ${availableVariantStock} left${
+                    variantLabel ? ` in ${variantLabel}` : ""
+                  }`}
+            </p>
+          )}
+
+          {stockError && (
+            <p role="alert" className="product-stock-error">
+              {stockError}
+            </p>
+          )}
 
           <ProductVariantSelector
             productId={product._id}

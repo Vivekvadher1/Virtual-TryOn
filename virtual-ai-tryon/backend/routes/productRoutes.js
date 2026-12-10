@@ -19,6 +19,40 @@ async function destroyCloudinaryAsset(publicId) {
   }
 }
 
+// Helper: sanitize and merge duplicate { color, size } entries in variantStock
+function normalizeVariantStock(rawList) {
+  if (!Array.isArray(rawList)) return [];
+
+  const merged = new Map();
+  for (const entry of rawList) {
+    if (!entry || typeof entry !== "object") continue;
+    const color = String(entry.color || "").trim();
+    const size = String(entry.size || "").trim();
+    const stock = Number(entry.stock);
+
+    if (!color || !size) continue;
+    if (!Number.isFinite(stock) || stock < 0) {
+      throw new Error(
+        `Invalid stock value for ${color} / ${size}. Stock must be 0 or greater.`,
+      );
+    }
+
+    const key = `${color.toLowerCase()}__${size.toLowerCase()}`;
+    const existing = merged.get(key);
+    if (existing) {
+      existing.stock += Math.floor(stock);
+    } else {
+      merged.set(key, {
+        color,
+        size,
+        stock: Math.floor(stock),
+      });
+    }
+  }
+
+  return Array.from(merged.values());
+}
+
 // GET /api/products
 // Supports optional ?category=, ?gender=, ?search=, ?sort=
 router.get("/", async (req, res, next) => {
@@ -104,7 +138,10 @@ router.post("/", requireAuth, requireAdmin, async (req, res, next) => {
       colors,
       gender,
       colorVariants,
+      varientStock,
     } = req.body;
+
+    const normalizedStock = normalizeVariantStock(varientStock);
 
     const newProduct = await Product.create({
       name,
@@ -117,6 +154,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res, next) => {
       colors,
       gender,
       colorVariants,
+      variantStock: normalizedStock,
     });
 
     return res.status(201).json({
@@ -125,6 +163,12 @@ router.post("/", requireAuth, requireAdmin, async (req, res, next) => {
       data: newProduct,
     });
   } catch (error) {
+    if (error.message?.startsWith("Invalid stock value")) {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
     next(error);
   }
 });
@@ -161,12 +205,15 @@ router.put("/:id", requireAuth, requireAdmin, async (req, res, next) => {
       "colors",
       "gender",
       "colorVariants",
+      "variantStock",
     ];
 
     const updates = {};
     for (const field of allowedFields) {
       if (req.body[field] !== undefined) {
-        updates[field] = req.body[field];
+        updates[field] = field === "variantStock"
+            ? normalizeVariantStock(req.body[field])
+            : req.body[field];
       }
     }
 
@@ -207,6 +254,12 @@ router.put("/:id", requireAuth, requireAdmin, async (req, res, next) => {
       data: updatedProduct,
     });
   } catch (error) {
+    if (error.message?.startsWith("Invalid stock value")) {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
     next(error);
   }
 });

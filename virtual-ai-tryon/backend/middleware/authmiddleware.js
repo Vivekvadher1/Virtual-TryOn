@@ -2,7 +2,15 @@ const crypto = require("crypto");
 const User = require("../models/user");
 
 function getJwtSecret() {
-  return process.env.JWT_SECRET || "dev-only-change-jwt-secret-in-env";
+  const secret = process.env.JWT_SECRET;
+
+  if (!secret || secret.length < 32) {
+    throw new Error(
+      "JWT_SECRET must be configured with a secret of at least 32 characters.",
+    );
+  }
+
+  return secret;
 }
 
 function base64UrlEncode(input) {

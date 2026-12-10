@@ -234,8 +234,10 @@ function TryOnContent() {
 
       const res = await fetch(`${API_BASE}/api/upload/user-photo`, {
         method: "POST",
+        headers: getAuthHeaders(),
         body: formData,
       });
+
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.message || "Photo upload failed.");

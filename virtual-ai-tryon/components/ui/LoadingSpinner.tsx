@@ -1,4 +1,3 @@
-
 interface LoadingSpinnerProps {
   label?: string;
   size?: "sm" | "md" | "lg";
@@ -20,7 +19,7 @@ export default function LoadingSpinner({
   return (
     <div className={className} role="status" aria-live="polite">
       <div className={`ui-spinner ${sizeClass}`} aria-hidden="true" />
-      {label && <p className="ui-spinner-label">{label}</p>}
+      {label && <span className="ui-spinner-label">{label}</span>}
     </div>
   );
 }

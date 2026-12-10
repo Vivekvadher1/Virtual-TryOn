@@ -4,6 +4,12 @@ export interface ProductColorVariant {
   imagePublicId: string;
 }
 
+export interface VariantStockEntry {
+  color: string;
+  size: string;
+  stock: number;
+}
+
 export type ProductGender = "Unisex" | "Men" | "Women";
 
 // Product structure received from the Express backend.
@@ -31,6 +37,7 @@ export interface Product {
     sizes?: string[];
     colors?: string[];
     createdAt?: string;
+    variantStock?: VariantStockEntry[];
 }
 
 // Structure of the response returned by GET /api/products.
