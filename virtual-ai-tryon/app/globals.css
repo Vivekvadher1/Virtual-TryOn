@@ -2,6 +2,11 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* =========================================
+   EXISTING APPLICATION STYLES
+   Keep these imports intact during migration.
+   ========================================= */
+
 @import "./styles/Navbar.css";
 @import "./styles/Hero.css";
 @import "./styles/FeaturedCategories.css";
@@ -44,34 +49,155 @@
 @import "./styles/BackButton.css";
 @import "./styles/LoadingSpinner.css";
 
+/* =========================================
+   MIDNIGHT VELVET — TAILWIND CSS 4 THEME
+   ========================================= */
+
+@theme inline {
+  /* Brand colors */
+  --color-midnight: var(--mv-background);
+  --color-velvet: var(--mv-surface);
+  --color-velvet-raised: var(--mv-surface-raised);
+  --color-antique-bronze: var(--mv-border);
+
+  --color-warm-pearl: var(--mv-text);
+  --color-warm-taupe: var(--mv-text-muted);
+
+  --color-champagne: var(--mv-accent);
+  --color-champagne-hover: var(--mv-accent-hover);
+  --color-champagne-foreground: var(--mv-accent-foreground);
+
+  /* Status colors */
+  --color-status-success: var(--mv-success);
+  --color-status-danger: var(--mv-danger);
+  --color-status-warning: var(--mv-warning);
+
+  /* Typography */
+  --font-display: var(--mv-font-heading);
+  --font-sans: var(--mv-font-body);
+
+  /* Sharp luxury geometry */
+  --radius-sm: var(--mv-radius);
+  --radius-md: var(--mv-radius);
+  --radius-lg: var(--mv-radius);
+  --radius-xl: var(--mv-radius);
+}
+
+/* =========================================
+   DESIGN SYSTEM TOKENS
+   LOCKED — DO NOT CHANGE THESE VALUES
+   ========================================= */
+
 :root {
+  /* Midnight Velvet palette */
+  --mv-background: #12100e;
+  --mv-surface: #1c1916;
+  --mv-surface-raised: #24201c;
+  --mv-border: #332d27;
+
+  --mv-text: #f5f2eb;
+  --mv-text-muted: #a8a095;
+
+  --mv-accent: #d4af37;
+  --mv-accent-hover: #e2c46a;
+  --mv-accent-foreground: #12100e;
+
+  --mv-success: #8ca98a;
+  --mv-danger: #d78378;
+  --mv-warning: #d4af37;
+
+  /* Typography variables supplied by next/font */
+  --mv-font-heading: var(--font-bodoni-moda), Georgia, serif;
+  --mv-font-body: var(--font-manrope), sans-serif;
+
+  /* Geometry */
+  --mv-radius: 4px;
+
+  /* =========================================
+     LEGACY VARIABLES
+     Retained to prevent breaking existing pages
+     while their styles are migrated.
+     ========================================= */
+
   --brand-violet: #8b5cf6;
   --brand-purple: #a855f7;
   --brand-indigo: #6366f1;
   --brand-pink: #ec4899;
+
   --gradient-primary: linear-gradient(135deg,
       #7c3aed 0%,
       #a855f7 55%,
       #c084fc 100%);
-  --gradient-accent-text: linear-gradient(135deg, #7c3aed 0%, #c026d3 100%);
+
+  --gradient-accent-text: linear-gradient(135deg,
+      #7c3aed 0%,
+      #c026d3 100%);
+
   --gradient-soft-bg: linear-gradient(180deg,
       #faf7ff 0%,
       #ffffff 45%,
       #fdfaff 100%);
+
   --shadow-violet-sm: 0 6px 18px rgba(139, 92, 246, 0.22);
   --shadow-violet-md: 0 12px 28px rgba(124, 58, 237, 0.28);
 
   --surface-card: #ffffff;
   --surface-subtle: #faf7ff;
   --surface-muted: #f3f4f6;
+
   --text-primary: #111827;
   --text-secondary: #4b5563;
   --text-muted: #6b7280;
+
   --border-subtle: #e5e7eb;
   --border-control: #d1d5db;
+
   --radius-card: 16px;
   --radius-control: 10px;
+
+  /* Shadcn radius compatibility */
+  --radius: var(--mv-radius);
 }
+
+/* =========================================
+   GLOBAL MIDNIGHT VELVET BASE
+   ========================================= */
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+  background-color: var(--mv-background);
+}
+
+body {
+  min-height: 100%;
+  background-color: var(--mv-background);
+  color: var(--mv-text);
+  font-family: var(--mv-font-body);
+  font-weight: 400;
+}
+
+/* Display typography */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--mv-font-heading);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Consistent selection styling */
+::selection {
+  color: var(--mv-accent-foreground);
+  background-color: var(--mv-accent);
+}
+
+/* =========================================
+   EXISTING APPLICATION ANIMATIONS
+   ========================================= */
 
 @keyframes uiFadeUp {
   from {
@@ -115,11 +241,16 @@
   }
 }
 
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+   ========================================= */
+
 @media (prefers-reduced-motion: reduce) {
 
   *,
   *::before,
   *::after {
+    scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

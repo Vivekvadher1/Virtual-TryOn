@@ -25,7 +25,7 @@
 
 ## 4. Migration Checklist (Update after every completed task)
 
-- [ ] Phase 1: Repository audit & CSS/Tailwind token setup
+- [*] Phase 1: Repository audit & CSS/Tailwind token setup
 - [ ] Phase 2: Global Navbar & Split-Screen Hero redesign
 - [ ] Phase 3: 3-Column Try-On Studio & GSAP animations
 - [ ] Phase 4: Mobile sticky bar & API hook verification
