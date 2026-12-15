@@ -22,13 +22,13 @@
 
 **Phase 2 — Global Navbar and Split-Screen Hero**
 
-- [ ] `virtual-ai-tryon/components/layout/Navbar.tsx`
-- [ ] `virtual-ai-tryon/app/styles/Navbar.css`
-- [ ] Inspect and identify the existing homepage Hero component and its stylesheet before editing.
-- [ ] Implement the 45/55 split-screen hero layout.
-- [ ] Add three clickable preset model avatars.
-- [ ] Implement the draggable before/after comparison slider with champagne-gold divider.
-- [ ] Add staggered GSAP hero entrance animation.
+- [*] `virtual-ai-tryon/components/layout/Navbar.tsx`
+- [*] `virtual-ai-tryon/app/styles/Navbar.css`
+- [*] Inspect and identify the existing homepage Hero component and its stylesheet before editing.
+- [*] Implement the 45/55 split-screen hero layout.
+- [*] Add three clickable preset model avatars.
+- [*] Implement the draggable before/after comparison slider with champagne-gold divider.
+- [*] Add staggered GSAP hero entrance animation.
 
 **Phase 3 — Three-Column Try-On Studio**
 
