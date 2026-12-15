@@ -1,12 +1,16 @@
+
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { IoMdClose } from "react-icons/io";
 import { RxHamburgerMenu } from "react-icons/rx";
 import { GiNestedHearts } from "react-icons/gi";
-import { readWishlist, WISHLIST_UPDATED_EVENT } from "@/utils/wishlist";
+import { FiShoppingBag } from "react-icons/fi";
 import { usePathname, useRouter } from "next/navigation";
+
+import { gsap, useGSAP } from "@/lib/gsap";
+import { readWishlist, WISHLIST_UPDATED_EVENT } from "@/utils/wishlist";
 import {
   AUTH_UPDATED_EVENT,
   AuthUser,
@@ -15,7 +19,6 @@ import {
   syncSessionWithServerBoot,
 } from "@/utils/auth";
 import { useCart } from "@/context/CartContext";
-import { FiShoppingBag } from "react-icons/fi";
 
 /**
  * Returns the current count of items saved in the wishlist.
@@ -26,26 +29,76 @@ function getWishlistCount(): number {
 }
 
 /**
- * Inner storefront navigation bar that reads `usePathname()` inside `<Suspense>`.
+ * Storefront navigation.
+ *
+ * Existing authentication, wishlist, cart, and routing logic is preserved.
  */
 function NavbarContent() {
   const pathname = usePathname();
   const router = useRouter();
   const { totalItems: cartCount } = useCart();
 
+  const navbarRef = useRef<HTMLElement>(null);
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [wishlistCount, setWishlistCount] = useState(0);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
 
+  // Subtle entrance animation for the brand, navigation, and account actions.
+  useGSAP(
+    () => {
+      const motion = gsap.matchMedia();
+
+      motion.add("(prefers-reduced-motion: no-preference)", () => {
+        const entrance = gsap.timeline({
+          defaults: {
+            ease: "power3.out",
+          },
+        });
+
+        entrance
+          .fromTo(
+            ".logo",
+            { opacity: 0, y: -12 },
+            { opacity: 1, y: 0, duration: 0.65 },
+          )
+          .fromTo(
+            ".nav-links > a",
+            { opacity: 0, y: -10 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.45,
+              stagger: 0.07,
+            },
+            "-=0.35",
+          )
+          .fromTo(
+            ".nav-actions > *",
+            { opacity: 0, y: -8 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.4,
+              stagger: 0.08,
+            },
+            "-=0.3",
+          );
+      });
+
+      return () => motion.revert();
+    },
+    { scope: navbarRef },
+  );
+
+  // Synchronize wishlist and authentication state.
   useEffect(() => {
     let isActive = true;
 
-    // Sync wishlist count across local updates and cross-tab storage changes
     const syncCount = () => {
       setWishlistCount(getWishlistCount());
     };
 
-    // Sync signed-in user profile when login/logout occurs
     const syncAuth = () => {
       setCurrentUser(getStoredUser());
     };
@@ -65,6 +118,7 @@ function NavbarContent() {
 
     return () => {
       isActive = false;
+
       window.removeEventListener(WISHLIST_UPDATED_EVENT, syncCount);
       window.removeEventListener(AUTH_UPDATED_EVENT, syncAuth);
       window.removeEventListener("storage", syncCount);
@@ -72,14 +126,15 @@ function NavbarContent() {
     };
   }, []);
 
-  // Use the dedicated AdminNavbar inside /admin pages instead of the storefront bar
+  // Use the dedicated AdminNavbar inside /admin pages.
   if (pathname?.startsWith("/admin")) {
     return null;
   }
 
-  /**
-   * Clears the active session, closes mobile drawer, and returns to /login.
-   */
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
   function handleLogout() {
     logoutUser();
     setCurrentUser(null);
@@ -88,47 +143,91 @@ function NavbarContent() {
     router.refresh();
   }
 
-  // First name keeps the pill badge compact in the navbar
-  const firstName = currentUser?.name?.trim().split(/\s+/)[0] || "Account";
+  const firstName =
+    currentUser?.name?.trim().split(/\s+/)[0] || "Account";
+
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname?.startsWith(`${href}/`);
+  };
 
   return (
-    <nav className="navbar" aria-label="Primary navigation">
-      <Link href="/" className="logo" onClick={() => setMenuOpen(false)}>
+    <nav
+      ref={navbarRef}
+      className="navbar"
+      aria-label="Primary navigation"
+    >
+      {/* Brand */}
+      <Link
+        href="/"
+        className="logo"
+        onClick={closeMenu}
+        aria-label="Virtual AI home"
+      >
         VIRTUAL<span>AI</span>
+        <span className="logo-mark" aria-hidden="true" />
       </Link>
 
+      {/* Mobile menu toggle */}
       <button
         type="button"
         className="menu-toggle"
-        onClick={() => setMenuOpen(!menuOpen)}
-        aria-label="Toggle navigation menu"
+        onClick={() => setMenuOpen((open) => !open)}
+        aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
         aria-expanded={menuOpen}
+        aria-controls="primary-nav-links"
       >
         {menuOpen ? <IoMdClose /> : <RxHamburgerMenu />}
       </button>
 
-      <div className={`nav-links ${menuOpen ? "active" : ""}`}>
-        <Link href="/" onClick={() => setMenuOpen(false)}>
+      {/* Primary links */}
+      <div
+        id="primary-nav-links"
+        className={`nav-links ${menuOpen ? "active" : ""}`}
+      >
+        <Link
+          href="/"
+          className={isActive("/") ? "is-active" : ""}
+          aria-current={isActive("/") ? "page" : undefined}
+          onClick={closeMenu}
+        >
           Home
         </Link>
 
-        <Link href="/explore" onClick={() => setMenuOpen(false)}>
+        <Link
+          href="/explore"
+          className={isActive("/explore") ? "is-active" : ""}
+          aria-current={isActive("/explore") ? "page" : undefined}
+          onClick={closeMenu}
+        >
           Explore
         </Link>
 
-        <Link href="/about" onClick={() => setMenuOpen(false)}>
+        <Link
+          href="/about"
+          className={isActive("/about") ? "is-active" : ""}
+          aria-current={isActive("/about") ? "page" : undefined}
+          onClick={closeMenu}
+        >
           About
         </Link>
 
         <Link
-          className="wishlist-nav-link"
+          className={`wishlist-nav-link ${
+            isActive("/wishlist") ? "is-active" : ""
+          }`}
           href="/wishlist"
-          onClick={() => setMenuOpen(false)}
+          aria-current={isActive("/wishlist") ? "page" : undefined}
+          onClick={closeMenu}
         >
           <span className="wishlist-label">
-            <GiNestedHearts className="wishlist-icon" aria-hidden="true" />
+            <GiNestedHearts
+              className="wishlist-icon"
+              aria-hidden="true"
+            />
             <span>Wishlist</span>
           </span>
+
           {wishlistCount > 0 && (
             <span
               className="wishlist-count"
@@ -140,14 +239,18 @@ function NavbarContent() {
         </Link>
 
         <Link
-          className="cart-nav-link"
+          className={`cart-nav-link ${
+            isActive("/cart") ? "is-active" : ""
+          }`}
           href="/cart"
-          onClick={() => setMenuOpen(false)}
+          aria-current={isActive("/cart") ? "page" : undefined}
+          onClick={closeMenu}
         >
           <span className="cart-label">
             <FiShoppingBag className="cart-icon" aria-hidden="true" />
             <span>Cart</span>
           </span>
+
           {cartCount > 0 && (
             <span
               className="cart-count"
@@ -159,28 +262,36 @@ function NavbarContent() {
         </Link>
 
         {currentUser && (
-          <Link href="/order" onClick={() => setMenuOpen(false)}>
+          <Link
+            href="/order"
+            className={isActive("/order") ? "is-active" : ""}
+            onClick={closeMenu}
+          >
             Orders
           </Link>
         )}
 
-        {/* Quick link to Admin Panel for authenticated admin accounts */}
         {currentUser?.role === "admin" && (
           <Link
             href="/admin"
             className="admin-nav-link"
-            onClick={() => setMenuOpen(false)}
+            onClick={closeMenu}
           >
             Admin
           </Link>
         )}
 
-        {/* Mobile auth controls */}
+        {/* Mobile authentication controls */}
         {currentUser ? (
           <div className="mobile-auth-group">
-            <Link href="/profile" className="mobile-user-label">
+            <Link
+              href="/profile"
+              className="mobile-user-label"
+              onClick={closeMenu}
+            >
               Signed in as {currentUser.name}
             </Link>
+
             <button
               type="button"
               onClick={handleLogout}
@@ -193,14 +304,14 @@ function NavbarContent() {
           <Link
             href="/login"
             className="mobile-login"
-            onClick={() => setMenuOpen(false)}
+            onClick={closeMenu}
           >
             Sign In / Sign Up
           </Link>
         )}
       </div>
 
-      {/* Desktop auth actions */}
+      {/* Desktop authentication actions */}
       <div className="nav-actions">
         {currentUser ? (
           <>
@@ -211,6 +322,7 @@ function NavbarContent() {
             >
               {firstName}
             </Link>
+
             <button
               type="button"
               onClick={handleLogout}
@@ -221,7 +333,7 @@ function NavbarContent() {
           </>
         ) : (
           <Link href="/login" className="login-btn">
-            Sign In / Sign Up
+            Sign In <span>/ Sign Up</span>
           </Link>
         )}
       </div>
@@ -230,7 +342,7 @@ function NavbarContent() {
 }
 
 /**
- * Main storefront navigation bar wrapped in Suspense for Next.js URL hooks.
+ * Suspense boundary retained for Next.js URL hooks.
  */
 export default function Navbar() {
   return (
