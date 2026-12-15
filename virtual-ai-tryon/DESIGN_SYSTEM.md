@@ -14,11 +14,11 @@
 
 **Phase 1 — Apply and Verify Foundation**
 
-- [ ] `virtual-ai-tryon/app/globals.css`
-- [ ] `virtual-ai-tryon/app/layout.tsx`
-- [ ] `virtual-ai-tryon/lib/gsap.ts`
-- [ ] Install `gsap` and `@gsap/react` dependencies
-- [ ] Verify development server, lint, and production build
+- [*] `virtual-ai-tryon/app/globals.css`
+- [*] `virtual-ai-tryon/app/layout.tsx`
+- [*] `virtual-ai-tryon/lib/gsap.ts`
+- [*] Install `gsap` and `@gsap/react` dependencies
+- [*] Verify development server, lint, and production build
 
 **Phase 2 — Global Navbar and Split-Screen Hero**
 
