@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { FiCamera, FiDownload } from "react-icons/fi";
 import { HiOutlineSparkles } from "react-icons/hi";
 
@@ -33,7 +34,13 @@ export default function TryOnResultSection({
             <h3>Original Photo</h3>
             <div className="comparison-image">
               {previewImageSrc ? (
-                <img src={previewImageSrc} alt="Selected try-on source" />
+                <Image
+                  src={previewImageSrc}
+                  alt="Selected try-on source"
+                  width={600}
+                  height={800}
+                  unoptimized
+                />
               ) : (
                 <div className="comparison-placeholder">
                   <span>
@@ -55,9 +62,12 @@ export default function TryOnResultSection({
               }
             >
               {generatedImageUrl ? (
-                <img
+                <Image
                   src={generatedImageUrl}
                   alt="AI-generated virtual try-on result"
+                  width={600}
+                  height={800}
+                  unoptimized
                 />
               ) : (
                 <div className="comparison-placeholder">

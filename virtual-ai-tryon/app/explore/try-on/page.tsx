@@ -37,9 +37,12 @@ function TryOnContent() {
   const [selectedMode, setSelectedMode] = useState<"personal" | "virtual">(
     "personal",
   );
+
   const [selectedModelGender, setSelectedModelGender] =
     useState<ModelGender>("male");
+
   const [modelIndex, setModelIndex] = useState(0);
+
   const [selectedVirtualModel, setSelectedVirtualModel] = useState<
     string | null
   >(null);
@@ -47,6 +50,7 @@ function TryOnContent() {
   const [selectedSize, setSelectedSize] = useState<string | null>(
     sizeFromQuery,
   );
+
   const [selectedColor, setSelectedColor] = useState<string | null>(
     colorFromQuery,
   );
@@ -64,6 +68,7 @@ function TryOnContent() {
   const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(
     null,
   );
+
   const [tryOnHistory, setTryOnHistory] = useState<TryOnHistoryItem[]>([]);
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -75,22 +80,60 @@ function TryOnContent() {
     (m) => m.id === selectedVirtualModel,
   );
 
+  // Sync query parameters without updating state synchronously in the effect.
   useEffect(() => {
-    setSelectedSize(sizeFromQuery);
+    let isActive = true;
+
+    Promise.resolve().then(() => {
+      if (isActive) {
+        setSelectedSize(sizeFromQuery);
+      }
+    });
+
+    return () => {
+      isActive = false;
+    };
   }, [sizeFromQuery]);
 
   useEffect(() => {
-    setSelectedColor(colorFromQuery);
+    let isActive = true;
+
+    Promise.resolve().then(() => {
+      if (isActive) {
+        setSelectedColor(colorFromQuery);
+      }
+    });
+
+    return () => {
+      isActive = false;
+    };
   }, [colorFromQuery]);
 
+  // Load locally saved try-on history.
   useEffect(() => {
-    setTryOnHistory(readTryOnHistory());
+    let isActive = true;
+
+    Promise.resolve().then(() => {
+      if (isActive) {
+        setTryOnHistory(readTryOnHistory());
+      }
+    });
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
+  // Load the selected product.
   useEffect(() => {
     const controller = new AbortController();
 
-    (async () => {
+    const loadProduct = async () => {
+      // Defer state updates until after the effect's synchronous execution.
+      await Promise.resolve();
+
+      if (controller.signal.aborted) return;
+
       if (!productId) {
         setSelectedProduct(null);
         setProductError(
@@ -108,42 +151,60 @@ function TryOnContent() {
         const res = await fetch(`${API_BASE}/api/products/${productId}`, {
           signal: controller.signal,
         });
+
         const data = await res.json();
 
         if (!res.ok || !data.success || !data.data) {
           throw new Error(data.message || "Unable to find this product.");
         }
 
+        if (controller.signal.aborted) return;
+
         const loadedProduct = data.data as Product;
+
         setSelectedProduct(loadedProduct);
 
         const allColors = getUniqueProductColors(loadedProduct);
+
         setSelectedColor((prev) => {
           if (prev) {
             const match = allColors.find(
-              (c) => c.toLowerCase() === prev.trim().toLowerCase(),
+              (color) => color.toLowerCase() === prev.trim().toLowerCase(),
             );
+
             if (match) return match;
           }
+
           return allColors[0] ?? null;
         });
 
         setSelectedSize((prev) => {
           if (!loadedProduct.sizes?.length) return prev;
-          if (prev && loadedProduct.sizes.includes(prev)) return prev;
+
+          if (prev && loadedProduct.sizes.includes(prev)) {
+            return prev;
+          }
+
           return loadedProduct.sizes[0] ?? null;
         });
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
+
         setProductError(
           err instanceof Error ? err.message : "Failed to load product.",
         );
       } finally {
-        if (!controller.signal.aborted) setProductLoading(false);
+        if (!controller.signal.aborted) {
+          setProductLoading(false);
+        }
       }
-    })();
+    };
 
-    return () => controller.abort();
+    void loadProduct();
+
+    return () => {
+      controller.abort();
+    };
   }, [productId, productReloadTick]);
 
   const activeVariant = useMemo(
@@ -157,6 +218,7 @@ function TryOnContent() {
   }, [activeVariant, selectedProduct]);
 
   const displayColor = selectedColor || activeVariant?.color || "Not selected";
+
   const availableColors = useMemo(
     () => getUniqueProductColors(selectedProduct),
     [selectedProduct],
@@ -164,15 +226,17 @@ function TryOnContent() {
 
   const requiresSize = Boolean(selectedProduct?.sizes?.length);
   const requiresColor = availableColors.length > 0;
+
   const isSizeValid =
     !requiresSize ||
     Boolean(selectedSize && selectedProduct?.sizes?.includes(selectedSize));
+
   const isColorValid =
     !requiresColor ||
     Boolean(
       selectedColor &&
       availableColors.some(
-        (c) => c.toLowerCase() === selectedColor.trim().toLowerCase(),
+        (color) => color.toLowerCase() === selectedColor.trim().toLowerCase(),
       ),
     );
 
@@ -214,6 +278,7 @@ function TryOnContent() {
 
   const clearUploadedPhoto = () => {
     if (uploadedImage) URL.revokeObjectURL(uploadedImage);
+
     setLastUploadedFile(null);
     setUploadedImage(null);
     setUploadedPhotoUrl(null);
@@ -239,9 +304,11 @@ function TryOnContent() {
       });
 
       const data = await res.json();
+
       if (!res.ok || !data.success) {
         throw new Error(data.message || "Photo upload failed.");
       }
+
       setUploadedPhotoUrl(data.image.url);
       setUploadedPhotoPublicId(data.image.public_id);
     } catch (err) {
@@ -255,18 +322,21 @@ function TryOnContent() {
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+
     if (!file) return;
 
     if (!ALLOWED_TYPES.includes(file.type)) {
       setPhotoUploadError("Only JPG, PNG and WEBP images are allowed!");
       return;
     }
+
     if (file.size > MAX_FILE_SIZE) {
       setPhotoUploadError("Image size must not exceed 5 MB.");
       return;
     }
 
     if (uploadedImage) URL.revokeObjectURL(uploadedImage);
+
     setLastUploadedFile(file);
     setUploadedImage(URL.createObjectURL(file));
     setUploadedPhotoUrl(null);
@@ -280,6 +350,7 @@ function TryOnContent() {
 
   const handleRetryPhotoUpload = async () => {
     if (!lastUploadedFile || isUploadingPhoto) return;
+
     await uploadPhotoFile(lastUploadedFile);
   };
 
@@ -288,6 +359,7 @@ function TryOnContent() {
       selectedMode === "personal"
         ? uploadedPhotoUrl
         : selectedVirtualModelDetails?.image;
+
     if (
       !isReadyToGenerate ||
       !selectedProduct ||
@@ -324,12 +396,15 @@ function TryOnContent() {
       });
 
       const data = await res.json();
+
       if (!res.ok || !data.success || !data.imageUrl) {
         throw new Error(data.message || "Virtual Try-On generation failed.");
       }
 
       const normalizedResultUrl = normalizeImageUrl(data.imageUrl);
+
       setGeneratedImageUrl(normalizedResultUrl);
+
       setGenerationMessage(
         "Your virtual try-on has been generated successfully!",
       );
@@ -349,6 +424,7 @@ function TryOnContent() {
             : (selectedVirtualModelDetails?.id ?? "AI Virtual Model"),
         resultImageUrl: normalizedResultUrl,
       });
+
       setTryOnHistory(updatedHistory);
 
       if (getAuthToken()) {
@@ -369,7 +445,7 @@ function TryOnContent() {
             }),
           });
         } catch {
-          // Keep local try-on result usable if cloud history sync fails
+          // Keep local try-on result usable if cloud history sync fails.
         }
       }
     } catch (err) {
@@ -385,6 +461,7 @@ function TryOnContent() {
 
   const handleResetTryOn = () => {
     if (isGenerating) return;
+
     clearUploadedPhoto();
     setSelectedVirtualModel(null);
     setModelIndex(0);
@@ -394,16 +471,22 @@ function TryOnContent() {
 
   const handleDownloadResult = async () => {
     if (!generatedImageUrl) return;
+
     try {
       const res = await fetch(generatedImageUrl);
+
       if (!res.ok) throw new Error("Download failed.");
+
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement("a");
+
       a.href = url;
       a.download = "virtual-ai-tryon-result.png";
+
       document.body.appendChild(a);
       a.click();
       a.remove();
+
       URL.revokeObjectURL(url);
     } catch {
       setGenerationError("Unable to download the image. Please try again.");
@@ -418,8 +501,11 @@ function TryOnContent() {
   const handleSelectHistoryItem = (item: TryOnHistoryItem) => {
     setGeneratedImageUrl(item.resultImageUrl);
     setGenerationError("");
+
     setGenerationMessage(
-      `Loaded saved try-on for ${item.productName}${item.color ? ` (${item.color})` : ""}.`,
+      `Loaded saved try-on for ${item.productName}${
+        item.color ? ` (${item.color})` : ""
+      }.`,
     );
   };
 
@@ -432,7 +518,9 @@ function TryOnContent() {
     <main className="try-on-page">
       <div className="try-on-header">
         <BackButton href="/explore" label="Back to Explore" />
+
         <h1>Virtual AI Try-On</h1>
+
         <p>
           Experience your style before you buy. Upload your photo or pick an AI
           model and preview your look before you buy.
@@ -442,6 +530,7 @@ function TryOnContent() {
       <section className="try-on-container">
         <section className="try-on-mode">
           <h2>Choose Your Try-On Mode</h2>
+
           <div className="mode-options">
             <button
               type="button"
@@ -450,6 +539,7 @@ function TryOnContent() {
             >
               Personal Photo
             </button>
+
             <button
               type="button"
               className={selectedMode === "virtual" ? "active" : ""}
@@ -471,11 +561,11 @@ function TryOnContent() {
           selectedColor={selectedColor}
           selectedSize={selectedSize}
           isGenerating={isGenerating}
-          onSelectColor={(color) => {
+          onSelectColor={(color: string) => {
             setSelectedColor(color);
             setGenerationError("");
           }}
-          onSelectSize={(size) => {
+          onSelectSize={(size: string) => {
             setSelectedSize(size);
             setGenerationError("");
           }}
@@ -503,6 +593,7 @@ function TryOnContent() {
 
       <section className="try-on-summary-section">
         <h2>Review Your Try-On</h2>
+
         <div className="try-on-summary-card">
           <p>
             <strong>Photo:</strong>{" "}
@@ -514,26 +605,31 @@ function TryOnContent() {
                 ? "AI Virtual Model"
                 : "No model selected"}
           </p>
+
           {selectedMode === "virtual" && selectedVirtualModelDetails && (
             <>
               <p>
                 <strong>Model:</strong> {selectedVirtualModelDetails.id}
               </p>
+
               <p>
                 <strong>Gender:</strong>{" "}
                 {selectedModelGender === "male" ? "Male" : "Female"}
               </p>
             </>
           )}
+
           <p>
             <strong>Product:</strong>{" "}
             {selectedProduct ? selectedProduct.name : "No product selected"}
           </p>
+
           {requiresSize && (
             <p>
               <strong>Size:</strong> {selectedSize || "Not selected"}
             </p>
           )}
+
           {requiresColor && (
             <p>
               <strong>Color:</strong> {displayColor}

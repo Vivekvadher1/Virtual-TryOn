@@ -8,6 +8,7 @@ import {
   VIRTUAL_MODELS,
   VirtualModel,
 } from "@/src/constant/VirtualModel";
+import Image from "next/image";
 
 interface TryOnSourceSectionProps {
   selectedMode: "personal" | "virtual";
@@ -61,9 +62,12 @@ export default function TryOnSourceSection({
           />
           {uploadedImage ? (
             <>
-              <img
+              <Image
                 src={uploadedImage}
                 alt="Uploaded preview"
+                width={600}
+                height={800}
+                unoptimized
                 className="uploaded-photo-preview"
               />
               <p>
@@ -77,17 +81,15 @@ export default function TryOnSourceSection({
                 <p className="try-on-validation-message">{photoUploadError}</p>
               )}
               <div className="photo-action-buttons">
-                {!uploadedPhotoUrl &&
-                  !isUploadingPhoto &&
-                  lastUploadedFile && (
-                    <button
-                      type="button"
-                      className="upload-photo-btn"
-                      onClick={onRetryPhotoUpload}
-                    >
-                      Retry Upload
-                    </button>
-                  )}
+                {!uploadedPhotoUrl && !isUploadingPhoto && lastUploadedFile && (
+                  <button
+                    type="button"
+                    className="upload-photo-btn"
+                    onClick={onRetryPhotoUpload}
+                  >
+                    Retry Upload
+                  </button>
+                )}
                 <label htmlFor="photo-upload" className="upload-photo-btn">
                   Change Photo
                 </label>
@@ -173,9 +175,12 @@ export default function TryOnSourceSection({
             }
           >
             <div className="virtual-model-image-wrap">
-              <img
+              <Image
                 src={activeModel.image}
                 alt={activeModel.id}
+                width={400}
+                height={533}
+                unoptimized
                 className="virtual-model-image"
               />
             </div>

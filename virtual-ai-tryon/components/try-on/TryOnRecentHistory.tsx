@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FiTrash2 } from "react-icons/fi";
 import type { TryOnHistoryItem } from "@/utils/TryOnHistory";
+import Image from "next/image";
 
 interface TryOnRecentHistoryProps {
   items: TryOnHistoryItem[];
@@ -43,9 +44,12 @@ export default function TryOnRecentHistory({
             className="try-on-history-card"
             onClick={() => onSelectItem(item)}
           >
-            <img
+            <Image
               src={item.resultImageUrl}
               alt={`${item.productName} try-on`}
+              width={180}
+              height={220}
+              unoptimized
               className="try-on-history-thumb"
             />
             <div className="try-on-history-meta">
