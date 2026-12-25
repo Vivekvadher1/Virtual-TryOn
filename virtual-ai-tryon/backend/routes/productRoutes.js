@@ -141,7 +141,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res, next) => {
       variantStock,
     } = req.body;
 
-    const normalizedStock = normalizeVariantStock(varientStock);
+    const normalizedStock = normalizeVariantStock(variantStock);
 
     const newProduct = await Product.create({
       name,
