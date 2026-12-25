@@ -138,7 +138,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res, next) => {
       colors,
       gender,
       colorVariants,
-      varientStock,
+      variantStock,
     } = req.body;
 
     const normalizedStock = normalizeVariantStock(varientStock);
