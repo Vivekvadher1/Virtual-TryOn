@@ -70,6 +70,11 @@ const orderSchema = new mongoose.Schema(
       enum: ["Placed", "Confirmed", "Shipped", "Delivered", "Cancelled"],
       default: "Placed",
     },
+    // Prevents inventory from being restored more than once for an order.
+    inventoryRestored: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true },
 );
