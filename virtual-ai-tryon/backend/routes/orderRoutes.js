@@ -5,6 +5,7 @@ const { requireAdmin } = require("../middleware/authmiddleware");
 const Cart = require("../models/cart");
 const Order = require("../models/order");
 const Product = require("../models/product");
+const mongoose = require("mongoose");
 
 const router = express.Router();
 
@@ -280,7 +281,7 @@ router.patch("/:id/status", requireAdmin, async (req, res, next) => {
     });
   }
 
-  const session = await require("mongoose").startSession();
+  const session = await mongoose.startSession();
 
   try {
     let updatedOrder = null;
