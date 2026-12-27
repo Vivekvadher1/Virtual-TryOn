@@ -1,0 +1,124 @@
+/* =========================================================
+   PRODUCT CATEGORY FILTER — SAGE BURGUNDY
+   ========================================================= */
+
+.category-filter-section {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 clamp(1.25rem, 5vw, 5rem) 1.5rem;
+}
+
+.category-filter-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.category-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 42px;
+  padding: 0.65rem 1.15rem;
+
+  border: 1px solid var(--sb-border, #e6ded4);
+  border-radius: var(--sb-radius-pill, 999px);
+
+  background: var(--sb-surface, #fffdf9);
+  color: var(--sb-text-muted, #827a75);
+
+  font-family: var(--font-sans, inherit);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.category-filter-btn:hover {
+  border-color: var(--sb-sage, #788b72);
+  background: var(--sb-sage-soft, #e9eee5);
+  color: var(--sb-burgundy, #713b4a);
+  transform: translateY(-1px);
+}
+
+.category-filter-btn.active {
+  border-color: var(--sb-burgundy, #713b4a);
+  background: var(--sb-burgundy, #713b4a);
+  color: #ffffff;
+
+  box-shadow: 0 4px 12px rgba(113, 59, 74, 0.14);
+}
+
+.category-filter-btn.active:hover {
+  border-color: var(--sb-burgundy-hover, #60313f);
+  background: var(--sb-burgundy-hover, #60313f);
+  color: #ffffff;
+}
+
+.category-filter-btn:focus-visible {
+  outline: 2px solid var(--sb-burgundy, #713b4a);
+  outline-offset: 3px;
+}
+
+/* TABLET */
+
+@media (max-width: 768px) {
+  .category-filter-section {
+    padding-bottom: 1.25rem;
+  }
+
+  .category-filter-container {
+    gap: 0.55rem;
+  }
+
+  .category-filter-btn {
+    min-height: 40px;
+    padding: 0.6rem 1rem;
+    font-size: 0.82rem;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  .category-filter-section {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .category-filter-container {
+    gap: 0.5rem;
+  }
+
+  .category-filter-btn {
+    min-height: 38px;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.78rem;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .category-filter-btn {
+    transition: none;
+  }
+
+  .category-filter-btn:hover {
+    transform: none;
+  }
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RiArrowUpDoubleLine } from "react-icons/ri";
+import { MdOutlineKeyboardDoubleArrowUp } from "react-icons/md";
 
 interface ScrollToTopButtonProps {
   threshold?: number;
@@ -18,12 +18,25 @@ export default function ScrollToTopButton({
     };
 
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+
+    window.addEventListener("scroll", onScroll, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [threshold]);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
   };
 
   if (!visible) return null;
@@ -36,7 +49,10 @@ export default function ScrollToTopButton({
       aria-label="Scroll back to top"
       title="Back to top"
     >
-      <RiArrowUpDoubleLine size={18} aria-hidden="true" />
+      <MdOutlineKeyboardDoubleArrowUp
+        className="scroll-to-top-btn__icon"
+        aria-hidden="true"
+      />
     </button>
   );
 }

@@ -1,196 +1,759 @@
+
 /* =========================================================
-   Dedicated Admin Navigation Bar (app/styles/AdminNavbar.css)
-   ========================================================= */
+   ADMIN NAVBAR — SAGE BURGUNDY EDITORIAL
+   Split-brand composition with abstract geometric detail
+   Responsive desktop, tablet and mobile layouts
+========================================================= */
 
 .admin-navbar {
+  --admin-ink: var(--sb-text, #302b2a);
+  --admin-muted: var(--sb-text-muted, #77716c);
+  --admin-sage: var(--sb-sage, #879681);
+  --admin-sage-soft: var(--sb-sage-soft, #e8ede5);
+  --admin-cream: var(--sb-cream, #f7f4ed);
+  --admin-surface: var(--sb-surface, #fffdf8);
+  --admin-burgundy: var(--sb-burgundy, #713b4b);
+  --admin-burgundy-hover: var(--sb-burgundy-hover, #5d2e3d);
+  --admin-border: var(--sb-border, #e5dfd5);
+
   position: relative;
-  z-index: 20;
-  width: min(1320px, calc(100% - 48px));
-  max-width: 100%;
-  min-height: 68px;
-  margin: 14px auto 0;
-  padding: 10px 18px 10px 24px;
+  z-index: 30;
+
+  width: min(1440px, calc(100% - 64px));
+  margin: 20px auto 0;
+  padding: 18px 28px 17px;
+
+  box-sizing: border-box;
+
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 18px;
+
+  box-shadow:
+    0 12px 34px rgba(48, 43, 42, 0.055),
+    0 2px 7px rgba(48, 43, 42, 0.025);
+}
+
+/* ---------------------------------------------------------
+   TOP ROW — BRAND AND DECORATIVE DETAIL
+--------------------------------------------------------- */
+
+.admin-navbar-top {
+  min-height: 66px;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  border-radius: 999px;
-  box-sizing: border-box;
+  gap: 24px;
 
-  background: linear-gradient(135deg,
-      rgba(255, 255, 255, 0.96) 0%,
-      rgba(245, 243, 255, 0.94) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(139, 92, 246, 0.22);
-  box-shadow:
-    0 10px 30px rgba(30, 27, 75, 0.08),
-    0 0 0 6px rgba(237, 233, 254, 0.55);
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--admin-border);
 }
 
 .admin-brand-group {
+  min-width: 0;
+
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-  min-width: 0;
+  gap: 18px;
 }
 
-.admin-logo {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  color: #130b2e;
+.admin-brand-link {
+  min-width: 0;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+
+  color: var(--admin-ink);
   text-decoration: none;
+}
+
+.admin-brand-link:focus-visible {
+  outline: 3px solid var(--admin-sage);
+  outline-offset: 5px;
+  border-radius: 5px;
+}
+
+/* Brand monogram */
+
+.admin-brand-mark {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 12px;
+  background: var(--admin-burgundy);
+  color: #fffaf5;
+
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1;
+
+  transition:
+    background 220ms ease,
+    transform 220ms ease;
+}
+
+.admin-brand-link:hover .admin-brand-mark {
+  background: var(--admin-burgundy-hover);
+  transform: translateY(-2px);
+}
+
+/* Brand typography */
+
+.admin-brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-brand-name {
+  color: var(--admin-ink);
+
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  line-height: 1;
   white-space: nowrap;
 }
 
-.admin-logo span {
-  background: var(--gradient-accent-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+.admin-brand-name span {
+  color: var(--admin-burgundy);
 }
+
+.admin-brand-caption {
+  color: var(--admin-muted);
+
+  font-family: var(--font-sans, Arial, sans-serif);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+/* Admin identity */
 
 .admin-role-badge {
-  padding: 4px 10px;
+  min-height: 31px;
+  padding: 0 12px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  border: 1px solid rgba(135, 150, 129, 0.22);
   border-radius: 999px;
-  background: var(--gradient-primary);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+
+  background: var(--admin-sage-soft);
+  color: #53644e;
+
+  font-family: var(--font-sans, Arial, sans-serif);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  box-shadow: var(--shadow-violet-sm);
   white-space: nowrap;
 }
 
-/* Section tabs inside the admin dashboard */
+.admin-role-indicator {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+
+  border-radius: 50%;
+  background: var(--admin-sage);
+  box-shadow: 0 0 0 3px rgba(135, 150, 129, 0.13);
+}
+
+/* ---------------------------------------------------------
+   ABSTRACT GEOMETRIC MOTIF
+--------------------------------------------------------- */
+
+.admin-brand-art {
+  position: relative;
+
+  width: 174px;
+  height: 66px;
+  flex: 0 0 174px;
+
+  overflow: hidden;
+  margin-right: 5px;
+}
+
+.admin-art-circle {
+  position: absolute;
+  top: 5px;
+  right: 61px;
+
+  width: 55px;
+  height: 55px;
+
+  border-radius: 50%;
+  background: var(--admin-sage-soft);
+}
+
+.admin-art-square {
+  position: absolute;
+  top: 13px;
+  right: 30px;
+
+  width: 43px;
+  height: 43px;
+
+  border-radius: 11px;
+  background: var(--admin-burgundy);
+
+  transform: rotate(17deg);
+  box-shadow: 0 7px 16px rgba(113, 59, 75, 0.13);
+}
+
+.admin-art-ring {
+  position: absolute;
+  top: 1px;
+  right: 0;
+
+  width: 61px;
+  height: 61px;
+
+  border: 1px solid rgba(135, 150, 129, 0.55);
+  border-radius: 50%;
+}
+
+.admin-art-dot {
+  position: absolute;
+  right: 112px;
+  bottom: 3px;
+
+  width: 9px;
+  height: 9px;
+
+  border-radius: 50%;
+  background: var(--admin-sage);
+}
+
+/* ---------------------------------------------------------
+   BOTTOM ROW — MANAGEMENT AND ACTIONS
+--------------------------------------------------------- */
+
+.admin-navbar-bottom {
+  min-width: 0;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+
+  padding-top: 16px;
+}
+
+.admin-workspace {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.admin-workspace-label {
+  position: relative;
+  padding-left: 11px;
+
+  color: var(--admin-muted);
+
+  font-family: var(--font-sans, Arial, sans-serif);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.admin-workspace-label::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+
+  width: 4px;
+  height: 4px;
+
+  content: "";
+  border-radius: 50%;
+  background: var(--admin-sage);
+
+  transform: translateY(-50%);
+}
+
+/* ---------------------------------------------------------
+   NUMBERED NAVIGATION LINKS
+--------------------------------------------------------- */
+
 .admin-nav-tabs {
+  min-width: 0;
+
   display: flex;
   align-items: center;
-  gap: 6px;
-  background: rgba(243, 244, 246, 0.85);
-  padding: 4px;
-  border-radius: 999px;
-  border: 1px solid rgba(139, 92, 246, 0.12);
-  min-width: 0;
+  gap: 34px;
 }
 
 .admin-tab-btn {
-  border: none;
+  position: relative;
+
+  min-height: 34px;
+  padding: 0 0 7px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  border: 0;
   background: transparent;
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 13.5px;
+
+  color: var(--admin-muted);
+
+  font-family: var(--font-sans, Arial, sans-serif);
+  font-size: 13px;
   font-weight: 600;
-  color: #4b5563;
-  white-space: nowrap;
+  line-height: 1;
+
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+
+  transition:
+    color 200ms ease,
+    font-weight 200ms ease;
+}
+
+.admin-tab-number {
+  color: var(--admin-sage);
+
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+
+  transition: color 200ms ease;
+}
+
+.admin-tab-label {
+  transition: color 200ms ease;
+}
+
+.admin-tab-btn::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  height: 2px;
+
+  content: "";
+  background: var(--admin-burgundy);
+  border-radius: 999px;
+
+  transform: scaleX(0);
+  transform-origin: center;
+
+  transition: transform 220ms ease;
 }
 
 .admin-tab-btn:hover {
-  color: #130b2e;
+  color: var(--admin-burgundy);
+}
+
+.admin-tab-btn:hover .admin-tab-number,
+.admin-tab-btn.active .admin-tab-number {
+  color: var(--admin-burgundy);
 }
 
 .admin-tab-btn.active {
-  background: #ffffff;
-  color: #130b2e;
-  font-weight: 700;
-  box-shadow: 0 2px 8px rgba(30, 27, 75, 0.08);
+  color: var(--admin-burgundy);
+  font-weight: 750;
 }
 
+.admin-tab-btn.active::after,
+.admin-tab-btn:hover::after {
+  transform: scaleX(1);
+}
+
+.admin-tab-btn:focus-visible {
+  outline: 2px solid var(--admin-sage);
+  outline-offset: 5px;
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------
+   RIGHT-SIDE ACTIONS
+--------------------------------------------------------- */
+
 .admin-nav-actions {
+  flex-shrink: 0;
+
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+  gap: 10px;
+
+  padding-left: 22px;
+  border-left: 1px solid var(--admin-border);
+}
+
+.admin-store-link,
+.admin-logout-btn {
+  min-height: 42px;
+  padding: 0 17px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  border-radius: 9px;
+
+  font-family: var(--font-sans, Arial, sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition:
+    color 200ms ease,
+    background 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
+}
+
+.admin-store-link span,
+.admin-logout-btn span {
+  font-size: 14px;
+  transition: transform 200ms ease;
 }
 
 .admin-store-link {
-  padding: 8px 14px;
-  border-radius: 999px;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-  color: #4b5563;
-  background: #ffffff;
-  border: 1px solid rgba(139, 92, 246, 0.2);
-  white-space: nowrap;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  border: 1px solid var(--admin-border);
+  background: transparent;
+  color: var(--admin-ink);
 }
 
 .admin-store-link:hover {
-  color: #130b2e;
-  background: #f5f3ff;
+  border-color: rgba(113, 59, 75, 0.28);
+  background: rgba(113, 59, 75, 0.045);
+  color: var(--admin-burgundy);
+}
+
+.admin-store-link:hover span,
+.admin-logout-btn:hover span {
+  transform: translate(2px, -2px);
 }
 
 .admin-logout-btn {
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: none;
-  background: linear-gradient(135deg, #171717 0%, #27272a 100%);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
+  border: 1px solid var(--admin-burgundy);
+  background: var(--admin-burgundy);
+  color: #fffaf5;
+
   cursor: pointer;
-  transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.2s ease;
 }
 
 .admin-logout-btn:hover {
-  background: var(--gradient-primary);
+  border-color: var(--admin-burgundy-hover);
+  background: var(--admin-burgundy-hover);
+  box-shadow: 0 5px 14px rgba(113, 59, 75, 0.16);
   transform: translateY(-1px);
-  box-shadow: var(--shadow-violet-sm);
 }
+
+.admin-store-link:focus-visible,
+.admin-logout-btn:focus-visible {
+  outline: 3px solid var(--admin-sage);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------
+   TABLET
+--------------------------------------------------------- */
 
 @media (max-width: 900px) {
   .admin-navbar {
-    width: calc(100% - 24px);
-    border-radius: 22px;
-    flex-wrap: wrap;
-    padding: 12px 14px;
-    gap: 10px;
-    box-shadow: 0 8px 22px rgba(30, 27, 75, 0.07);
+    width: calc(100% - 40px);
+    padding: 17px 21px 15px;
   }
 
-  .admin-brand-group {
-    gap: 8px;
+  .admin-navbar-bottom {
+    gap: 18px;
   }
 
-  .admin-logo {
-    font-size: 17px;
-  }
-
-  .admin-role-badge {
-    padding: 3px 8px;
-    font-size: 10px;
+  .admin-nav-tabs {
+    gap: 22px;
   }
 
   .admin-nav-actions {
-    gap: 6px;
-    margin-left: auto;
+    gap: 8px;
+    padding-left: 14px;
   }
 
   .admin-store-link,
   .admin-logout-btn {
-    padding: 6px 11px;
-    font-size: 12px;
+    padding: 0 12px;
+  }
+
+  .admin-brand-art {
+    width: 145px;
+    flex-basis: 145px;
+  }
+}
+
+/* ---------------------------------------------------------
+   MOBILE
+--------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .admin-navbar {
+    width: calc(100% - 28px);
+    margin-top: 13px;
+    padding: 15px;
+
+    border-radius: 15px;
+  }
+
+  .admin-navbar-top {
+    min-height: 56px;
+    padding-bottom: 14px;
+  }
+
+  .admin-brand-group {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .admin-brand-link {
+    gap: 9px;
+  }
+
+  .admin-brand-mark {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+    border-radius: 10px;
+    font-size: 24px;
+  }
+
+  .admin-brand-name {
+    font-size: 19px;
+  }
+
+  .admin-brand-caption {
+    font-size: 8px;
+    letter-spacing: 0.11em;
+  }
+
+  .admin-role-badge {
+    min-height: 28px;
+    padding: 0 9px;
+    font-size: 9px;
+  }
+
+  .admin-brand-art {
+    width: 88px;
+    height: 54px;
+    flex-basis: 88px;
+    margin-right: 0;
+  }
+
+  .admin-art-circle {
+    top: 5px;
+    right: 32px;
+
+    width: 42px;
+    height: 42px;
+  }
+
+  .admin-art-square {
+    top: 12px;
+    right: 10px;
+
+    width: 32px;
+    height: 32px;
+
+    border-radius: 8px;
+  }
+
+  .admin-art-ring {
+    top: 0;
+    right: -5px;
+
+    width: 49px;
+    height: 49px;
+  }
+
+  .admin-art-dot {
+    right: 72px;
+    bottom: 1px;
+
+    width: 6px;
+    height: 6px;
+  }
+
+  .admin-navbar-bottom {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 15px;
+
+    padding-top: 15px;
+  }
+
+  .admin-workspace {
+    width: 100%;
+    gap: 11px;
   }
 
   .admin-nav-tabs {
-    order: 3;
     width: 100%;
     justify-content: space-between;
-    padding: 3px;
-    gap: 4px;
+    gap: 10px;
   }
 
   .admin-tab-btn {
+    min-height: 35px;
     flex: 1;
-    text-align: center;
-    padding: 7px 8px;
-    font-size: 12.5px;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .admin-tab-number {
+    font-size: 9px;
+  }
+
+  .admin-nav-actions {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+
+    padding: 13px 0 0;
+    border-top: 1px solid var(--admin-border);
+    border-left: 0;
+  }
+
+  .admin-store-link,
+  .admin-logout-btn {
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+}
+
+/* ---------------------------------------------------------
+   SMALL MOBILE
+--------------------------------------------------------- */
+
+@media (max-width: 380px) {
+  .admin-navbar {
+    width: calc(100% - 20px);
+    padding: 13px;
+  }
+
+  .admin-brand-group {
+    gap: 7px;
+  }
+
+  .admin-brand-link {
+    gap: 7px;
+  }
+
+  .admin-brand-mark {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    font-size: 22px;
+  }
+
+  .admin-brand-name {
+    font-size: 17px;
+  }
+
+  .admin-brand-caption {
+    font-size: 7px;
+  }
+
+  .admin-role-badge {
+    min-height: 26px;
+    padding: 0 8px;
+    font-size: 8px;
+  }
+
+  .admin-brand-art {
+    width: 65px;
+    flex-basis: 65px;
+  }
+
+  .admin-art-circle {
+    right: 24px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .admin-art-square {
+    right: 7px;
+    width: 27px;
+    height: 27px;
+  }
+
+  .admin-art-ring {
+    right: -7px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .admin-art-dot {
+    right: 55px;
+  }
+
+  .admin-nav-tabs {
+    gap: 7px;
+  }
+
+  .admin-tab-btn {
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .admin-tab-number {
+    font-size: 8px;
+  }
+
+  .admin-store-link,
+  .admin-logout-btn {
+    min-height: 38px;
+    font-size: 10px;
+  }
+}
+
+/* ---------------------------------------------------------
+   REDUCED MOTION
+--------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-brand-mark,
+  .admin-tab-btn,
+  .admin-tab-btn::after,
+  .admin-tab-number,
+  .admin-tab-label,
+  .admin-store-link,
+  .admin-store-link span,
+  .admin-logout-btn,
+  .admin-logout-btn span {
+    transition: none;
   }
 }

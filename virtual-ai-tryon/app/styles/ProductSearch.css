@@ -1,104 +1,180 @@
-/* ==========================================
-   PRODUCT SEARCH BAR
-========================================== */
+/* =========================================================
+   PRODUCT SEARCH — SAGE BURGUNDY
+   ========================================================= */
 
 .product-search {
+  --ps-sage: var(--sb-sage, #788b72);
+  --ps-sage-soft: var(--sb-sage-soft, #e9eee5);
+  --ps-cream: var(--sb-cream, #f7f4ec);
+  --ps-burgundy: var(--sb-burgundy, #713b4a);
+  --ps-text: var(--sb-text, #302b2b);
+  --ps-muted: var(--sb-text-muted, #827a75);
+  --ps-border: var(--sb-border, #e6ded4);
+
   position: relative;
   display: inline-flex;
   align-items: center;
-  flex: 1 1 240px;
-  max-width: 340px;
-  height: 42px;
-  background: #ffffff;
-  border: 1.5px solid rgba(139, 92, 246, 0.25);
-  border-radius: 12px;
+  flex: 1 1 260px;
+  width: 100%;
+  max-width: 380px;
+  height: 48px;
   box-sizing: border-box;
+
+  background: var(--sb-surface, #fffdf9);
+  border: 1px solid var(--ps-border);
+  border-radius: var(--sb-radius-control, 14px);
+
+  box-shadow:
+    0 2px 5px rgba(48, 43, 43, 0.025),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
   transition:
     border-color 0.22s ease,
     box-shadow 0.22s ease,
-    background-color 0.22s ease;
+    background-color 0.22s ease,
+    transform 0.22s ease;
 }
 
 .product-search:hover {
-  border-color: rgba(139, 92, 246, 0.5);
+  border-color: rgba(113, 59, 74, 0.35);
+  background: #ffffff;
 }
 
 .product-search:focus-within {
-  border-color: #7c3aed;
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+  border-color: var(--ps-burgundy);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 3px rgba(113, 59, 74, 0.1),
+    0 5px 16px rgba(48, 43, 43, 0.045);
 }
 
 .search-icon {
   position: absolute;
-  left: 12px;
+  left: 15px;
   top: 50%;
   transform: translateY(-50%);
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #7c3aed;
+
+  color: var(--ps-sage);
   pointer-events: none;
+  transition: color 0.22s ease;
+}
+
+.product-search:focus-within .search-icon {
+  color: var(--ps-burgundy);
 }
 
 .search-icon svg {
   display: block;
-  width: 17px;
-  height: 17px;
+  width: 19px;
+  height: 19px;
 }
 
 .product-search input {
   width: 100%;
   height: 100%;
-  padding: 0 36px 0 38px;
+  min-width: 0;
+  padding: 0 44px 0 44px;
+
   border: none;
+  outline: none;
   background: transparent;
-  color: #18181b;
+
+  color: var(--ps-text);
+  font-family: var(--font-sans, inherit);
   font-size: 14px;
   font-weight: 500;
-  outline: none !important;
+  letter-spacing: 0.01em;
+
   box-sizing: border-box;
 }
 
 .product-search input::placeholder {
-  color: #a1a1aa;
+  color: #a49b92;
   font-weight: 400;
+  opacity: 1;
+}
+
+.product-search input:focus-visible {
+  outline: none;
 }
 
 .search-clear-button {
   position: absolute;
-  right: 8px;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
-  width: 26px;
-  height: 26px;
+
+  width: 28px;
+  height: 28px;
   padding: 0;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: #71717a;
+
+  color: var(--ps-muted);
   cursor: pointer;
-  outline: none !important;
-  transition: background-color 0.18s ease, color 0.18s ease;
+
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
 }
 
 .search-clear-button:hover {
-  background: #f3e8ff;
-  color: #6d28d9;
+  background: var(--ps-sage-soft);
+  color: var(--ps-burgundy);
+}
+
+.search-clear-button:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.search-clear-button:focus-visible {
+  outline: 2px solid var(--ps-burgundy);
+  outline-offset: 2px;
 }
 
 .search-clear-button svg {
   display: block;
-  width: 15px;
-  height: 15px;
+  width: 19px;
+  height: 19px;
 }
+
+/* RESPONSIVE */
 
 @media (max-width: 600px) {
   .product-search {
     flex: 1 1 100%;
     max-width: 100%;
-    height: 40px;
+    height: 46px;
+  }
+}
+
+@media (max-width: 380px) {
+  .product-search {
+    height: 44px;
+  }
+
+  .product-search input {
+    font-size: 13px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .product-search,
+  .search-icon,
+  .search-clear-button {
+    transition: none;
   }
 }

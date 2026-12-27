@@ -1,0 +1,608 @@
+/* =========================================================
+   TRY-ON GARMENT LIBRARY — SAGE BURGUNDY
+   app/styles/TryOnGarmentLibrary.css
+   ========================================================= */
+
+.tryon-garment-library {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+/* ---------------------------------------------------------
+   HEADING
+   --------------------------------------------------------- */
+
+.tryon-library-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tryon-library-heading-copy {
+  min-width: 0;
+}
+
+.tryon-library-heading h2 {
+  margin: 0.25rem 0 0;
+  color: var(--sb-text);
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.8vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.tryon-library-heading-copy > p {
+  margin: 0.35rem 0 0;
+  color: var(--sb-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.tryon-product-count {
+  flex: 0 0 auto;
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--sb-radius-pill);
+  background: var(--sb-sage-soft);
+  color: var(--sb-text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------
+   SEARCH
+   --------------------------------------------------------- */
+
+.tryon-garment-search {
+  display: flex;
+  min-height: 2.9rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius-control);
+  background: var(--sb-surface);
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background 200ms ease;
+}
+
+.tryon-garment-search:focus-within {
+  border-color: var(--sb-sage);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sb-sage) 16%, transparent);
+}
+
+.tryon-search-icon {
+  flex: 0 0 auto;
+  color: var(--sb-sage);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.tryon-garment-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--sb-text);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+}
+
+.tryon-garment-search input::placeholder {
+  color: var(--sb-text-muted);
+  opacity: 0.85;
+}
+
+.tryon-search-clear {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sb-sage-soft);
+  color: var(--sb-text);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------
+   CATEGORY FILTERS
+   --------------------------------------------------------- */
+
+.tryon-category-tabs {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding: 0.1rem 0.25rem 0.45rem 0.05rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb-border-strong) transparent;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+}
+
+.tryon-category-tabs button {
+  min-height: 2.2rem;
+  flex: 0 0 auto;
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius-pill);
+  background: var(--sb-surface);
+  color: var(--sb-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    background 200ms ease,
+    border-color 200ms ease;
+}
+
+.tryon-category-tabs button:hover:not(:disabled) {
+  border-color: var(--sb-sage);
+  background: var(--sb-sage-soft);
+  color: var(--sb-text);
+}
+
+.tryon-category-tabs button.active {
+  border-color: var(--sb-burgundy);
+  background: var(--sb-burgundy);
+  color: var(--sb-cream);
+}
+
+.tryon-category-tabs button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------
+   GARMENT GRID
+   --------------------------------------------------------- */
+
+.tryon-garment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 0.75rem;
+  max-height: 32rem;
+  overflow-y: auto;
+  padding: 0.15rem 0.25rem 0.55rem 0.05rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb-border-strong) transparent;
+  overscroll-behavior: contain;
+}
+
+.tryon-garment-card {
+  display: flex;
+  height: auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.45rem;
+  overflow: hidden;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius-card);
+  background: var(--sb-surface);
+  color: var(--sb-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 220ms ease,
+    background 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+.tryon-garment-card:hover:not(:disabled) {
+  border-color: var(--sb-sage);
+  background: var(--sb-surface-raised);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--sb-text) 8%, transparent);
+  transform: translateY(-2px);
+}
+
+.tryon-garment-card.selected {
+  border-color: var(--sb-burgundy);
+  background: color-mix(in srgb, var(--sb-burgundy) 5%, var(--sb-surface));
+  box-shadow: inset 0 0 0 1px var(--sb-burgundy);
+}
+
+.tryon-garment-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------
+   GARMENT IMAGES — FULL-BLEED PORTRAIT
+   --------------------------------------------------------- */
+
+.tryon-garment-image-wrap {
+ position: relative;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 4 / 5; /* tighter portrait framing than 3 / 4 */
+  overflow: hidden;
+  border-radius: calc(var(--sb-radius-card) - 4px);
+  background: var(--sb-surface-raised);   
+}
+
+.tryon-garment-image-wrap img {
+display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: cover;
+  object-position: center 20%;
+  transition: transform 450ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.tryon-garment-card:hover:not(:disabled) .tryon-garment-image-wrap img {
+  transform: scale(1.04);
+}
+
+.tryon-garment-selected {
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--sb-burgundy) 32%, transparent);
+  border-radius: var(--sb-radius-pill);
+  background: color-mix(in srgb, var(--sb-burgundy) 80%, var(--sb-cream));
+  color: var(--sb-cream);
+  font-size: 0.65rem;
+  font-weight: 800;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+}
+
+/* ---------------------------------------------------------
+   GARMENT CARD INFORMATION
+   --------------------------------------------------------- */
+
+.tryon-garment-card-meta {
+  display: grid;
+  min-width: 0;
+  gap: 0.18rem;
+  padding: 0 0.2rem 0.25rem;
+}
+
+.tryon-garment-name {
+  overflow: hidden;
+  color: var(--sb-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tryon-garment-category {
+  color: var(--sb-text-muted);
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.tryon-garment-price {
+  margin-top: 0.15rem;
+  color: var(--sb-burgundy);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+/* ---------------------------------------------------------
+   LOADING / ERROR / EMPTY STATES
+   --------------------------------------------------------- */
+
+.tryon-library-state {
+  display: flex;
+  min-height: 10rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--sb-border-strong);
+  border-radius: var(--sb-radius-card);
+  background: var(--sb-surface);
+  color: var(--sb-text-muted);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.tryon-library-state p {
+  margin: 0;
+}
+
+.tryon-library-loader {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--sb-sage-soft);
+  border-top-color: var(--sb-burgundy);
+  border-radius: 50%;
+  animation: tryon-library-spin 750ms linear infinite;
+}
+
+@keyframes tryon-library-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tryon-empty-icon {
+  display: grid;
+  width: 2.3rem;
+  height: 2.3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sb-sage-soft);
+  color: var(--sb-burgundy);
+  font-size: 1.3rem;
+}
+
+.tryon-library-state button {
+  min-height: 2.25rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--sb-burgundy);
+  border-radius: var(--sb-radius-control);
+  background: var(--sb-burgundy);
+  color: var(--sb-cream);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tryon-library-state--error {
+  border-color: color-mix(in srgb, var(--sb-burgundy) 35%, var(--sb-border));
+}
+
+/* ---------------------------------------------------------
+   SELECTED GARMENT PANEL
+   --------------------------------------------------------- */
+
+.tryon-selected-garment {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.95rem;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius-card);
+  background: var(--sb-surface-raised);
+}
+
+.tryon-selected-garment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tryon-selection-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--sb-burgundy);
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.tryon-selected-garment-top {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.tryon-selected-garment-image {
+  display: block;
+  width: 4.5rem;
+  height: 6rem;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius-control);
+  background: var(--sb-surface);
+}
+
+.tryon-selected-garment-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.tryon-selected-garment-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.tryon-selected-garment-copy h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--sb-text);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+}
+
+.tryon-selected-garment-copy p {
+  margin: 0;
+  color: var(--sb-text-muted);
+  font-size: 0.74rem;
+}
+
+.tryon-selected-garment-copy strong {
+  margin-top: 0.1rem;
+  color: var(--sb-burgundy);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+/* ---------------------------------------------------------
+   COLOR AND SIZE OPTIONS
+   --------------------------------------------------------- */
+
+.tryon-option-group {
+  display: grid;
+  gap: 0.55rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--sb-border);
+}
+
+.tryon-option-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--sb-text-muted);
+  font-size: 0.76rem;
+}
+
+.tryon-option-heading strong {
+  color: var(--sb-text);
+  font-weight: 750;
+}
+
+.tryon-color-options,
+.tryon-size-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.tryon-color-option {
+  width: 1.45rem;
+  height: 1.45rem;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 2px solid var(--sb-surface);
+  border-radius: 50%;
+  outline: 1px solid var(--sb-border-strong);
+  cursor: pointer;
+  transition:
+    outline-color 180ms ease,
+    outline-offset 180ms ease,
+    transform 180ms ease;
+}
+
+.tryon-color-option:hover:not(:disabled) {
+  transform: scale(1.1);
+}
+
+.tryon-color-option.active {
+  outline: 2px solid var(--sb-burgundy);
+  outline-offset: 2px;
+}
+
+.tryon-size-options button {
+  min-width: 2.7rem;
+  min-height: 2.55rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--sb-border-strong);
+  border-radius: var(--sb-radius-control);
+  background: var(--sb-surface);
+  color: var(--sb-text);
+  font-size: 0.75rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.tryon-size-options button.active {
+  border-color: var(--sb-burgundy);
+  background: var(--sb-burgundy);
+  color: var(--sb-cream);
+}
+
+/* ---------------------------------------------------------
+   ACCESSIBILITY & RESPONSIVE
+   --------------------------------------------------------- */
+
+.tryon-garment-library button:focus-visible {
+  outline: 2px solid var(--sb-burgundy);
+  outline-offset: 3px;
+}
+
+.tryon-garment-search input:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 900px) {
+  .tryon-garment-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(11.5rem, 38vw);
+    grid-template-columns: none;
+    grid-template-rows: 1fr;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 0.1rem;
+    padding-bottom: 0.8rem;
+  }
+
+  .tryon-garment-card {
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 760px) {
+  .tryon-garment-grid {
+    gap: 0.65rem;
+    grid-auto-columns: minmax(10.5rem, 70vw);
+  }
+}
+
+@media (max-width: 480px) {
+  .tryon-garment-grid {
+    gap: 0.5rem;
+  }
+
+  .tryon-selected-garment {
+    padding: 0.75rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .tryon-selected-garment-image {
+    width: 3.85rem;
+    height: 5.1rem;
+  }
+}
+
+/* ---------------------------------------------------------
+   REDUCED MOTION
+   --------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tryon-garment-library *,
+  .tryon-garment-library *::before,
+  .tryon-garment-library *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
+import Image from "next/image";
 import { FiChevronLeft, FiChevronRight, FiPlus } from "react-icons/fi";
 import { HiOutlineLightBulb } from "react-icons/hi";
 import {
@@ -8,7 +9,6 @@ import {
   VIRTUAL_MODELS,
   VirtualModel,
 } from "@/src/constant/VirtualModel";
-import Image from "next/image";
 
 interface TryOnSourceSectionProps {
   selectedMode: "personal" | "virtual";
@@ -17,7 +17,8 @@ interface TryOnSourceSectionProps {
   isUploadingPhoto: boolean;
   photoUploadError: string;
   lastUploadedFile: File | null;
-  onImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onImageUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  onImageFile: (file: File) => void;
   onRetryPhotoUpload: () => void;
   onClearUploadedPhoto: () => void;
   selectedModelGender: ModelGender;
@@ -36,6 +37,7 @@ export default function TryOnSourceSection({
   photoUploadError,
   lastUploadedFile,
   onImageUpload,
+  onImageFile,
   onRetryPhotoUpload,
   onClearUploadedPhoto,
   selectedModelGender,
@@ -45,38 +47,73 @@ export default function TryOnSourceSection({
   selectedVirtualModel,
   onSelectVirtualModel,
 }: TryOnSourceSectionProps) {
+  const [isDragging, setIsDragging] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
   if (selectedMode === "personal") {
     return (
-      <div className="try-on-upload">
-        <h2>Upload Your Photo</h2>
-        <div className="upload-placeholder">
-          <input
-            type="file"
-            id="photo-upload"
-            accept="image/png, image/jpeg, image/webp"
-            onChange={onImageUpload}
-            onClick={(e) => {
-              e.currentTarget.value = "";
-            }}
-            hidden
-          />
+      <section className="try-on-upload" aria-label="Your model photo">
+        <div className="tryon-source-heading">
+          <span className="tryon-panel-kicker">YOUR MODEL</span>
+          <h2>Upload your photo</h2>
+          <p>Use a clear, full-length photo in natural light.</p>
+        </div>
+        <input
+          ref={inputRef}
+          type="file"
+          id="photo-upload"
+          accept="image/png,image/jpeg,image/webp"
+          onChange={onImageUpload}
+          onClick={(event) => {
+            event.currentTarget.value = "";
+          }}
+          hidden
+        />
+        <div
+          className={`upload-placeholder ${isDragging ? "is-dragging" : ""} ${uploadedImage ? "has-photo" : ""}`}
+          onDragOver={(event) => {
+            event.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={(event) => {
+            event.preventDefault();
+            setIsDragging(false);
+          }}
+          onDrop={(event) => {
+            event.preventDefault();
+            setIsDragging(false);
+            const file = event.dataTransfer.files?.[0];
+            if (file) onImageFile(file);
+          }}
+        >
           {uploadedImage ? (
             <>
-              <Image
-                src={uploadedImage}
-                alt="Uploaded preview"
-                width={600}
-                height={800}
-                unoptimized
-                className="uploaded-photo-preview"
-              />
-              <p>
-                {isUploadingPhoto
-                  ? "Uploading your photo to Cloudinary..."
-                  : uploadedPhotoUrl
-                    ? "Photo uploaded successfully!"
-                    : "Photo preview ready. Upload failed or incomplete."}
-              </p>
+              <div className="tryon-upload-preview-frame">
+                <Image
+                  src={uploadedImage}
+                  alt="Uploaded model preview"
+                  width={480}
+                  height={640}
+                  unoptimized
+                  className="uploaded-photo-preview"
+                />
+              </div>
+              <div className="tryon-upload-state-copy" role="status">
+                <strong>
+                  {isUploadingPhoto
+                    ? "Uploading your photo"
+                    : uploadedPhotoUrl
+                      ? "Photo ready"
+                      : "Photo preview loaded"}
+                </strong>
+                <span>
+                  {isUploadingPhoto
+                    ? "Securing your image for the try-on session…"
+                    : uploadedPhotoUrl
+                      ? "Your photo is ready to use."
+                      : "Upload did not finish. Retry below."}
+                </span>
+              </div>
               {photoUploadError && (
                 <p className="try-on-validation-message">{photoUploadError}</p>
               )}
@@ -84,43 +121,53 @@ export default function TryOnSourceSection({
                 {!uploadedPhotoUrl && !isUploadingPhoto && lastUploadedFile && (
                   <button
                     type="button"
-                    className="upload-photo-btn"
+                    className="tryon-text-button"
                     onClick={onRetryPhotoUpload}
                   >
-                    Retry Upload
+                    Retry upload
                   </button>
                 )}
-                <label htmlFor="photo-upload" className="upload-photo-btn">
-                  Change Photo
-                </label>
                 <button
                   type="button"
-                  className="remove-photo-btn"
+                  className="tryon-outline-button"
+                  onClick={() => inputRef.current?.click()}
+                >
+                  Change photo
+                </button>
+                <button
+                  type="button"
+                  className="tryon-text-button"
                   onClick={onClearUploadedPhoto}
                 >
-                  Remove Photo
+                  Remove
                 </button>
               </div>
             </>
           ) : (
             <>
-              <div className="upload-icon">
+              <span className="upload-icon">
                 <FiPlus aria-hidden="true" />
-              </div>
-              <h3>Upload Your Image</h3>
-              <p>Select a photo to start your virtual try-on experience.</p>
-              <label htmlFor="photo-upload" className="upload-photo-btn">
-                Choose Photo
-              </label>
-              <span>PNG, JPG or JPEG</span>
+              </span>
+              <h3>Drop your photo here</h3>
+              <p>or browse files from your device</p>
+              <button
+                type="button"
+                className="tryon-upload-button"
+                onClick={() => inputRef.current?.click()}
+              >
+                Choose a photo
+              </button>
+              <span className="tryon-file-note">
+                JPG, PNG or WEBP · up to 5 MB
+              </span>
               <p className="upload-guidance-text">
-                <HiOutlineLightBulb aria-hidden="true" /> Use a clear, well-lit
-                photo. Keep your full body visible for clothing try-on.
+                <HiOutlineLightBulb aria-hidden="true" /> Keep your full body
+                visible, face forward, and arms slightly away from your torso.
               </p>
             </>
           )}
         </div>
-      </div>
+      </section>
     );
   }
 
@@ -128,25 +175,33 @@ export default function TryOnSourceSection({
   const activeModel = currentModels[modelIndex] ?? currentModels[0];
 
   return (
-    <div className="virtual-model-section">
-      <h2>Choose Your AI Virtual Model</h2>
+    <section className="virtual-model-section" aria-label="Choose an AI model">
+      <div className="tryon-source-heading">
+        <span className="tryon-panel-kicker">MODEL PRESETS</span>
+        <h2>Choose your model</h2>
+        <p>Select a studio model to preview the garment.</p>
+      </div>
       <div className="virtual-model-panel">
-        <div className="model-gender-options">
-          {(["male", "female"] as const).map((g) => (
+        <div
+          className="model-gender-options"
+          role="group"
+          aria-label="Model gender"
+        >
+          {(["male", "female"] as const).map((gender) => (
             <button
-              key={g}
+              key={gender}
               type="button"
-              className={selectedModelGender === g ? "active" : ""}
+              className={selectedModelGender === gender ? "active" : ""}
+              aria-pressed={selectedModelGender === gender}
               onClick={() => {
-                onChangeModelGender(g);
+                onChangeModelGender(gender);
                 onChangeModelIndex(0);
               }}
             >
-              {g === "male" ? "Male" : "Female"}
+              {gender === "male" ? "Men" : "Women"}
             </button>
           ))}
         </div>
-
         <div className="virtual-model-carousel">
           <button
             type="button"
@@ -154,27 +209,24 @@ export default function TryOnSourceSection({
             aria-label="Previous model"
             onClick={() =>
               onChangeModelIndex(
-                (i) => (i - 1 + currentModels.length) % currentModels.length,
+                (index) =>
+                  (index - 1 + currentModels.length) % currentModels.length,
               )
             }
           >
             <FiChevronLeft aria-hidden="true" />
           </button>
-
           <button
             type="button"
-            className={
-              selectedVirtualModel === activeModel.id
-                ? "virtual-model-card selected"
-                : "virtual-model-card"
-            }
+            className={`virtual-model-card ${selectedVirtualModel === activeModel.id ? "selected" : ""}`}
             onClick={() =>
-              onSelectVirtualModel((prev) =>
-                prev === activeModel.id ? null : activeModel.id,
+              onSelectVirtualModel((previous) =>
+                previous === activeModel.id ? null : activeModel.id,
               )
             }
+            aria-pressed={selectedVirtualModel === activeModel.id}
           >
-            <div className="virtual-model-image-wrap">
+            <span className="virtual-model-image-wrap">
               <Image
                 src={activeModel.image}
                 alt={activeModel.id}
@@ -183,44 +235,45 @@ export default function TryOnSourceSection({
                 unoptimized
                 className="virtual-model-image"
               />
-            </div>
-            <div className="virtual-model-meta">
-              <span className="virtual-model-name">{activeModel.id}</span>
-              {selectedVirtualModel === activeModel.id ? (
-                <span className="model-selected-label">Selected</span>
-              ) : (
-                <span className="model-unselected-hint">Select</span>
-              )}
-            </div>
+            </span>
+            <span className="virtual-model-meta">
+              <strong className="virtual-model-name">{activeModel.id}</strong>
+              <span className="model-selected-label">
+                {selectedVirtualModel === activeModel.id
+                  ? "Selected"
+                  : "Select model"}
+              </span>
+            </span>
           </button>
-
           <button
             type="button"
             className="model-nav-btn"
             aria-label="Next model"
             onClick={() =>
-              onChangeModelIndex((i) => (i + 1) % currentModels.length)
+              onChangeModelIndex((index) => (index + 1) % currentModels.length)
             }
           >
             <FiChevronRight aria-hidden="true" />
           </button>
         </div>
-
-        <div className="model-carousel-dots">
-          {currentModels.map((model: VirtualModel, idx: number) => (
+        <div className="model-carousel-dots" aria-label="Model selection">
+          {currentModels.map((model: VirtualModel, index: number) => (
             <button
               key={model.id}
               type="button"
-              aria-label={`View ${model.id}`}
-              className={idx === modelIndex ? "model-dot active" : "model-dot"}
+              aria-label={`Select ${model.id}`}
+              aria-current={index === modelIndex ? "true" : undefined}
+              className={
+                index === modelIndex ? "model-dot active" : "model-dot"
+              }
               onClick={() => {
-                onChangeModelIndex(idx);
+                onChangeModelIndex(index);
                 onSelectVirtualModel(model.id);
               }}
             />
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

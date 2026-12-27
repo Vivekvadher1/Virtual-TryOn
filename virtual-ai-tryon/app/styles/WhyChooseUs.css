@@ -1,212 +1,396 @@
-/* =========================
-   WHY CHOOSE US SECTION
-========================= */
+/* =========================================================
+   WHY CHOOSE US — SAGE BURGUNDY
+   ========================================================= */
 
 .why-choose-us-section {
-    padding: 90px 7%;
-    background: var(--gradient-soft-bg);
+  position: relative;
+  overflow: hidden;
+  padding: clamp(76px, 8vw, 112px) 5%;
+  background:
+    radial-gradient(
+      circle at 8% 15%,
+      rgba(120, 139, 114, 0.09),
+      transparent 30%
+    ),
+    var(--sb-background, #f7f4ec);
 }
 
-/* =========================
+.why-choose-us-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+/* =========================================================
    SECTION HEADER
-========================= */
+   ========================================================= */
 
 .why-choose-us-header {
-    max-width: 680px;
-    margin: 0 auto 55px;
-    text-align: center;
-    animation: uiFadeUp 0.6s ease forwards;
+  max-width: 700px;
+  margin: 0 auto clamp(38px, 5vw, 58px);
+  text-align: center;
 }
 
 .why-choose-us-label {
-    display: inline-block;
-    margin-bottom: 14px;
-    color: var(--brand-violet);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  color: var(--sb-burgundy, #713b4a);
+  font-family: var(--font-sans, inherit);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.19em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.why-choose-us-label::before,
+.why-choose-us-label::after {
+  width: 22px;
+  height: 1px;
+  background: var(--sb-sage, #788b72);
+  content: "";
 }
 
 .why-choose-us-header h2 {
-    margin-bottom: 16px;
-    color: #1f1635;
-    font-size: clamp(30px, 4vw, 44px);
-    font-weight: 800;
-    line-height: 1.2;
+  margin: 0 0 16px;
+  color: var(--sb-text, #292b26);
+  font-family: var(--font-display, inherit);
+  font-size: clamp(2rem, 4vw, 3.15rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
 }
 
 .why-choose-us-header h2 span {
-    background: var(--gradient-accent-text);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+  color: var(--sb-burgundy, #713b4a);
 }
 
 .why-choose-us-header p {
-    color: #77718a;
-    font-size: 15px;
-    line-height: 1.8;
+  max-width: 610px;
+  margin: 0 auto;
+  color: var(--sb-text-muted, #77766f);
+  font-family: var(--font-sans, inherit);
+  font-size: clamp(0.92rem, 1.2vw, 1rem);
+  font-weight: 400;
+  line-height: 1.8;
 }
 
-/* =========================
+/* =========================================================
    FEATURE GRID
-========================= */
+   ========================================================= */
 
 .why-choose-us-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
-    max-width: 1400px;
-    margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
 }
 
-/* =========================
-   FEATURE CARD
-========================= */
+/* =========================================================
+   FEATURE CARD (FILIGREE PLAQUE)
+   ========================================================= */
 
 .why-choose-us-card {
-    position: relative;
-    padding: 32px 26px;
-    overflow: hidden;
-    background: #ffffff;
-    border: 1px solid #eee8fa;
-    border-radius: 18px;
-    box-shadow: var(--shadow-violet-sm);
-    transition:
-        transform 0.3s ease,
-        box-shadow 0.3s ease,
-        border-color 0.3s ease;
-
-    animation: uiFadeUp 0.6s ease both;
-}
-
-.why-choose-us-card:nth-child(1) {
-    animation-delay: 0.1s;
-}
-
-.why-choose-us-card:nth-child(2) {
-    animation-delay: 0.2s;
-}
-
-.why-choose-us-card:nth-child(3) {
-    animation-delay: 0.3s;
-}
-
-.why-choose-us-card:nth-child(4) {
-    animation-delay: 0.4s;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 310px;
+  padding: 32px 28px 28px;
+  overflow: hidden;
+  background: var(--sb-surface, #fffdf9);
+  border: 1px solid rgba(185, 174, 162, 0.55);
+  border-radius: 18px;
+  box-shadow:
+    0 10px 26px rgba(48, 35, 37, 0.05),
+    inset 0 0 0 8px var(--sb-cream, #f7f4ec);
+  transition:
+    transform 280ms ease,
+    border-color 280ms ease,
+    box-shadow 280ms ease;
 }
 
 .why-choose-us-card:hover {
-    transform: translateY(-7px);
-    border-color: var(--brand-violet);
-    box-shadow: var(--shadow-violet-md);
+  transform: translateY(-5px);
+  border-color: rgba(113, 59, 74, 0.34);
+  box-shadow:
+    0 18px 36px rgba(48, 35, 37, 0.09),
+    inset 0 0 0 8px var(--sb-cream, #f7f4ec);
 }
 
-/* =========================
-   FEATURE ICON
-========================= */
+/* Inset double-line frame + corner filigree */
+.why-choose-us-frame {
+  position: absolute;
+  inset: 12px;
+  z-index: 0;
+  border: 1px solid rgba(185, 174, 162, 0.48);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.why-choose-us-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(113, 59, 74, 0.28);
+  border-style: solid;
+}
+
+.why-choose-us-corner--tl {
+  top: -1px;
+  left: -1px;
+  border-width: 1.5px 0 0 1.5px;
+  border-top-left-radius: 12px;
+}
+
+.why-choose-us-corner--tr {
+  top: -1px;
+  right: -1px;
+  border-width: 1.5px 1.5px 0 0;
+  border-top-right-radius: 12px;
+}
+
+.why-choose-us-corner--bl {
+  bottom: -1px;
+  left: -1px;
+  border-width: 0 0 1.5px 1.5px;
+  border-bottom-left-radius: 12px;
+}
+
+.why-choose-us-corner--br {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 1.5px 1.5px 0;
+  border-bottom-right-radius: 12px;
+}
+
+.why-choose-us-card-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+/* =========================================================
+   FEATURE ICON (BURGUNDY MEDALLION)
+   ========================================================= */
 
 .why-choose-us-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 58px;
-    height: 58px;
-    margin-bottom: 28px;
-    color: var(--brand-violet);
-    background: var(--gradient-soft-bg);
-    border: 1px solid #eee8fa;
-    border-radius: 16px;
-    font-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  color: var(--sb-cream, #f7f4ec);
+  background: radial-gradient(
+    circle at 35% 28%,
+    #8d485b 0%,
+    var(--sb-burgundy, #6b2435) 78%
+  );
+  border-radius: 50%;
+  font-size: 22px;
+  box-shadow:
+    inset 0 0 0 3px rgba(247, 244, 236, 0.25),
+    0 0 0 5px rgba(185, 174, 162, 0.35),
+    0 8px 18px rgba(107, 36, 53, 0.2);
+  transition:
+    transform 280ms ease,
+    box-shadow 280ms ease;
+}
 
-    transition:
-        background 0.3s ease,
-        color 0.3s ease,
-        transform 0.3s ease;
+.why-choose-us-icon svg {
+  width: 1em;
+  height: 1em;
 }
 
 .why-choose-us-card:hover .why-choose-us-icon {
-    color: #ffffff;
-    background: var(--gradient-primary);
-    transform: rotate(-5deg);
+  transform: scale(1.06);
+  box-shadow:
+    inset 0 0 0 3px rgba(247, 244, 236, 0.32),
+    0 0 0 5px rgba(113, 59, 74, 0.28),
+    0 10px 22px rgba(107, 36, 53, 0.28);
 }
 
-/* =========================
+/* =========================================================
    FEATURE NUMBER
-========================= */
+   ========================================================= */
 
 .why-choose-us-number {
-    display: block;
-    margin-bottom: 12px;
-    color: var(--brand-violet);
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
+  padding-top: 2px;
+  color: rgba(118, 108, 101, 0.72);
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
 }
 
-/* =========================
+/* =========================================================
    FEATURE CONTENT
-========================= */
+   ========================================================= */
 
-.why-choose-us-card h3 {
-    margin-bottom: 12px;
-    color: #251b3b;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.4;
+.why-choose-us-content {
+  position: relative;
+  z-index: 1;
 }
 
-.why-choose-us-card p {
-    color: #77718a;
-    font-size: 14px;
-    line-height: 1.8;
+.why-choose-us-content h3 {
+  margin: 0 0 12px;
+  color: var(--sb-text, #292724);
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.12rem, 1.35vw, 1.28rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
-/* =========================
-   RESPONSIVE DESIGN
-========================= */
-
-@media (max-width: 1024px) {
-    .why-choose-us-section {
-        padding: 75px 5%;
-    }
-
-    .why-choose-us-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px;
-    }
+.why-choose-us-content h3 span {
+  color: var(--sb-burgundy, #6b2435);
 }
 
-@media (max-width: 768px) {
-    .why-choose-us-section {
-        padding: 65px 5%;
-    }
-
-    .why-choose-us-header {
-        margin-bottom: 40px;
-    }
-
-    .why-choose-us-card {
-        padding: 28px 22px;
-    }
+.why-choose-us-content p {
+  margin: 0;
+  color: var(--sb-text-muted, #736d66);
+  font-family: var(--font-sans, inherit);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.72;
 }
 
-@media (max-width: 480px) {
-    .why-choose-us-section {
-        padding: 50px 4%;
-    }
+/* =========================================================
+   BOTTOM PILL TAGS
+   ========================================================= */
 
-    .why-choose-us-grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
-    }
+.why-choose-us-tags {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 20px;
+}
 
-    .why-choose-us-card {
-        padding: 26px 22px;
-    }
+.why-choose-us-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(235, 227, 214, 0.72);
+  color: rgba(88, 80, 74, 0.9);
+  font-family: var(--font-sans, inherit);
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
 
-    .why-choose-us-header h2 {
-        font-size: 30px;
-    }
+.why-choose-us-tag--accent {
+  background: rgba(113, 59, 74, 0.12);
+  color: var(--sb-burgundy, #6b2435);
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 1050px) {
+  .why-choose-us-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .why-choose-us-card {
+    min-height: 270px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 600px) {
+  .why-choose-us-section {
+    padding: 68px 5%;
+  }
+
+  .why-choose-us-header {
+    margin-bottom: 34px;
+  }
+
+  .why-choose-us-header h2 {
+    font-size: clamp(1.9rem, 8vw, 2.5rem);
+  }
+
+  .why-choose-us-header p {
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+
+  .why-choose-us-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .why-choose-us-card {
+    min-height: auto;
+    padding: 26px 22px 24px;
+  }
+
+  .why-choose-us-card-top {
+    margin-bottom: 20px;
+  }
+
+  .why-choose-us-icon {
+    width: 52px;
+    height: 52px;
+    font-size: 20px;
+  }
+
+  .why-choose-us-content h3 {
+    font-size: 1.12rem;
+  }
+
+  .why-choose-us-content p {
+    font-size: 0.86rem;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 360px) {
+  .why-choose-us-section {
+    padding-right: 4%;
+    padding-left: 4%;
+  }
+
+  .why-choose-us-card {
+    padding: 22px 18px 20px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .why-choose-us-card,
+  .why-choose-us-icon {
+    transition: none;
+  }
+
+  .why-choose-us-card:hover,
+  .why-choose-us-card:hover .why-choose-us-icon {
+    transform: none;
+  }
 }

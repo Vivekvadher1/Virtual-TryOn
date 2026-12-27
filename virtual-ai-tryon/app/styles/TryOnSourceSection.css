@@ -1,10 +1,31 @@
+/* =========================================================
+   TRY-ON SOURCE SECTION — SAGE BURGUNDY
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   UPLOAD PLACEHOLDER
+   --------------------------------------------------------- */
+
 .upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 24px 18px;
+  box-sizing: border-box;
   text-align: center;
-  border: 1.5px dashed rgba(139, 92, 246, 0.36);
+  border: 1.5px dashed var(--sb-border-strong);
+  border-radius: var(--sb-radius-card);
   background:
-    radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.12), transparent 62%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, #f5f0ff 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    radial-gradient(
+      circle at 50% 0%,
+      var(--sb-sage-soft),
+      transparent 66%
+    ),
+    var(--sb-surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
   transition:
     border-color 0.28s ease,
     background 0.28s ease,
@@ -13,58 +34,69 @@
 }
 
 .upload-placeholder:hover {
-  border-color: var(--brand-violet);
+  border-color: var(--sb-sage);
   background:
-    radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.18), transparent 65%),
-    linear-gradient(180deg, #ffffff 0%, #ede9fe 100%);
-  box-shadow: 0 14px 32px rgba(124, 58, 237, 0.12);
+    radial-gradient(
+      circle at 50% 0%,
+      var(--sb-sage-soft),
+      transparent 68%
+    ),
+    var(--sb-surface-raised);
+  box-shadow: 0 14px 32px rgba(49, 75, 61, 0.09);
 }
 
 .upload-icon {
   width: 64px;
   height: 64px;
-  margin-bottom: 16px;
+  margin: 0 0 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 20px;
-  background: rgba(139, 92, 246, 0.12);
-  border: 1px solid rgba(139, 92, 246, 0.24);
+  background: var(--sb-sage-soft);
+  border: 1px solid var(--sb-border);
   font-size: 32px;
   font-weight: 500;
-  color: var(--brand-violet);
-  box-shadow: 0 8px 20px rgba(124, 58, 237, 0.1);
-  transition: transform 0.28s ease, background 0.28s ease;
+  color: var(--sb-sage);
+  box-shadow: 0 8px 20px rgba(49, 75, 61, 0.08);
+  transition:
+    transform 0.28s ease,
+    background 0.28s ease;
 }
 
 .upload-placeholder:hover .upload-icon {
-  transform: translateY(-4px) scale(1.05);
-  background: rgba(139, 92, 246, 0.18);
+  transform: translateY(-4px) scale(1.04);
+  background: var(--sb-cream-deep);
 }
 
 .upload-placeholder h3 {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 19px;
-  font-weight: 800;
-  color: #130b2e;
+  font-weight: 750;
+  color: var(--sb-text);
 }
 
 .upload-placeholder p {
-  margin: 0 0 20px;
-  color: #5b526d;
+  margin: 0;
+  color: var(--sb-text-muted);
   font-size: 14px;
-  line-height: 1.65;
+  line-height: 1.55;
 }
 
-.upload-placeholder span {
-  margin-top: 14px;
-  padding: 4px 12px;
+.upload-placeholder > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(139, 92, 246, 0.08);
-  color: #6d28d9;
-  font-size: 11.5px;
+  background: var(--sb-sage-soft);
+  color: var(--sb-sage);
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.35px;
+  line-height: 1.3;
 }
 
 .upload-guidance-text {
@@ -73,9 +105,9 @@
   justify-content: center;
   gap: 6px;
   max-width: 290px;
-  margin: 12px auto 0 !important;
+  margin: 10px auto 0 !important;
   padding: 0 4px;
-  color: #71717a;
+  color: var(--sb-text-muted);
   font-size: 12px;
   line-height: 1.5;
   text-align: center;
@@ -87,169 +119,250 @@
   width: 14px;
   height: 14px;
   margin-top: 2px;
-  color: var(--brand-violet);
+  color: var(--sb-sage);
 }
 
+/* ---------------------------------------------------------
+   UPLOADED PHOTO PREVIEW
+   --------------------------------------------------------- */
+
 .uploaded-photo-preview {
+  display: block;
   width: 100%;
   max-width: 300px;
   max-height: 320px;
-  margin-bottom: 16px;
-  border-radius: 16px;
+  margin: 0 auto 16px;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: 18px;
   object-fit: contain;
-  background: #ffffff;
-  border: 1px solid rgba(139, 92, 246, 0.18);
-  box-shadow: 0 12px 26px rgba(30, 27, 75, 0.08);
-  transition: transform 0.3s ease;
+  background: var(--sb-surface-raised);
+  border: 1px solid var(--sb-border);
+  box-shadow: 0 12px 26px rgba(38, 48, 40, 0.07);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .uploaded-photo-preview:hover {
-  transform: scale(1.02);
+  transform: translateY(-2px);
+  box-shadow: 0 15px 30px rgba(38, 48, 40, 0.1);
 }
+
+/* ---------------------------------------------------------
+   REMOVE PHOTO BUTTON
+   --------------------------------------------------------- */
 
 .remove-photo-btn {
   padding: 11px 18px;
-  border: 1px solid rgba(236, 72, 153, 0.3);
+  border: 1px solid rgba(128, 48, 67, 0.24);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #be185d;
+  background: var(--sb-surface);
+  color: var(--sb-burgundy);
   font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.22s ease;
+  transition:
+    background 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
 .remove-photo-btn:hover {
-  background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
-  border-color: transparent;
-  color: #ffffff;
+  background: var(--sb-burgundy);
+  border-color: var(--sb-burgundy);
+  color: var(--sb-cream);
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(219, 39, 119, 0.22);
+  box-shadow: 0 8px 18px rgba(128, 48, 67, 0.16);
 }
 
+/* ---------------------------------------------------------
+   VIRTUAL MODEL PANEL
+   --------------------------------------------------------- */
+
 .virtual-model-panel {
+  display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  border: 1px solid rgba(139, 92, 246, 0.2);
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(245, 240, 255, 0.92) 100%
-  );
-  box-shadow: 0 12px 30px rgba(30, 27, 75, 0.06);
+  gap: 14px;
+  margin-top: 12px;
+  padding: 14px 12px 16px;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius-card);
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(128, 48, 67, 0.045),
+      transparent 42%
+    ),
+    var(--sb-surface);
+  box-shadow: 0 12px 30px rgba(38, 48, 40, 0.055);
 }
+
+/* ---------------------------------------------------------
+   GENDER SELECTOR
+   --------------------------------------------------------- */
 
 .model-gender-options {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   width: 100%;
   max-width: 270px;
-  margin: 0 auto 16px;
-  padding: 5px;
-  border: 1px solid rgba(139, 92, 246, 0.22);
+  margin: 0 auto;
+  padding: 4px;
+  border: 1px solid var(--sb-border);
   border-radius: 999px;
-  background: rgba(245, 243, 255, 0.95);
+  background: var(--sb-cream);
 }
 
 .model-gender-options button {
   flex: 1;
+  min-height: 38px;
   padding: 9px 18px;
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: #5b526d;
+  color: var(--sb-text-muted);
   font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.22s ease;
+  transition:
+    background 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
 .model-gender-options button:hover {
-  color: #130b2e;
+  color: var(--sb-burgundy);
 }
 
 .model-gender-options button.active {
-  background: var(--gradient-primary);
-  color: #ffffff;
-  box-shadow: var(--shadow-violet-sm);
+  background: var(--sb-sage);
+  color: var(--sb-cream);
+  box-shadow: 0 5px 14px rgba(49, 75, 61, 0.16);
 }
 
+/* ---------------------------------------------------------
+   MODEL CAROUSEL
+   --------------------------------------------------------- */
+
 .virtual-model-carousel {
+  position: relative;
   flex: 1;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  margin: 4px 0;
+  margin: 0;
 }
 
+/* ---------------------------------------------------------
+   CAROUSEL NAVIGATION
+   --------------------------------------------------------- */
+
 .model-nav-btn {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  border: 1px solid rgba(139, 92, 246, 0.24);
-  background: rgba(255, 255, 255, 0.95);
-  color: #130b2e;
-  font-size: 24px;
+  position: absolute;
+  top: 44%;
+  z-index: 3;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--sb-border-strong);
+  background: rgba(248, 245, 237, 0.94);
+  color: var(--sb-burgundy);
+  font-size: 19px;
   font-weight: 600;
   line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(30, 27, 75, 0.08);
-  transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px rgba(38, 48, 40, 0.12);
+  transition:
+    transform 0.22s ease,
+    background 0.22s ease,
+    color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.model-nav-btn:first-child {
+  left: 14px;
+}
+
+.model-nav-btn:last-child {
+  right: 14px;
 }
 
 .model-nav-btn:hover {
-  background: var(--gradient-primary);
-  border-color: transparent;
-  color: #ffffff;
-  transform: scale(1.06);
-  box-shadow: var(--shadow-violet-sm);
+  background: var(--sb-sage);
+  border-color: var(--sb-sage);
+  color: var(--sb-cream);
+  transform: translateY(-50%) scale(1.06);
+  box-shadow: 0 8px 18px rgba(49, 75, 61, 0.18);
 }
 
+/* ---------------------------------------------------------
+   MODEL CARD
+   --------------------------------------------------------- */
+
 .virtual-model-card {
-  flex: 1;
-  max-width: 310px;
-  height: 100%;
-  min-height: 345px;
-  padding: 16px;
-  border: 1.5px solid rgba(139, 92, 246, 0.22);
-  border-radius: 22px;
-  background: linear-gradient(180deg, #ffffff 0%, #faf7ff 100%);
-  box-shadow: 0 12px 28px rgba(30, 27, 75, 0.07);
-  box-sizing: border-box;
   display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
   flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: stretch;
+  gap: 10px;
+  padding: 8px 8px 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius-card);
+  background: var(--sb-surface);
+  box-shadow: 0 8px 24px rgba(38, 48, 40, 0.055);
   cursor: pointer;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
 }
 
 .virtual-model-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--brand-violet);
-  box-shadow: 0 16px 34px rgba(124, 58, 237, 0.14);
+  transform: translateY(-2px);
+  border-color: var(--sb-sage);
+  box-shadow: 0 13px 28px rgba(49, 75, 61, 0.1);
 }
 
 .virtual-model-card.selected {
-  border-color: var(--brand-violet);
-  background: linear-gradient(180deg, #ffffff 0%, #f3e8ff 100%);
-  box-shadow: 0 14px 32px rgba(124, 58, 237, 0.18);
+  border-color: var(--sb-sage);
+  box-shadow:
+    inset 0 0 0 1px var(--sb-sage),
+    0 12px 26px rgba(49, 75, 61, 0.1);
 }
 
+/* ---------------------------------------------------------
+   MODEL IMAGE FRAME — FULL-BLEED PORTRAIT
+   --------------------------------------------------------- */
+
 .virtual-model-image-wrap {
+  display: block;
   width: 100%;
-  flex: 1;
-  min-height: 265px;
-  border-radius: 16px;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  min-height: 290px;
+  max-height: 390px;
+  margin: 0 auto;
+  padding: 0;
+  box-sizing: border-box;
   overflow: hidden;
-  background: linear-gradient(180deg, #faf7ff 0%, #f3e8ff 100%);
-  border: 1px solid rgba(139, 92, 246, 0.14);
+  border: 1px solid var(--sb-border);
+  border-radius: 16px;
+  background: var(--sb-surface-raised);
 }
 
 .virtual-model-image {
@@ -257,52 +370,72 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
+  object-position: center 12%;
   transition: transform 0.35s ease;
 }
 
 .virtual-model-card:hover .virtual-model-image {
-  transform: scale(1.03);
+  transform: scale(1.025);
 }
+
+/* ---------------------------------------------------------
+   MODEL INFORMATION
+   --------------------------------------------------------- */
 
 .virtual-model-meta {
   width: 100%;
+  min-height: 28px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   padding: 2px 4px 0;
 }
 
 .virtual-model-name {
-  color: #130b2e;
-  font-size: 16px;
-  font-weight: 800;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: var(--sb-text);
+  font-size: 13.5px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .model-selected-label {
-  padding: 5px 14px;
+  flex-shrink: 0;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: var(--gradient-primary);
-  color: #ffffff;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  box-shadow: var(--shadow-violet-sm);
+  background: var(--sb-sage-soft);
+  color: var(--sb-sage);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.25px;
+  white-space: nowrap;
 }
 
 .model-unselected-hint {
-  color: #6b6280;
-  font-size: 12px;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  color: var(--sb-text-muted);
+  font-size: 10.5px;
   font-weight: 600;
+  white-space: nowrap;
 }
+
+/* ---------------------------------------------------------
+   CAROUSEL DOTS
+   --------------------------------------------------------- */
 
 .model-carousel-dots {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 14px;
+  margin: 0;
+  padding-top: 2px;
 }
 
 .model-dot {
@@ -311,36 +444,132 @@
   padding: 0;
   border: none;
   border-radius: 999px;
-  background: rgba(139, 92, 246, 0.25);
+  background: var(--sb-border-strong);
   cursor: pointer;
-  transition: width 0.22s ease, background 0.22s ease;
+  transition:
+    width 0.22s ease,
+    background 0.22s ease;
 }
 
 .model-dot.active {
   width: 22px;
-  background: var(--gradient-primary);
+  background: var(--sb-burgundy);
 }
 
-@media (max-width: 650px) {
-  .virtual-model-carousel {
-    gap: 10px;
+/* ---------------------------------------------------------
+   TABLET
+   --------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .virtual-model-image-wrap {
+    min-height: 260px;
+    max-height: 350px;
   }
 
   .model-nav-btn {
-    width: 38px;
-    height: 38px;
-    font-size: 20px;
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
   }
 
-  .virtual-model-card {
-    min-height: 290px;
+  .model-nav-btn:first-child {
+    left: 12px;
   }
 
-  .virtual-model-image-wrap {
-    min-height: 220px;
+  .model-nav-btn:last-child {
+    right: 12px;
+  }
+}
+
+/* ---------------------------------------------------------
+   MOBILE
+   --------------------------------------------------------- */
+
+@media (max-width: 650px) {
+  .upload-placeholder {
+    padding: 20px 14px;
+  }
+
+  .virtual-model-panel {
+    padding: 12px 10px 14px;
+    gap: 12px;
   }
 
   .model-gender-options {
     max-width: 100%;
+  }
+
+  .virtual-model-card {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .virtual-model-image-wrap {
+    min-height: 250px;
+    max-height: 340px;
+  }
+
+  .virtual-model-meta {
+    min-height: 27px;
+    gap: 5px;
+  }
+
+  .virtual-model-name {
+    font-size: 13px;
+  }
+
+  .model-selected-label,
+  .model-unselected-hint {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+}
+
+/* ---------------------------------------------------------
+   SMALL MOBILE
+   --------------------------------------------------------- */
+
+@media (max-width: 380px) {
+  .model-nav-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 17px;
+  }
+
+  .model-nav-btn:first-child {
+    left: 10px;
+  }
+
+  .model-nav-btn:last-child {
+    right: 10px;
+  }
+
+  .virtual-model-image-wrap {
+    min-height: 230px;
+    max-height: 310px;
+  }
+}
+
+/* ---------------------------------------------------------
+   REDUCED MOTION
+   --------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .upload-placeholder,
+  .upload-icon,
+  .uploaded-photo-preview,
+  .remove-photo-btn,
+  .model-gender-options button,
+  .model-nav-btn,
+  .virtual-model-card,
+  .virtual-model-image,
+  .model-dot {
+    transition: none;
+  }
+
+  .virtual-model-card:hover,
+  .virtual-model-card:hover .virtual-model-image,
+  .uploaded-photo-preview:hover {
+    transform: none;
   }
 }

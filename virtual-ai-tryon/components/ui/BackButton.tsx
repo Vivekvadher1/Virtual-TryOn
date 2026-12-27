@@ -16,19 +16,29 @@ export default function BackButton({
 }: BackButtonProps) {
   const classes = `ui-back-btn ${className}`.trim();
 
+  const content = (
+    <>
+      <ChevronLeft className="ui-back-btn__icon" aria-hidden="true" />
+      <span>{label}</span>
+    </>
+  );
+
   if (href) {
     return (
-      <Link href={href} className={classes}>
-        <ChevronLeft className="ui-back-btn__icon" aria-hidden="true" />
-        <span>{label}</span>
+      <Link href={href} className={classes} aria-label={label}>
+        {content}
       </Link>
     );
   }
 
   return (
-    <button type="button" onClick={onClick} className={classes}>
-      <ChevronLeft className="ui-back-btn__icon" aria-hidden="true" />
-      <span>{label}</span>
+    <button
+      type="button"
+      onClick={onClick}
+      className={classes}
+      aria-label={label}
+    >
+      {content}
     </button>
   );
 }

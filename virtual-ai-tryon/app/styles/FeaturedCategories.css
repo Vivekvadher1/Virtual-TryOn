@@ -1,201 +1,436 @@
-/* =========================
+
+/* =========================================================
    FEATURED CATEGORIES
-========================= */
+   SAGE BURGUNDY — PREMIUM GLASSMORPHISM DESIGN
+   ========================================================= */
 
 .categories-section {
-  padding: 90px 7%;
-  background: #ffffff;
+  position: relative;
+  padding: clamp(64px, 7vw, 96px) 6%;
+  overflow: hidden;
+  background: var(--sb-background);
+  color: var(--sb-text);
 }
 
+.categories-inner {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
 .categories-header {
-  text-align: center;
-  max-width: 650px;
-  margin: 0 auto 50px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 36px;
+  margin-bottom: 38px;
+}
+
+.categories-heading-content {
+  min-width: 0;
 }
 
 .categories-label {
-  display: inline-block;
-  color: #a855f7;
-  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: var(--sb-burgundy);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 2px;
-  margin-bottom: 15px;
+  letter-spacing: 0.18em;
+}
+
+.categories-label::before {
+  width: 24px;
+  height: 1px;
+  background: var(--sb-burgundy);
+  content: "";
 }
 
 .categories-header h2 {
-  font-size: 42px;
-  line-height: 1.3;
-  font-weight: 800;
-  color: #171717;
-  margin: 0 0 15px;
-  text-align: center;
+  margin: 0;
+  color: var(--sb-text);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.5vw, 4rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
 }
 
 .categories-header h2 span {
-  display: inline-block;
-  color: #a855f7;
+  color: var(--sb-burgundy);
+  font-style: italic;
+  font-weight: 500;
 }
 
 .categories-description {
-  color: #666666;
-  font-size: 16px;
-  line-height: 1.7;
+  max-width: 330px;
+  margin: 0 0 5px;
+  color: var(--sb-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.8;
 }
 
-/* =========================
-   HORIZONTAL CATEGORY ROLLER
-========================= */
+/* =========================================================
+   CATEGORY GRID
+   FIVE CARDS — SINGLE ROW
+   ========================================================= */
 
 .categories-grid {
-  display: flex;
-  gap: 25px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
   width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 8px 4px 22px;
-
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  overscroll-behavior-x: contain;
-
-  scrollbar-width: thin;
-  scrollbar-color: #a78bfa #eee9f5;
 }
 
-/* Custom Scrollbar */
-
-.categories-grid::-webkit-scrollbar {
-  height: 7px;
-}
-
-.categories-grid::-webkit-scrollbar-track {
-  background: #eee9f5;
-  border-radius: 20px;
-}
-
-.categories-grid::-webkit-scrollbar-thumb {
-  background: #a78bfa;
-  border-radius: 20px;
-}
-
-.categories-grid::-webkit-scrollbar-thumb:hover {
-  background: #7c3aed;
-}
-
-/* =========================
-   CATEGORY CARDS
-========================= */
+/* =========================================================
+   GLASS CATEGORY CARD
+   ========================================================= */
 
 .category-card {
   position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 190px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 18px 17px;
   overflow: hidden;
 
-  flex: 0 0 300px;
-  min-height: 360px;
-  padding: 25px;
+  border: 1px solid color-mix(in srgb, var(--sb-border-strong) 65%, transparent);
+  border-radius: var(--sb-radius-card);
 
-  display: flex;
-  align-items: flex-end;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.32), transparent 65%),
+    color-mix(in srgb, var(--sb-surface) 78%, transparent);
 
-  border-radius: 22px;
-  background: #f5f2ef;
-  border: 1px solid rgba(139, 92, 246, 0.14);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
 
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 5px 18px rgba(54, 35, 39, 0.035);
 
-  scroll-snap-align: start;
-
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  color: var(--sb-text);
   text-decoration: none;
-  cursor: pointer;
+
+  transition:
+    transform 300ms ease,
+    border-color 300ms ease,
+    background-color 300ms ease,
+    box-shadow 300ms ease;
 }
+
+.category-card::before {
+  position: absolute;
+  right: -32px;
+  bottom: -42px;
+  width: 110px;
+  height: 110px;
+  border: 1px solid var(--sb-border);
+  border-radius: 50%;
+  content: "";
+  opacity: 0.65;
+  pointer-events: none;
+  transition:
+    transform 400ms ease,
+    border-color 300ms ease;
+}
+
+/* =========================================================
+   CATEGORY NUMBER
+   ========================================================= */
+
+.category-number {
+  position: relative;
+  z-index: 1;
+  color: var(--sb-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   CATEGORY CONTENT
+   ========================================================= */
+
+.category-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.category-content h3 {
+  margin: 0;
+  color: var(--sb-text);
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  transition: color 250ms ease;
+}
+
+.category-content p {
+  margin: 7px 0 0;
+  color: var(--sb-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.73rem;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   CATEGORY DECORATIVE ICON
+   ========================================================= */
+
+.category-symbol {
+  position: absolute;
+  top: 48px;
+  right: 18px;
+  z-index: 1;
+
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+
+  border: 1px solid var(--sb-border);
+  border-radius: 50%;
+
+  color: var(--sb-burgundy);
+  font-size: 1.2rem;
+
+  transition:
+    transform 350ms ease,
+    background-color 300ms ease,
+    color 300ms ease,
+    border-color 300ms ease;
+}
+
+/* =========================================================
+   DIRECTIONAL ARROW
+   ========================================================= */
+
+.category-arrow {
+  position: relative;
+  z-index: 1;
+
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  align-self: flex-end;
+
+  border-radius: 50%;
+  background: var(--sb-sage-soft);
+  color: var(--sb-burgundy);
+
+  font-size: 1rem;
+
+  transition:
+    transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 250ms ease,
+    color 250ms ease;
+}
+
+/* =========================================================
+   CARD HOVER EFFECT
+   ========================================================= */
 
 .category-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 20px 38px rgba(109, 40, 217, 0.16);
+  border-color: var(--sb-burgundy);
+
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.4), transparent 65%),
+    color-mix(in srgb, var(--sb-sage-soft) 85%, transparent);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 16px 34px rgba(54, 35, 39, 0.09);
 }
 
-.category-card img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  transition: transform 0.5s ease;
+.category-card:hover::before {
+  transform: scale(1.35);
+  border-color: var(--sb-burgundy);
 }
 
-.category-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg,
-      rgba(15, 23, 42, 0.04) 35%,
-      rgba(24, 14, 46, 0.45) 75%,
-      rgba(15, 10, 30, 0.82) 100%);
+.category-card:hover .category-content h3 {
+  color: var(--sb-burgundy);
 }
 
-.category-card h3 {
-  position: relative;
-  z-index: 1;
-  font-size: 22px;
-  color: #ffffff;
-  font-weight: 700;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+.category-card:hover .category-symbol {
+  transform: rotate(12deg);
+  border-color: var(--sb-burgundy);
+  background: var(--sb-burgundy);
+  color: var(--sb-cream);
 }
 
-.category-card:hover img {
-  transform: scale(1.08);
+.category-card:hover .category-arrow {
+  transform: translateX(4px) rotate(45deg) scale(1.12);
+  background: var(--sb-burgundy);
+  color: var(--sb-cream);
 }
 
-/* =========================
+/* =========================================================
+   KEYBOARD ACCESSIBILITY
+   ========================================================= */
+
+.category-card:focus-visible {
+  outline: 2px solid var(--sb-burgundy);
+  outline-offset: 4px;
+}
+
+.category-card:focus-visible .category-arrow {
+  transform: translateX(4px) rotate(45deg);
+  background: var(--sb-burgundy);
+  color: var(--sb-cream);
+}
+
+/* =========================================================
+   SECTION FOOTER
+   ========================================================= */
+
+.categories-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 20px;
+
+  color: var(--sb-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.63rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+/* =========================================================
    TABLET
-========================= */
+   ========================================================= */
 
-@media (max-width: 1024px) {
+@media (max-width: 1000px) {
   .categories-section {
-    padding: 70px 5%;
-  }
-
-  .category-card {
-    flex-basis: 270px;
-    min-height: 330px;
-  }
-}
-
-/* =========================
-   MOBILE
-========================= */
-
-@media (max-width: 600px) {
-  .categories-section {
-    padding: 55px 5%;
-  }
-
-  .categories-header {
-    margin-bottom: 35px;
-  }
-
-  .categories-header h2 {
-    font-size: 32px;
-  }
-
-  .categories-description {
-    font-size: 14px;
+    padding-inline: 5%;
   }
 
   .categories-grid {
-    gap: 16px;
-    padding-bottom: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
   }
 
   .category-card {
-    flex: 0 0 min(82vw, 320px);
-    min-height: 300px;
-    border-radius: 18px;
+    min-height: 175px;
   }
 
-  .category-card h3 {
-    font-size: 21px;
+  .category-content h3 {
+    font-size: 1.2rem;
+  }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 600px) {
+  .categories-section {
+    padding: 58px 5%;
+  }
+
+  .categories-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
+    margin-bottom: 26px;
+  }
+
+  .categories-header h2 {
+    font-size: clamp(2.3rem, 9vw, 3rem);
+  }
+
+  .categories-description {
+    max-width: 360px;
+    font-size: 0.84rem;
+  }
+
+  .categories-grid {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 5px 2px 18px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-burgundy) var(--sb-sage-soft);
+  }
+
+  .category-card {
+    flex: 0 0 190px;
+    min-height: 172px;
+    scroll-snap-align: start;
+  }
+
+  .category-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .categories-footer {
+    padding-top: 15px;
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 360px) {
+  .category-card {
+    flex-basis: 170px;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .category-card,
+  .category-card::before,
+  .category-content h3,
+  .category-symbol,
+  .category-arrow {
+    transition: none;
+  }
+
+  .category-card:hover,
+  .category-card:focus-visible {
+    transform: none;
+  }
+
+  .category-card:hover .category-arrow,
+  .category-card:focus-visible .category-arrow {
+    transform: rotate(45deg);
+  }
+}
+
+/* =========================================================
+   GLASS FALLBACK
+   ========================================================= */
+
+@supports not (backdrop-filter: blur(16px)) {
+  .category-card {
+    background: var(--sb-surface);
   }
 }

@@ -1,10 +1,14 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import ProductCard from "@/components/explore/ProductCard";
 import type { Product, ProductsApiResponse } from "@/types/product";
 import Link from "next/link";
-import { FiChevronLeft, FiChevronsRight } from "react-icons/fi";
+import { FiChevronsRight } from "react-icons/fi";
+
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
 
 export default function NewArrivals() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -14,7 +18,7 @@ export default function NewArrivals() {
   useEffect(() => {
     const fetchNewArrivals = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/products");
+        const response = await fetch(`${API_BASE}/api/products`);
 
         if (!response.ok) {
           throw new Error("Failed to fetch products");

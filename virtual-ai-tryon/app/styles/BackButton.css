@@ -1,48 +1,95 @@
-/* Reusable pill back button */
+/* =========================================================
+   BACK BUTTON — SAGE BURGUNDY
+   ========================================================= */
+
 .ui-back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 14px 0 10px;
+  justify-content: center;
+  gap: 0.45rem;
+
   width: fit-content;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid #e4dff5;
-  color: #3d3659;
-  font-size: 13.5px;
-  font-weight: 600;
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: 0.5rem 0.9rem 0.5rem 0.7rem;
+
+  border: 1px solid var(--sb-border, #e6ded4);
+  border-radius: var(--sb-radius-pill, 999px);
+
+  background: var(--sb-surface, #fffdf9);
+  color: var(--sb-burgundy, #713b4a);
+
+  font-family: var(--font-sans, inherit);
+  font-size: 0.84rem;
+  font-weight: 650;
   text-decoration: none;
+
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(42, 27, 84, 0.04);
+
   transition:
-    transform 0.16s ease,
     background-color 0.2s ease,
     border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
     box-shadow 0.2s ease;
 }
 
 .ui-back-btn:hover {
-  background: #ffffff;
-  border-color: #c7bcf0;
+  border-color: var(--sb-sage, #788b72);
+  background: var(--sb-sage-soft, #e9eee5);
+  color: var(--sb-burgundy, #713b4a);
   transform: translateX(-2px);
-  box-shadow: 0 6px 16px rgba(42, 27, 84, 0.08);
+}
+
+.ui-back-btn:active {
+  transform: translateX(-1px) scale(0.98);
 }
 
 .ui-back-btn:focus-visible {
-  outline: 2px solid #7c4dff;
-  outline-offset: 2px;
+  outline: 2px solid var(--sb-burgundy, #713b4a);
+  outline-offset: 3px;
 }
 
 .ui-back-btn__icon {
-  width: 16px;
-  height: 16px;
-  stroke-width: 2.3;
-  color: #6d4aff;
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
-  transition: transform 0.16s ease;
+
+  color: var(--sb-sage, #788b72);
+  stroke-width: 2.3;
+
+  transition: transform 0.2s ease;
 }
 
 .ui-back-btn:hover .ui-back-btn__icon {
   transform: translateX(-2px);
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  .ui-back-btn {
+    min-height: 36px;
+    padding: 0.45rem 0.8rem 0.45rem 0.65rem;
+    font-size: 0.8rem;
+  }
+
+  .ui-back-btn__icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-back-btn,
+  .ui-back-btn__icon {
+    transition: none;
+  }
+
+  .ui-back-btn:hover,
+  .ui-back-btn:active {
+    transform: none;
+  }
 }

@@ -1,50 +1,118 @@
+/* =========================================================
+   SCROLL TO TOP BUTTON — SAGE BURGUNDY
+   ========================================================= */
+
 .scroll-to-top-btn {
-    position: fixed;
-    right: 22px;
-    bottom: 24px;
-    z-index: 40;
-    width: 40px;
-    height: 40px;
-    border-radius: 999px;
-    border: 1px solid rgba(139, 92, 246, 0.25);
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(8px);
-    color: var(--brand-violet, #7c3aed);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1), var(--shadow-violet-sm, 0 0 0 transparent);
-    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
-    animation: uiFadeUp 0.25s ease forwards;
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 40;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+  padding: 0;
+
+  border: 1px solid var(--sb-border, #e5dfd5);
+  border-radius: var(--sb-radius-pill, 999px);
+
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--sb-burgundy, #713d4b);
+
+  box-shadow: 0 8px 22px rgba(53, 38, 35, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  cursor: pointer;
+
+  animation: scroll-to-top-appear 0.24s ease both;
+
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.scroll-to-top-btn svg {
-    display: block;
-    transition: transform 0.2s ease;
+.scroll-to-top-btn__icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
 }
 
 .scroll-to-top-btn:hover {
-    transform: translateY(-2px);
-    background: var(--gradient-primary, linear-gradient(135deg, #8b5cf6, #7c3aed));
-    border-color: transparent;
-    color: #ffffff;
+  transform: translateY(-2px);
+
+  border-color: var(--sb-burgundy, #713d4b);
+  background: var(--sb-burgundy, #713d4b);
+  color: #fffaf5;
+
+  box-shadow: 0 10px 24px rgba(113, 61, 75, 0.2);
 }
 
-.scroll-to-top-btn:hover svg {
-    transform: translateY(-1px);
+.scroll-to-top-btn:hover .scroll-to-top-btn__icon {
+  transform: translateY(-1.5px);
 }
+
+.scroll-to-top-btn:active {
+  transform: translateY(0) scale(0.96);
+}
+
+.scroll-to-top-btn:focus-visible {
+  outline: 2px solid var(--sb-sage, #75866f);
+  outline-offset: 3px;
+}
+
+/* APPEAR ANIMATION */
+
+@keyframes scroll-to-top-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* TABLET AND MOBILE */
 
 @media (max-width: 600px) {
-    .scroll-to-top-btn {
-        right: 16px;
-        bottom: 18px;
-        width: 36px;
-        height: 36px;
-    }
+  .scroll-to-top-btn {
+    right: 16px;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    width: 40px;
+    height: 40px;
+  }
 
-    .scroll-to-top-btn svg {
-        width: 16px;
-        height: 16px;
-    }
+  .scroll-to-top-btn__icon {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-to-top-btn {
+    animation: none;
+    transition: none;
+  }
+
+  .scroll-to-top-btn:hover,
+  .scroll-to-top-btn:active {
+    transform: none;
+  }
+
+  .scroll-to-top-btn__icon {
+    transition: none;
+  }
 }

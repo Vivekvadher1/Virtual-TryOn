@@ -1,37 +1,80 @@
+
+/* =========================================================
+   EXPLORE CLEAR FILTERS — SAGE BURGUNDY
+   app/styles/ResetFilters.css
+   ========================================================= */
+
 .reset-filters-button {
-  height: 36px;
-  padding: 0 14px;
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(139, 92, 246, 0.25);
-  border-radius: 8px;
-  background-color: #ffffff;
-  color: #5b21b6;
-  font-size: 13.5px;
-  font-weight: 600;
+  gap: 8px;
+
+  min-height: 40px;
+  padding: 0 16px;
+
+  border: 1px solid var(--sb-border-strong, #c9c5b8);
+  border-radius: var(--sb-radius-control, 10px);
+
+  background: var(--sb-surface, #fffefa);
+  color: var(--sb-text, #292a25);
+
+  font-family: var(--font-sans, sans-serif);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
   white-space: nowrap;
+
   cursor: pointer;
-  transition: all 0.22s ease;
+
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
 }
 
 .reset-filters-button:hover {
-  background: var(--gradient-primary);
-  border-color: transparent;
-  color: #ffffff;
-  box-shadow: var(--shadow-violet-sm);
+  border-color: var(--sb-burgundy, #713b4b);
+  background: var(--sb-cream, #eee9df);
+  color: var(--sb-burgundy, #713b4b);
   transform: translateY(-1px);
 }
 
-.reset-filters-button:focus-visible {
-  outline: 2px solid #7c3aed;
-  outline-offset: 2px;
+.reset-filters-button:active {
+  transform: translateY(0);
 }
+
+.reset-filters-button:focus-visible {
+  outline: 2px solid var(--sb-burgundy, #713b4b);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------
+   MOBILE
+--------------------------------------------------------- */
 
 @media (max-width: 600px) {
   .reset-filters-button {
-    flex-shrink: 0;
-    padding: 0 12px;
-    font-size: 13px;
+    min-height: 38px;
+    padding: 0 13px;
+    border-radius: 9px;
+    font-size: 11px;
+  }
+}
+
+/* ---------------------------------------------------------
+   REDUCED MOTION
+--------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .reset-filters-button {
+    transition: none;
+  }
+
+  .reset-filters-button:hover,
+  .reset-filters-button:active {
+    transform: none;
   }
 }

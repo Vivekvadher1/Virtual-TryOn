@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { FiEye, FiEyeOff } from "react-icons/fi";
+import { FiEye, FiEyeOff, FiArrowUpRight } from "react-icons/fi";
+
 import {
   AuthUser,
   fetchCurrentUser,
@@ -13,31 +15,40 @@ import {
   syncSessionWithServerBoot,
 } from "@/utils/auth";
 
+import Container from "@/components/ui/Container";
+import SectionHeading from "@/components/ui/SectionHeading";
+import Reveal from "@/components/ui/Reveal";
+import { Button } from "@/components/ui/button";
+import { gsap, useGSAP } from "@/lib/gsap";
+
 type AuthMode = "login" | "register";
 
 export default function LoginPage() {
   const router = useRouter();
+  const pageRef = useRef<HTMLElement>(null);
 
-  // Tracks whether the form is in "Sign In" or "Sign Up" mode
   const [mode, setMode] = useState<AuthMode>("login");
-
-  // Controls whether the password input shows plain text or masked dots
   const [showPassword, setShowPassword] = useState(false);
 
-  // Controlled form input states
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  // Request status and session state
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [activeUser, setActiveUser] = useState<AuthUser | null>(null);
-  const [redirectTo, setRedirectTo] = useState<string | null>(null);
 
-  /**
-   * Clears all controlled input fields and resets password visibility.
-   */
+  // Read the redirect parameter during initial state initialization.
+  const [redirectTo] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+
+    const params = new URLSearchParams(window.location.search);
+    const nextPath = params.get("redirect");
+
+    // Only permit internal relative redirects.
+    return nextPath && nextPath.startsWith("/") ? nextPath : null;
+  });
+
   function clearFormFields() {
     setName("");
     setEmail("");
@@ -45,24 +56,13 @@ export default function LoginPage() {
     setShowPassword(false);
   }
 
-  // On mount: read optional ?redirect=/path query param, verify server bootId,
-  // and keep the user signed in across normal page refreshes.
+  // Preserve the original session initialization behavior.
   useEffect(() => {
-    clearFormFields();
-
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const nextPath = params.get("redirect");
-      // Only allow internal relative redirects to prevent open-redirect issues
-      if (nextPath && nextPath.startsWith("/")) {
-        setRedirectTo(nextPath);
-      }
-    }
-
     let isActive = true;
 
     async function initSession() {
       const hasValidBootSession = await syncSessionWithServerBoot();
+
       if (!isActive) return;
 
       if (!hasValidBootSession) {
@@ -71,12 +71,15 @@ export default function LoginPage() {
       }
 
       const cached = getStoredUser();
+
       if (cached) {
         setActiveUser(cached);
       }
 
       const fresh = await fetchCurrentUser();
+
       if (!isActive) return;
+
       setActiveUser(fresh);
     }
 
@@ -87,20 +90,80 @@ export default function LoginPage() {
     };
   }, []);
 
-  /**
-   * Determines where to navigate after successful login/registration:
-   * respects ?redirect=... if present, otherwise routes admins to /admin and users to /explore.
-   */
+  // Animate the Polaroid lookbook and form fields.
+  useGSAP(
+    () => {
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      if (reducedMotion) return;
+
+      const timeline = gsap.timeline({
+        defaults: {
+          ease: "power3.out",
+        },
+      });
+
+      timeline.fromTo(
+        ".polaroid-anim",
+        {
+          autoAlpha: 0,
+          y: 18,
+        },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.65,
+          stagger: 0.12,
+        },
+      );
+
+      timeline.fromTo(
+        ".auth-field",
+        {
+          autoAlpha: 0,
+          y: 10,
+        },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.42,
+          stagger: 0.08,
+        },
+        "-=0.35",
+      );
+
+      timeline.fromTo(
+        ".auth-submit-btn",
+        {
+          autoAlpha: 0,
+          y: 8,
+        },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.38,
+        },
+        "-=0.15",
+      );
+    },
+    {
+      scope: pageRef,
+      dependencies: [mode],
+      revertOnUpdate: true,
+    },
+  );
+
   function getDestination(user: AuthUser): string {
     if (redirectTo) return redirectTo;
+
     return user.role === "admin" ? "/admin" : "/";
   }
 
-  /**
-   * Handles both Sign In and Create Account form submissions.
-   */
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
     setErrorMsg(null);
     setSubmitting(true);
 
@@ -112,6 +175,7 @@ export default function LoginPage() {
 
       clearFormFields();
       setActiveUser(authData.user);
+
       router.push(getDestination(authData.user));
       router.refresh();
     } catch (err) {
@@ -125,18 +189,12 @@ export default function LoginPage() {
     }
   }
 
-  /**
-   * Switches between Sign In and Sign Up tabs while clearing previous error messages.
-   */
   function handleSwitchMode(nextMode: AuthMode) {
     setMode(nextMode);
     setErrorMsg(null);
     clearFormFields();
   }
 
-  /**
-   * Logs out the currently active user directly from the session banner.
-   */
   function handleSignOut() {
     logoutUser();
     setActiveUser(null);
@@ -145,161 +203,272 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="auth-page">
-      <section className="auth-card">
-        {/* Page Heading */}
-        <header className="auth-header">
-          <p className="auth-eyebrow">Virtual Try-On Account</p>
-          <h1 className="auth-title">
-            {mode === "login" ? "Welcome back" : "Create your account"}
-          </h1>
-          <p className="auth-subtitle">
-            {mode === "login"
-              ? "Sign in to access your saved looks and try-on workflow."
-              : "Sign up to save outfits, sync variants, and try on styles."}
-          </p>
-        </header>
+    <main ref={pageRef} className="auth-page">
+      <Container size="wide">
+        <div className="auth-layout">
+          {/* Authentication panel (left on desktop, floating overlap card below hero on mobile) */}
+          <section className="auth-form-panel">
+            <Reveal
+              delay={0.06}
+              duration={0.75}
+              distance={14}
+              className="auth-card-reveal"
+            >
+              <div className="auth-card">
+                <header className="auth-header">
+                  <SectionHeading
+                    eyebrow="YOUR PERSONAL SPACE"
+                    title={
+                      mode === "login"
+                        ? "Welcome back."
+                        : "Create your account."
+                    }
+                    description={
+                      mode === "login"
+                        ? "Sign in to access your saved looks and try-on workflow."
+                        : "Join us to save outfits, explore styles, and create your own wardrobe."
+                    }
+                    align="start"
+                  />
+                </header>
 
-        {/* Active Session Banner (shown if already logged in) */}
-        {activeUser && (
-          <div className="auth-session-banner">
-            <div className="auth-session-info">
-              <p className="auth-session-name">
-                Signed in as {activeUser.name}
-              </p>
-              <p className="auth-session-meta">
-                {activeUser.email} • {activeUser.role}
-              </p>
-            </div>
-            <div className="auth-session-actions">
-              <button
-                type="button"
-                onClick={() => router.push(getDestination(activeUser))}
-                className="auth-btn-continue"
-              >
-                Continue
-              </button>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="auth-btn-signout"
-              >
-                Sign out
-              </button>
-            </div>
-          </div>
-        )}
+                {/* Existing authenticated session */}
+                {activeUser && (
+                  <div className="auth-session-banner">
+                    <div className="auth-session-indicator" />
 
-        {/* Mode Switcher: Sign In vs Sign Up */}
-        <div className="auth-tabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "login"}
-            onClick={() => handleSwitchMode("login")}
-            className={`auth-tab ${mode === "login" ? "active" : ""}`}
+                    <div className="auth-session-info">
+                      <p className="auth-session-name">
+                        Signed in as {activeUser.name}
+                      </p>
+
+                      <p className="auth-session-meta">
+                        {activeUser.email} · {activeUser.role}
+                      </p>
+                    </div>
+
+                    <div className="auth-session-actions">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => router.push(getDestination(activeUser))}
+                      >
+                        Continue
+                        <FiArrowUpRight aria-hidden="true" />
+                      </Button>
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleSignOut}
+                      >
+                        Sign out
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Sign in / Sign up tabs */}
+                <div
+                  className="auth-tabs"
+                  role="tablist"
+                  aria-label="Authentication mode"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    id="auth-tab-login"
+                    aria-selected={mode === "login"}
+                    aria-controls="auth-form"
+                    onClick={() => handleSwitchMode("login")}
+                    className={`auth-tab ${mode === "login" ? "active" : ""}`}
+                  >
+                    Sign In
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    id="auth-tab-register"
+                    aria-selected={mode === "register"}
+                    aria-controls="auth-form"
+                    onClick={() => handleSwitchMode("register")}
+                    className={`auth-tab ${
+                      mode === "register" ? "active" : ""
+                    }`}
+                  >
+                    Create Account
+                  </button>
+                </div>
+
+                {/* API and authentication errors */}
+                {errorMsg && (
+                  <div
+                    role="alert"
+                    aria-live="assertive"
+                    className="auth-error"
+                  >
+                    <span className="auth-error-indicator" />
+                    {errorMsg}
+                  </div>
+                )}
+
+                {/* Authentication form */}
+                <form
+                  id="auth-form"
+                  onSubmit={handleSubmit}
+                  className="auth-form"
+                  noValidate={false}
+                >
+                  {mode === "register" && (
+                    <div className="auth-field">
+                      <label htmlFor="auth-name" className="auth-label">
+                        Full Name
+                      </label>
+
+                      <input
+                        id="auth-name"
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Enter your full name"
+                        autoComplete="name"
+                        className="auth-input"
+                      />
+                    </div>
+                  )}
+
+                  <div className="auth-field">
+                    <label htmlFor="auth-email" className="auth-label">
+                      Email Address
+                    </label>
+
+                    <input
+                      id="auth-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      className="auth-input"
+                    />
+                  </div>
+
+                  <div className="auth-field">
+                    <label htmlFor="auth-password" className="auth-label">
+                      Password
+                    </label>
+
+                    <div className="auth-password-wrapper">
+                      <input
+                        id="auth-password"
+                        name={`${mode}_password`}
+                        type={showPassword ? "text" : "password"}
+                        required
+                        minLength={6}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Minimum 6 characters"
+                        autoComplete="new-password"
+                        className="auth-input auth-password-input"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={
+                          showPassword ? "Hide password" : "Show password"
+                        }
+                        aria-pressed={showPassword}
+                        className="auth-password-toggle"
+                      >
+                        {showPassword ? (
+                          <FiEyeOff aria-hidden="true" />
+                        ) : (
+                          <FiEye aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <Button
+                    type="submit"
+                    disabled={submitting}
+                    className="auth-submit-btn"
+                    size="lg"
+                  >
+                    {submitting
+                      ? mode === "login"
+                        ? "Signing in..."
+                        : "Creating account..."
+                      : mode === "login"
+                        ? "Sign In"
+                        : "Create Account"}
+
+                    {!submitting && <FiArrowUpRight aria-hidden="true" />}
+                  </Button>
+                </form>
+
+                <p className="auth-bottom-note">
+                  {mode === "login"
+                    ? "Your personal style journey continues here."
+                    : "Start building a wardrobe that feels like you."}
+                </p>
+              </div>
+            </Reveal>
+          </section>
+
+          {/* Polaroid fan on desktop / Hero + overlapping Polaroid on mobile */}
+          <section
+            className="auth-polaroid-stage"
+            aria-label="Curated lookbook previews"
           >
-            Sign In
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "register"}
-            onClick={() => handleSwitchMode("register")}
-            className={`auth-tab ${mode === "register" ? "active" : ""}`}
-          >
-            Sign Up
-          </button>
+            {/* Top-left angled Polaroid (desktop) */}
+            <figure className="polaroid-frame polaroid-top polaroid-anim">
+              <div className="polaroid-media">
+                <Image
+                  src="/images/login-lookbook-2.png"
+                  alt="Curated menswear outfit in camel coat and knit sweater"
+                  fill
+                  sizes="(max-width: 960px) 40vw, 240px"
+                  className="polaroid-img"
+                />
+              </div>
+              <figcaption className="polaroid-caption polaroid-pill">
+                Curated Outfit #04
+              </figcaption>
+            </figure>
+
+            {/* Right angled editorial note card (desktop) */}
+            <aside className="polaroid-note polaroid-anim">
+              <p className="polaroid-note-text">
+                Explore your style, experiment with new looks, and discover
+                outfits that feel like you.
+              </p>
+              <span className="polaroid-note-brand">VIRTUAL AI</span>
+            </aside>
+
+            {/* Bottom overlapping Polaroid (desktop) / Hero backdrop (mobile) */}
+            <figure className="polaroid-frame polaroid-bottom polaroid-anim">
+              <div className="polaroid-media">
+                <Image
+                  src="/images/login-lookbook-1.png"
+                  alt="Editorial lookbook outfit in camel coat and tailored trousers"
+                  fill
+                  sizes="(max-width: 960px) 100vw, 275px"
+                  className="polaroid-img"
+                />
+              </div>
+              <figcaption className="polaroid-caption polaroid-headline">
+                Find your <span>perfect fit.</span>
+              </figcaption>
+            </figure>
+          </section>
         </div>
-
-        {/* Validation / API Error Banner */}
-        {errorMsg && (
-          <div role="alert" className="auth-error">
-            {errorMsg}
-          </div>
-        )}
-
-        {/* Authentication Form */}
-        <form onSubmit={handleSubmit} className="auth-form">
-          {/* Full Name input is only required during Sign Up */}
-          {mode === "register" && (
-            <div className="auth-field">
-              <label htmlFor="auth-name" className="auth-label">
-                Full Name
-              </label>
-              <input
-                id="auth-name"
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Name"
-                autoComplete="name"
-                className="auth-input"
-              />
-            </div>
-          )}
-
-          <div className="auth-field">
-            <label htmlFor="auth-email" className="auth-label">
-              Email Address
-            </label>
-            <input
-              id="auth-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              autoComplete="email"
-              className="auth-input"
-            />
-          </div>
-
-          <div className="auth-field">
-            <label htmlFor="auth-password" className="auth-label">
-              Password
-            </label>
-            <div className="auth-password-wrapper">
-              <input
-                id="auth-password"
-                name={`${mode}_password`}
-                type={showPassword ? "text" : "password"}
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
-                autoComplete="new-password"
-                className="auth-input auth-password-input"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                aria-pressed={showPassword}
-                className="auth-password-toggle"
-              >
-                {showPassword ? <FiEyeOff /> : <FiEye />}
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="auth-submit-btn"
-          >
-            {submitting
-              ? mode === "login"
-                ? "Signing in..."
-                : "Creating account..."
-              : mode === "login"
-                ? "Sign In"
-                : "Create Account"}
-          </button>
-        </form>
-      </section>
+      </Container>
     </main>
   );
 }

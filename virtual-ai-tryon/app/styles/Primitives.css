@@ -1,0 +1,228 @@
+/* =========================================
+   SAGE BURGUNDY — REUSABLE PRIMITIVES
+   ========================================= */
+
+/* ---------- Responsive Container ---------- */
+
+.sb-container {
+  width: min(calc(100% - 48px),
+      var(--sb-container-content));
+  margin-inline: auto;
+}
+
+.sb-container--wide {
+  max-width: var(--sb-container-wide);
+}
+
+.sb-container--content {
+  max-width: var(--sb-container-content);
+}
+
+.sb-container--narrow {
+  max-width: var(--sb-container-narrow);
+}
+
+@media (max-width: 640px) {
+  .sb-container {
+    width: min(calc(100% - 32px), var(--sb-container-content));
+  }
+}
+
+/* ---------- Section Heading ---------- */
+
+.sb-section-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 32px;
+}
+
+.sb-section-heading--center {
+  align-items: center;
+  text-align: center;
+}
+
+.sb-section-heading__eyebrow {
+  margin: 0;
+  color: var(--sb-sage);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.sb-section-heading__title {
+  max-width: 100%;
+  margin: 0;
+  color: var(--sb-text);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.sb-section-heading__description {
+  max-width: 620px;
+  margin: 0;
+  color: var(--sb-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+.sb-section-heading--center .sb-section-heading__description {
+  margin-inline: auto;
+}
+
+/* ---------- Shared Button ---------- */
+
+.sb-button {
+  border: 1px solid transparent;
+  border-radius: var(--sb-radius-control);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+.sb-button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.sb-button:focus-visible {
+  outline: 2px solid var(--sb-burgundy);
+  outline-offset: 3px;
+}
+
+.sb-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.sb-button--primary {
+  background: var(--sb-burgundy);
+  color: var(--sb-cream);
+  box-shadow: var(--sb-shadow-sm);
+}
+
+.sb-button--primary:not(:disabled):hover {
+  background: var(--sb-burgundy-hover);
+  box-shadow: var(--sb-shadow-md);
+}
+
+.sb-button--outline {
+  border-color: var(--sb-border-strong);
+  background: transparent;
+  color: var(--sb-text);
+}
+
+.sb-button--outline:not(:disabled):hover {
+  border-color: var(--sb-burgundy);
+  background: rgba(109, 30, 50, 0.05);
+  color: var(--sb-burgundy);
+}
+
+.sb-button--secondary {
+  background: var(--sb-sage-soft);
+  color: var(--sb-text);
+}
+
+.sb-button--secondary:not(:disabled):hover {
+  background: var(--sb-sage);
+  color: var(--sb-cream);
+}
+
+.sb-button--ghost {
+  background: transparent;
+  color: var(--sb-text);
+}
+
+.sb-button--ghost:not(:disabled):hover {
+  background: rgba(119, 125, 112, 0.12);
+}
+
+.sb-button--destructive {
+  background: rgba(163, 60, 66, 0.1);
+  color: var(--sb-danger);
+}
+
+.sb-button--destructive:not(:disabled):hover {
+  background: rgba(163, 60, 66, 0.18);
+}
+
+.sb-button--link {
+  background: transparent;
+  color: var(--sb-burgundy);
+  text-underline-offset: 4px;
+}
+
+.sb-button--link:not(:disabled):hover {
+  text-decoration: underline;
+}
+
+/* ---------- Reduced Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-button {
+    transition: none;
+  }
+
+  .sb-button:not(:disabled):hover {
+    transform: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------------------------------------------------------
+   PRODUCT DETAILS — AFTERCARE HEADING REFINEMENT
+--------------------------------------------------------- */
+
+.product-details-aftercare .sb-section-heading {
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.product-details-aftercare .sb-section-heading__eyebrow {
+  color: var(--sb-burgundy);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.product-details-aftercare .sb-section-heading__title {
+  max-width: 680px;
+  font-size: clamp(30px, 3.5vw, 46px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.product-details-aftercare .sb-section-heading__description {
+  max-width: 510px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+@media (max-width: 640px) {
+  .product-details-aftercare .sb-section-heading__title {
+    font-size: clamp(28px, 8vw, 36px);
+  }
+
+  .product-details-aftercare .sb-section-heading__description {
+    font-size: 12px;
+  }
+}

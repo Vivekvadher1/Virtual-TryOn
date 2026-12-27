@@ -1,13 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+
 import type { Product, ProductsApiResponse } from "@/types/product";
+
 import {
   getCombinationProducts,
   type CombinationItem,
 } from "@/utils/productCombinations";
+
+import SectionHeading from "@/components/ui/SectionHeading";
+
+import { gsap } from "@/lib/gsap";
+import { useGSAP } from "@gsap/react";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000";
@@ -25,6 +32,8 @@ export default function TryCombinationsSection({
   currentProduct,
   selectedColor,
 }: TryCombinationsSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+
   const [combinations, setCombinations] = useState<CombinationItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -53,7 +62,9 @@ export default function TryCombinationsSection({
           getCombinationProducts(currentProduct, result.data, 3, selectedColor),
         );
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
 
         console.error("Combinations error:", err);
         setCombinations([]);
@@ -69,16 +80,57 @@ export default function TryCombinationsSection({
     return () => controller.abort();
   }, [currentProduct, selectedColor]);
 
+  useGSAP(
+    () => {
+      const cards = gsap.utils.toArray<HTMLElement>(".try-combo-card");
+
+      if (!cards.length) return;
+
+      gsap.fromTo(
+        cards,
+        {
+          opacity: 0,
+          y: 24,
+        },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.75,
+          stagger: 0.12,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 86%",
+            once: true,
+          },
+        },
+      );
+    },
+    {
+      scope: sectionRef,
+      dependencies: [combinations, loading],
+    },
+  );
+
   if (loading) {
     return (
       <section
         className="try-combinations-section"
         aria-label="Try these combinations"
+        ref={sectionRef}
       >
         <div className="try-combinations-header">
           <span className="try-combinations-label">STYLE PAIRING</span>
-          <h2>Try These Combinations</h2>
-          <p>Finding pieces that go well with {currentProduct.name}...</p>
+
+          <h2>Finding your next combination</h2>
+
+          <p>Exploring complementary pieces for {currentProduct.name}.</p>
+        </div>
+
+        <div className="try-combinations-loading" aria-hidden="true">
+          <span />
+          <span />
+          <span />
         </div>
       </section>
     );
@@ -90,14 +142,19 @@ export default function TryCombinationsSection({
     <section
       className="try-combinations-section"
       aria-label="Try these combinations"
+      ref={sectionRef}
     >
       <div className="try-combinations-header">
-        <span className="try-combinations-label">STYLE PAIRING</span>
-        <h2>Try These Combinations</h2>
-        <p>
-          Pieces that pair naturally with {currentProduct.name}
-          {selectedColor ? ` in ${selectedColor}` : ""}.
-        </p>
+        <span className="try-combinations-label">THE FINISHING TOUCH</span>
+
+        <SectionHeading
+          eyebrow="CURATED PAIRINGS"
+          title="Complete the look."
+          description={`Pieces that pair naturally with ${currentProduct.name}${
+            selectedColor ? ` in ${selectedColor}` : ""
+          }.`}
+          align="center"
+        />
       </div>
 
       <div className="try-combinations-grid">
@@ -127,32 +184,42 @@ export default function TryCombinationsSection({
 
           return (
             <Link key={combo._id} href={detailsHref} className="try-combo-card">
-              <div className="try-combo-media">
-                <span className="try-combo-badge">{combo.category}</span>
+              <div className="try-combo-shell">
+                <div className="try-combo-media">
+                  <span className="try-combo-badge">{combo.category}</span>
 
-                <Image
-                  src={comboImage}
-                  alt={`${combo.name}${matchedColor ? ` - ${matchedColor}` : ""}`}
-                  width={340}
-                  height={360}
-                  className="try-combo-img"
-                />
-              </div>
+                  <Image
+                    src={comboImage}
+                    alt={`${combo.name}${
+                      matchedColor ? ` - ${matchedColor}` : ""
+                    }`}
+                    width={500}
+                    height={620}
+                    className="try-combo-img"
+                    loading="lazy"
+                  />
 
-              <div className="try-combo-body">
-                <h3 className="try-combo-title">{combo.name}</h3>
+                  <span className="try-combo-view">Discover piece ↗</span>
+                </div>
 
-                <div className="try-combo-meta-row">
-                  <span className="try-combo-price">
-                    ₹{combo.price.toLocaleString("en-IN")}
-                  </span>
+                <div className="try-combo-body">
+                  <div className="try-combo-meta-row">
+                    <span className="try-combo-category">{combo.category}</span>
 
-                  <span className="try-combo-note" title={note}>
+                    <span className="try-combo-price">
+                      ₹{combo.price.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+
+                  <h3 className="try-combo-title">{combo.name}</h3>
+
+                  <p className="try-combo-note" title={note}>
                     <span className="try-combo-note-icon" aria-hidden="true">
                       ✦
                     </span>
+
                     <span className="try-combo-note-text">{note}</span>
-                  </span>
+                  </p>
                 </div>
               </div>
             </Link>

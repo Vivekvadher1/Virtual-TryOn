@@ -1,0 +1,210 @@
+/* =========================================================
+   SAGE BURGUNDY — ADMIN OVERVIEW SECTION
+   ========================================================= */
+
+.admin-overview {
+  min-width: 0;
+}
+
+.admin-stats-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-stat-card {
+  position: relative;
+  min-width: 0;
+  padding: 25px;
+  overflow: hidden;
+  border: 1px solid var(--sb-border, #e5dfd5);
+  border-radius: var(--sb-radius-card, 22px);
+  background: var(--sb-surface, #fffdf8);
+  box-shadow: 0 10px 28px rgba(53, 38, 35, 0.035);
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease,
+    border-color 250ms ease;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(117, 134, 111, 0.45);
+  box-shadow: 0 17px 35px rgba(53, 38, 35, 0.07);
+}
+
+.admin-stat-card--sage {
+  background: linear-gradient(145deg, #f4f6ef, #fffdf8 78%);
+}
+
+.admin-stat-card--burgundy {
+  background: linear-gradient(145deg, #f7edef, #fffdf8 78%);
+}
+
+.admin-stat-card--cream {
+  background: linear-gradient(145deg, #f8f3e8, #fffdf8 78%);
+}
+
+.admin-stat-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-stat-label {
+  margin: 0;
+  color: var(--sb-text-muted, #77716a);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.admin-stat-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--sb-border, #e5dfd5);
+  border-radius: 13px;
+  background: rgba(255, 253, 248, 0.8);
+  color: var(--sb-burgundy, #713d4b);
+  font-size: 20px;
+}
+
+.admin-stat-value {
+  margin-top: 24px;
+  color: var(--sb-text, #292724);
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(35px, 4vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.admin-stat-note {
+  margin: 10px 0 0;
+  color: var(--sb-text-muted, #77716a);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.admin-quick-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.admin-quick-copy {
+  max-width: 520px;
+}
+
+.admin-quick-copy .admin-eyebrow {
+  margin-bottom: 8px;
+}
+
+.admin-quick-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.admin-overview-note {
+  margin-top: 16px;
+  padding: 19px 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  border: 1px solid var(--sb-border, #e5dfd5);
+  border-radius: 17px;
+  background: var(--sb-cream, #f7f3e9);
+}
+
+.admin-overview-note-mark {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sb-sage-soft, #e8ede4);
+  color: var(--sb-sage, #75866f);
+}
+
+.admin-overview-note h3 {
+  margin: 0;
+  color: var(--sb-text, #292724);
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.admin-overview-note p {
+  margin: 5px 0 0;
+  color: var(--sb-text-muted, #77716a);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-stats-grid .admin-stat-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .admin-quick-panel {
+    align-items: flex-start;
+  }
+
+  .admin-quick-actions {
+    width: 100%;
+  }
+
+  .admin-quick-actions > button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .admin-stats-grid .admin-stat-card:last-child {
+    grid-column: auto;
+  }
+
+  .admin-stat-card {
+    padding: 20px;
+  }
+
+  .admin-stat-value {
+    margin-top: 17px;
+  }
+
+  .admin-quick-actions {
+    flex-direction: column;
+  }
+
+  .admin-quick-actions > button {
+    width: 100%;
+    flex: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-stat-card {
+    transition: none;
+  }
+
+  .admin-stat-card:hover {
+    transform: none;
+  }
+}

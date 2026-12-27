@@ -55,7 +55,7 @@ export default function Home() {
       <NewArrivals />
       <RecommendedProducts />
       <WhyChooseUs />
-      <ExploreCTA />
+      <ExploreCTA variant="home" />
     </main>
   );
 }

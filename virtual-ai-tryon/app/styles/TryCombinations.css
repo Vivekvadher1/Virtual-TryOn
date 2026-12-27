@@ -1,188 +1,686 @@
-.try-combinations-section {
-    max-width: 960px;
-    margin: 64px auto 48px;
-    padding: 48px 24px 0;
-    border-top: 1px solid var(--border-subtle);
-    animation: uiFadeUp 0.5s ease forwards;
+/* .try-combinations-section {
+  max-width: 960px;
+  margin: 64px auto 48px;
+  padding: 48px 24px 0;
+  border-top: 1px solid var(--border-subtle);
+  animation: uiFadeUp 0.5s ease forwards;
 }
 
 .try-combinations-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 8px;
-    margin-bottom: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  margin-bottom: 32px;
 }
 
 .try-combinations-label {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: rgba(139, 92, 246, 0.1);
-    border: 1px solid rgba(139, 92, 246, 0.22);
-    color: var(--brand-violet);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.22);
+  color: var(--brand-violet);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .try-combinations-header h2 {
-    margin: 0;
-    color: var(--text-primary);
-    font-size: clamp(22px, 2.6vw, 28px);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .try-combinations-header p {
-    margin: 0;
-    max-width: 520px;
-    color: var(--text-secondary);
-    font-size: 14px;
-    line-height: 1.55;
+  margin: 0;
+  max-width: 520px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 .try-combinations-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 26px;
-    align-items: stretch;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+  align-items: stretch;
 }
 
 .try-combo-card {
-    display: flex;
-    flex-direction: column;
-    text-decoration: none;
-    color: inherit;
-    background: var(--surface-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 18px;
-    overflow: hidden;
-    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  overflow: hidden;
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
 }
 
 .try-combo-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(139, 92, 246, 0.3);
-    box-shadow: var(--shadow-violet-sm);
+  transform: translateY(-4px);
+  border-color: rgba(139, 92, 246, 0.3);
+  box-shadow: var(--shadow-violet-sm);
 }
 
 .try-combo-media {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    aspect-ratio: 4 / 4.2;
-    background: var(--surface-subtle);
-    overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 4.2;
+  background: var(--surface-subtle);
+  overflow: hidden;
 }
 
 .try-combo-badge {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    z-index: 1;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(6px);
-    color: var(--brand-violet);
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    box-shadow: 0 4px 12px rgba(17, 24, 39, 0.08);
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  color: var(--brand-violet);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.08);
 }
 
 .try-combo-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 15%;
-    display: block;
-    transition: transform 0.3s ease;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
+  transition: transform 0.3s ease;
 }
 
 .try-combo-card:hover .try-combo-img {
-    transform: scale(1.03);
+  transform: scale(1.03);
 }
 
 .try-combo-body {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px 18px;
 }
 
 .try-combo-title {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--text-primary);
-    line-height: 1.35;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .try-combo-meta-row {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
 }
 
 .try-combo-price {
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
 }
 
 .try-combo-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    color: var(--text-secondary);
-    font-size: 12.5px;
-    font-weight: 500;
-    line-height: 1.45;
-    white-space: normal;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: normal;
 }
 
 .try-combo-note span:first-child {
-    color: var(--brand-violet);
-    font-size: 11px;
-    line-height: 1.55;
-    flex-shrink: 0;
+  color: var(--brand-violet);
+  font-size: 11px;
+  line-height: 1.55;
+  flex-shrink: 0;
 }
 
 @media (max-width: 900px) {
-    .try-combinations-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px;
-    }
+  .try-combinations-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
 }
 
 @media (max-width: 600px) {
-    .try-combinations-section {
-        margin: 44px auto 32px;
-        padding: 32px 16px 0;
-    }
+  .try-combinations-section {
+    margin: 44px auto 32px;
+    padding: 32px 16px 0;
+  }
 
-    .try-combinations-grid {
-        grid-template-columns: 1fr;
-        gap: 18px;
-    }
+  .try-combinations-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+} */
+
+/* =========================================================
+   PRODUCT OUTFIT COMBINATIONS
+   SAGE BURGUNDY — COMPLETE SECTION REDESIGN
+   ========================================================= */
+
+.try-combinations-section {
+  position: relative;
+  isolation: isolate;
+  width: min(1160px, calc(100% - 64px));
+  margin: 88px auto 72px;
+  padding: 52px 0 0;
+  border-top: 1px solid var(--sb-border);
+  color: var(--sb-text);
+  animation: combinationsReveal 0.65s ease both;
+}
+
+/* Subtle editorial accent */
+.try-combinations-section::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 76px;
+  height: 3px;
+  background: var(--sb-burgundy);
+  border-radius: 0 0 4px 4px;
+}
+
+/* =========================================================
+   SECTION HEADER
+   ========================================================= */
+
+.try-combinations-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
+  grid-template-areas:
+    "label description"
+    "title description";
+  align-items: end;
+  column-gap: 64px;
+  row-gap: 14px;
+  margin-bottom: 38px;
+}
+
+.try-combinations-label {
+  grid-area: label;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--sb-burgundy);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.19em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.try-combinations-label::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: var(--sb-burgundy);
+}
+
+.try-combinations-header h2 {
+  grid-area: title;
+  max-width: 650px;
+  margin: 0;
+  color: var(--sb-text);
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.2vw, 49px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.try-combinations-header p {
+  grid-area: description;
+  max-width: 390px;
+  justify-self: end;
+  margin: 0 0 4px;
+  padding-left: 22px;
+  border-left: 1px solid var(--sb-border-strong);
+  color: var(--sb-text-muted);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+/* =========================================================
+   RECOMMENDATION GRID
+   ========================================================= */
+
+.try-combinations-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 22px;
+}
+
+/* =========================================================
+   RECOMMENDATION CARD
+   ========================================================= */
+
+.try-combo-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  background: var(--sb-surface);
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius-card);
+  box-shadow: 0 5px 18px rgba(43, 35, 32, 0.035);
+  transition:
+    transform 280ms ease,
+    border-color 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.try-combo-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(105, 73, 76, 0.38);
+  box-shadow: 0 18px 38px rgba(43, 35, 32, 0.09);
+}
+
+.try-combo-card:focus-visible {
+  outline: 3px solid var(--sb-burgundy);
+  outline-offset: 5px;
+}
+
+/* =========================================================
+   PRODUCT IMAGE AREA
+   ========================================================= */
+
+.try-combo-media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 4.5;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(244, 239, 229, 0.72) 58%,
+    rgba(224, 231, 216, 0.55) 100%
+  );
+}
+
+.try-combo-media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: rgba(105, 73, 76, 0.1);
+  pointer-events: none;
+}
+
+.try-combo-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  object-fit: contain;
+  object-position: center;
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.try-combo-card:hover .try-combo-img {
+  transform: scale(1.045);
+}
+
+/* Category badge */
+
+.try-combo-badge {
+  position: absolute;
+  z-index: 2;
+  top: 15px;
+  left: 15px;
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(100% - 30px);
+  padding: 7px 11px;
+  overflow: hidden;
+  color: var(--sb-burgundy);
+  background: rgba(250, 248, 242, 0.91);
+  border: 1px solid rgba(105, 73, 76, 0.14);
+  border-radius: var(--sb-radius-pill);
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+}
+
+/* =========================================================
+   PRODUCT INFORMATION
+   ========================================================= */
+
+.try-combo-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 13px;
+  padding: 19px 19px 20px;
+}
+
+.try-combo-title {
+  display: -webkit-box;
+  min-height: 2.7em;
+  margin: 0;
+  overflow: hidden;
+  color: var(--sb-text);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+}
+
+.try-combo-meta-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+  width: 100%;
+  margin-top: auto;
+}
+
+.try-combo-price {
+  color: var(--sb-burgundy);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+/* Pairing explanation */
+
+.try-combo-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  min-height: 62px;
+  margin: 0;
+  padding: 12px 13px;
+  color: var(--sb-text-muted);
+  background: var(--sb-sage-soft);
+  border: 1px solid rgba(105, 125, 104, 0.13);
+  border-radius: var(--sb-radius-control);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: normal;
+}
+
+.try-combo-note-icon {
+  display: inline-flex;
+  flex: 0 0 19px;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  margin-top: 1px;
+  color: var(--sb-burgundy);
+  background: rgba(105, 73, 76, 0.09);
+  border-radius: 50%;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.try-combo-note-text {
+  min-width: 0;
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .try-combinations-section {
+    width: min(100% - 48px, 760px);
+    margin-top: 68px;
+    padding-top: 42px;
+  }
+
+  .try-combinations-header {
+    column-gap: 30px;
+    margin-bottom: 30px;
+  }
+
+  .try-combinations-header h2 {
+    font-size: clamp(30px, 4.5vw, 40px);
+  }
+
+  .try-combinations-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .try-combo-body {
+    padding: 17px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 600px) {
+  .try-combinations-section {
+    width: calc(100% - 32px);
+    margin: 52px auto 44px;
+    padding-top: 32px;
+  }
+
+  .try-combinations-section::before {
+    width: 58px;
+  }
+
+  .try-combinations-header {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "label"
+      "title"
+      "description";
+    gap: 12px;
+    margin-bottom: 25px;
+  }
+
+  .try-combinations-label {
+    font-size: 9px;
+    letter-spacing: 0.16em;
+  }
+
+  .try-combinations-header h2 {
+    max-width: 420px;
+    font-size: clamp(29px, 8vw, 37px);
+    line-height: 1.12;
+  }
+
+  .try-combinations-header p {
+    max-width: 440px;
+    justify-self: start;
+    margin: 2px 0 0;
+    padding-left: 13px;
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+
+  .try-combinations-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .try-combo-card {
+    border-radius: 13px;
+  }
+
+  .try-combo-media {
+    aspect-ratio: 3 / 3.7;
+  }
+
+  .try-combo-img {
+    padding: 10px;
+  }
+
+  .try-combo-badge {
+    top: 9px;
+    left: 9px;
+    max-width: calc(100% - 18px);
+    padding: 5px 7px;
+    font-size: 8px;
+    letter-spacing: 0.06em;
+  }
+
+  .try-combo-body {
+    gap: 10px;
+    padding: 12px 11px 13px;
+  }
+
+  .try-combo-title {
+    min-height: 2.65em;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .try-combo-meta-row {
+    gap: 9px;
+  }
+
+  .try-combo-price {
+    font-size: 14px;
+  }
+
+  .try-combo-note {
+    min-height: 0;
+    gap: 6px;
+    padding: 9px 8px;
+    border-radius: 9px;
+    font-size: 10px;
+    line-height: 1.45;
+  }
+
+  .try-combo-note-icon {
+    flex-basis: 15px;
+    width: 15px;
+    height: 15px;
+    font-size: 9px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 360px) {
+  .try-combinations-section {
+    width: calc(100% - 24px);
+  }
+
+  .try-combinations-grid {
+    gap: 9px;
+  }
+
+  .try-combo-body {
+    padding: 10px 9px 11px;
+  }
+
+  .try-combo-title {
+    font-size: 13px;
+  }
+
+  .try-combo-note {
+    font-size: 9.5px;
+  }
+}
+
+/* =========================================================
+   MOTION
+   ========================================================= */
+
+@keyframes combinationsReveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .try-combinations-section {
+    animation: none;
+  }
+
+  .try-combo-card,
+  .try-combo-img {
+    transition: none;
+  }
+
+  .try-combo-card:hover {
+    transform: none;
+  }
+
+  .try-combo-card:hover .try-combo-img {
+    transform: none;
+  }
 }

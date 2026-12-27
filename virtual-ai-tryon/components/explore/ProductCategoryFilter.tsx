@@ -5,7 +5,7 @@ interface ProductCategoryFilterProps {
   onCategoryChange: (category: string) => void;
 }
 
-// Available categories for filtering the product collection.
+// Keep category values unchanged for existing filtering logic.
 const productCategories = [
   "All",
   "Tops",
@@ -20,19 +20,26 @@ export default function ProductCategoryFilter({
   onCategoryChange,
 }: ProductCategoryFilterProps) {
   return (
-    <section className="category-filter-section">
+    <section
+      className="category-filter-section"
+      aria-label="Filter products by category"
+    >
       <div className="category-filter-container">
-        {productCategories.map((category) => (
-          <button
-            key={category}
-            className={`category-filter-btn ${
-              selectedCategory === category ? "active" : ""
-            }`}
-            onClick={() => onCategoryChange(category)}
-          >
-            {category}
-          </button>
-        ))}
+        {productCategories.map((category) => {
+          const isActive = selectedCategory === category;
+
+          return (
+            <button
+              key={category}
+              type="button"
+              className={`category-filter-btn ${isActive ? "active" : ""}`}
+              aria-pressed={isActive}
+              onClick={() => onCategoryChange(category)}
+            >
+              {category}
+            </button>
+          );
+        })}
       </div>
     </section>
   );

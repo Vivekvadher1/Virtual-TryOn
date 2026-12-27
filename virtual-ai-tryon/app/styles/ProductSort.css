@@ -1,57 +1,166 @@
+/* =========================================================
+   PRODUCT SORT — SAGE BURGUNDY
+   ========================================================= */
+
 .product-sort {
+  --sort-sage: var(--sb-sage, #788b72);
+  --sort-sage-soft: var(--sb-sage-soft, #e9eee5);
+  --sort-cream: var(--sb-cream, #f7f4ec);
+  --sort-burgundy: var(--sb-burgundy, #713b4a);
+  --sort-text: var(--sb-text, #302b2b);
+  --sort-muted: var(--sb-text-muted, #827a75);
+  --sort-border: var(--sb-border, #e6ded4);
+
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   flex-shrink: 0;
 }
 
 .product-sort label {
-  font-size: 14px;
-  font-weight: 600;
-  color: #3f3f46;
+  color: var(--sort-muted);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.025em;
   white-space: nowrap;
 }
 
+.product-sort-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 170px;
+}
+
 .product-sort select {
-  height: 36px;
-  padding: 0 30px 0 12px;
-  border: 1px solid #e4e4e7;
-  border-radius: 8px;
-  background-color: #ffffff;
-  color: #18181b;
-  font-size: 14px;
-  font-weight: 500;
+  appearance: none;
+  -webkit-appearance: none;
+
+  width: 100%;
+  height: 46px;
+  padding: 0 42px 0 15px;
+
+  border: 1px solid var(--sort-border);
+  border-radius: var(--sb-radius-control, 14px);
+
+  background: var(--sb-surface, #fffdf9);
+  color: var(--sort-text);
+
+  font-family: var(--font-sans, inherit);
+  font-size: 13px;
+  font-weight: 600;
+
   cursor: pointer;
   outline: none;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+
+  box-shadow:
+    0 2px 5px rgba(48, 43, 43, 0.025),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background-color 0.22s ease;
 }
 
 .product-sort select:hover {
-  border-color: #8b5cf6;
+  border-color: rgba(113, 59, 74, 0.35);
+  background: #ffffff;
 }
 
-.product-sort select:focus {
-  border-color: #7c3aed;
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+.product-sort select:focus-visible {
+  border-color: var(--sort-burgundy);
+  box-shadow:
+    0 0 0 3px rgba(113, 59, 74, 0.1),
+    0 5px 16px rgba(48, 43, 43, 0.045);
 }
+
+.product-sort-chevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 16px;
+  height: 16px;
+
+  color: var(--sort-sage);
+  pointer-events: none;
+
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.product-sort-select-wrap:focus-within .product-sort-chevron {
+  color: var(--sort-burgundy);
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.product-sort-chevron svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* DROPDOWN OPTIONS */
+
+.product-sort select option {
+  padding: 10px;
+  background: #fffdf9;
+  color: var(--sort-text);
+  font-size: 13px;
+}
+
+/* RESPONSIVE */
 
 @media (max-width: 600px) {
   .product-sort {
     flex: 1;
     min-width: 0;
-    gap: 8px;
+    gap: 9px;
   }
 
   .product-sort label {
-    font-size: 13px;
+    font-size: 12px;
+  }
+
+  .product-sort-select-wrap {
+    flex: 1;
+    min-width: 0;
   }
 
   .product-sort select {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    padding: 0 26px 0 10px;
-    font-size: 13px;
+    height: 44px;
+    padding: 0 36px 0 12px;
+    font-size: 12px;
+  }
+
+  .product-sort-chevron {
+    right: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .product-sort {
+    gap: 7px;
+  }
+
+  .product-sort select {
+    font-size: 11.5px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .product-sort select,
+  .product-sort-chevron {
+    transition: none;
   }
 }

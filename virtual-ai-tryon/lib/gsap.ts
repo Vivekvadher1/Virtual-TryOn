@@ -8,6 +8,7 @@
  */
 
 import gsap from "gsap";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
@@ -15,10 +16,12 @@ import { useGSAP } from "@gsap/react";
    PLUGIN REGISTRATION
    ========================================= */
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+}
 
 /* =========================================
    SHARED EXPORTS
    ========================================= */
 
-export { gsap, ScrollTrigger, useGSAP };
+export { gsap, ScrollTrigger, MotionPathPlugin, useGSAP };

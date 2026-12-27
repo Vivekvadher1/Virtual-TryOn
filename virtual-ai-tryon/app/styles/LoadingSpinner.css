@@ -1,35 +1,115 @@
-/* Reusable loading spinner */
+/* =========================================================
+   LOADING SPINNER — SAGE BURGUNDY (DUAL-ARC EDITORIAL)
+   ========================================================= */
+
+.ui-spinner-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+
+  width: 100%;
+  min-width: 0;
+  padding: 1.5rem 1rem;
+  box-sizing: border-box;
+}
+
 .ui-spinner {
-  width: 32px;
-  height: 32px;
-  margin: 0 auto;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.ui-spinner__arc {
+  position: absolute;
   border-radius: 50%;
-  border: 3px solid #ebe6fa;
-  border-top-color: #7c4dff;
-  animation: ui-spinner-spin 0.8s linear infinite;
+  border-style: solid;
+  border-color: transparent;
+  box-sizing: border-box;
+}
+
+.ui-spinner__arc--outer {
+  inset: 0;
+  border-width: 2.25px;
+  border-top-color: var(--sb-sage, #788b72);
+  border-right-color: rgba(120, 139, 114, 0.35);
+  border-bottom-color: var(--sb-sage, #788b72);
+  animation: ui-spinner-cw 1.25s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.ui-spinner__arc--inner {
+  inset: 6px;
+  border-width: 2.25px;
+  border-top-color: var(--sb-burgundy, #713b4a);
+  border-left-color: rgba(113, 59, 74, 0.32);
+  border-bottom-color: var(--sb-burgundy, #713b4a);
+  animation: ui-spinner-ccw 0.95s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
 .ui-spinner--sm {
-  width: 20px;
-  height: 20px;
-  border-width: 2.5px;
+  width: 22px;
+  height: 22px;
+}
+
+.ui-spinner--sm .ui-spinner__arc--outer {
+  border-width: 2px;
+}
+
+.ui-spinner--sm .ui-spinner__arc--inner {
+  inset: 4px;
+  border-width: 2px;
+}
+
+.ui-spinner--md {
+  width: 36px;
+  height: 36px;
 }
 
 .ui-spinner--lg {
-  width: 42px;
-  height: 42px;
-  border-width: 3.5px;
+  width: 50px;
+  height: 50px;
+}
+
+.ui-spinner--lg .ui-spinner__arc--outer {
+  border-width: 2.75px;
+}
+
+.ui-spinner--lg .ui-spinner__arc--inner {
+  inset: 8px;
+  border-width: 2.75px;
 }
 
 .ui-spinner-label {
-  margin-top: 12px;
-  font-size: 14px;
-  color: #615c77;
+  color: var(--sb-text-muted, #827a75);
+  font-family: var(--font-sans, inherit);
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
 }
 
-@keyframes ui-spinner-spin {
+@keyframes ui-spinner-cw {
   to {
     transform: rotate(360deg);
   }
 }
 
+@keyframes ui-spinner-ccw {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-spinner__arc--outer,
+  .ui-spinner__arc--inner {
+    animation-duration: 3.5s;
+  }
+}

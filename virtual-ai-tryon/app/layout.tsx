@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Playfair_Display, Manrope } from "next/font/google";
+
 import "./globals.css";
+
 import { cn } from "@/lib/utils";
 import Footer from "@/components/common/Footer";
 import Navbar from "@/components/layout/Navbar";
 import { CartProvider } from "@/context/CartContext";
 import ScrollToTopButton from "@/components/ui/ScrollToTopButton";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const playfair = Playfair_Display({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-playfair",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const manrope = Manrope({
   subsets: ["latin"],
+  variable: "--font-manrope",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -28,20 +31,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={cn(
         "h-full",
         "antialiased",
-        geistSans.variable,
-        geistMono.variable,
         "font-sans",
-        inter.variable,
+        playfair.variable,
+        manrope.variable,
       )}
     >
       <body className="min-h-full flex flex-col">
         <CartProvider>
           <Navbar />
+
           <div className="flex-1">{children}</div>
-          <ScrollToTopButton/>
+
+          <ScrollToTopButton />
+
           <Footer />
         </CartProvider>
       </body>

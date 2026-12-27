@@ -1,0 +1,189 @@
+/* =========================================
+   SAGE BURGUNDY — DESIGN TOKENS
+   ========================================= */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- Core Palette ---------- */
+
+  --sb-sage: #777d70;
+  --sb-cream: #f2ebdd;
+  --sb-burgundy: #6d1e32;
+
+  --sb-sage-soft: #b6b6a6;
+  --sb-cream-deep: #d9cfb9;
+  --sb-burgundy-hover: #571728;
+
+  /* ---------- Semantic Colors ---------- */
+
+  --sb-background: var(--sb-cream);
+  --sb-surface: #fcfaf5;
+  --sb-surface-raised: #ebe7da;
+
+  --sb-text: #29261f;
+  --sb-text-muted: #706c62;
+  --sb-text-soft: #908a7d;
+
+  --sb-border: rgba(73, 65, 54, 0.18);
+  --sb-border-strong: rgba(73, 65, 54, 0.3);
+
+  --sb-success: #526b4e;
+  --sb-danger: #a33c42;
+
+  /* ---------- Typography ---------- */
+
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-manrope), Arial, sans-serif;
+
+  /* ---------- Shape ---------- */
+
+  --sb-radius-card: 10px;
+  --sb-radius-control: 6px;
+  --sb-radius-pill: 999px;
+
+  /* ---------- Layout ---------- */
+
+  --sb-container-wide: 1440px;
+  --sb-container-content: 1200px;
+  --sb-container-narrow: 820px;
+
+  /* ---------- Shadows ---------- */
+
+  --sb-shadow-sm: 0 4px 14px rgba(48, 36, 31, 0.06);
+  --sb-shadow-md: 0 12px 32px rgba(48, 36, 31, 0.09);
+  --sb-shadow-lg: 0 24px 60px rgba(48, 36, 31, 0.13);
+
+  /* ---------- Existing App Compatibility ---------- */
+
+  --brand-violet: var(--sb-burgundy);
+  --brand-purple: #8b3a4e;
+  --brand-indigo: var(--sb-sage);
+  --brand-pink: #a85b6b;
+
+  --gradient-primary: linear-gradient(
+    135deg,
+    var(--sb-burgundy) 0%,
+    #8b3a4e 100%
+  );
+
+  --gradient-accent-text: linear-gradient(
+    135deg,
+    var(--sb-burgundy) 0%,
+    #8b3a4e 100%
+  );
+
+  --gradient-soft-bg: linear-gradient(
+    180deg,
+    var(--sb-background) 0%,
+    var(--sb-surface) 55%,
+    #f7f1e6 100%
+  );
+
+  --shadow-violet-sm: 0 6px 18px rgba(109, 30, 50, 0.16);
+  --shadow-violet-md: 0 12px 28px rgba(109, 30, 50, 0.2);
+
+  --surface-card: var(--sb-surface);
+  --surface-subtle: var(--sb-background);
+  --surface-muted: var(--sb-cream-deep);
+
+  --text-primary: var(--sb-text);
+  --text-secondary: var(--sb-text-muted);
+  --text-muted: var(--sb-text-muted);
+
+  --border-subtle: var(--sb-border);
+  --border-control: var(--sb-border-strong);
+
+  --radius-card: var(--sb-radius-card);
+  --radius-control: var(--sb-radius-control);
+
+  /* ---------- shadcn / Tailwind Semantic Tokens ---------- */
+
+  --background: var(--sb-background);
+  --foreground: var(--sb-text);
+
+  --card: var(--sb-surface);
+  --card-foreground: var(--sb-text);
+
+  --popover: var(--sb-surface);
+  --popover-foreground: var(--sb-text);
+
+  --primary: var(--sb-burgundy);
+  --primary-foreground: var(--sb-cream);
+
+  --secondary: var(--sb-sage-soft);
+  --secondary-foreground: var(--sb-text);
+
+  --muted: var(--sb-cream-deep);
+  --muted-foreground: var(--sb-text-muted);
+
+  --accent: var(--sb-sage-soft);
+  --accent-foreground: var(--sb-text);
+
+  --destructive: var(--sb-danger);
+  --destructive-foreground: #ffffff;
+
+  --border: var(--sb-border);
+  --input: var(--sb-border-strong);
+  --ring: var(--sb-burgundy);
+
+  --radius: var(--sb-radius-control);
+}
+
+/* ---------- Tailwind v4 Theme Mapping ---------- */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-playfair);
+
+  --radius-sm: calc(var(--sb-radius-control) - 2px);
+  --radius-md: var(--sb-radius-control);
+  --radius-lg: var(--sb-radius-card);
+}
+
+/* ---------- Global Foundation ---------- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--sb-background);
+  color: var(--sb-text);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--sb-burgundy);
+  color: var(--sb-cream);
+}
+
+:focus-visible {
+  outline-color: var(--sb-burgundy);
+}

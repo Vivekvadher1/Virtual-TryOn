@@ -1,6 +1,5 @@
 "use client";
 
-import { Search, X } from "lucide-react";
 import { BiSearchAlt } from "react-icons/bi";
 import { IoIosClose } from "react-icons/io";
 
@@ -25,15 +24,16 @@ export default function ProductSearchBar({
         value={searchTerm}
         onChange={(event) => onSearchChange(event.target.value)}
         aria-label="Search products"
+        autoComplete="off"
       />
 
-      {/* Clear search button */}
       {searchTerm && (
         <button
           type="button"
           className="search-clear-button"
           onClick={() => onSearchChange("")}
           aria-label="Clear search"
+          title="Clear search"
         >
           <IoIosClose aria-hidden="true" />
         </button>

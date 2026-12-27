@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { FiCamera, FiDownload } from "react-icons/fi";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { FiDownload, FiMaximize2 } from "react-icons/fi";
 import { HiOutlineSparkles } from "react-icons/hi";
 
 interface TryOnResultSectionProps {
@@ -19,88 +21,112 @@ export default function TryOnResultSection({
   isGenerating,
   onDownloadResult,
 }: TryOnResultSectionProps) {
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const beamRef = useRef<HTMLSpanElement>(null);
+  const displayImage = generatedImageUrl || previewImageSrc;
+
+  useEffect(() => {
+    const beam = beamRef.current;
+    const canvas = canvasRef.current;
+    if (!beam || !canvas || !isGenerating) return;
+
+    const context = gsap.context(() => {
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      if (reducedMotion) {
+        gsap.set(beam, { autoAlpha: 0 });
+        return;
+      }
+      gsap.fromTo(
+        beam,
+        { y: 0, autoAlpha: 0.25 },
+        {
+          y: Math.max(canvas.clientHeight - 2, 1),
+          autoAlpha: 1,
+          duration: 1.9,
+          ease: "power2.inOut",
+          repeat: -1,
+          onRepeat: () => gsap.set(beam, { y: 0, autoAlpha: 0.25 }),
+        },
+      );
+    }, canvas);
+
+    return () => context.revert();
+  }, [isGenerating]);
+
   return (
-    <>
-      <section className="try-on-result-section">
-        <div className={`try-on-status ${status.cls}`}>
+    <section className="try-on-result-section" aria-label="Live try-on preview">
+      <div className="tryon-preview-heading">
+        <div>
+          <span className="tryon-panel-kicker">THE FITTING ROOM</span>
+          <h2>Live preview</h2>
+          <p>Your selected model and garment come together here.</p>
+        </div>
+        <div className={`try-on-status ${status.cls}`} role="status">
           <span className="status-dot" />
-          <p>{status.label}</p>
+          {status.label}
         </div>
-
-        <h2>Your Try-On Result</h2>
-
-        <div className="try-on-comparison">
-          <div className="comparison-card">
-            <h3>Original Photo</h3>
-            <div className="comparison-image">
-              {previewImageSrc ? (
-                <Image
-                  src={previewImageSrc}
-                  alt="Selected try-on source"
-                  width={600}
-                  height={800}
-                  unoptimized
-                />
-              ) : (
-                <div className="comparison-placeholder">
-                  <span>
-                    <FiCamera aria-hidden="true" />
-                  </span>
-                  <p>Your uploaded photo will appear here.</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="comparison-card">
-            <h3>Virtual Try-On Result</h3>
-            <div
-              className={
-                isGenerating
-                  ? "comparison-image is-scanning"
-                  : "comparison-image"
-              }
-            >
-              {generatedImageUrl ? (
-                <Image
-                  src={generatedImageUrl}
-                  alt="AI-generated virtual try-on result"
-                  width={600}
-                  height={800}
-                  unoptimized
-                />
-              ) : (
-                <div className="comparison-placeholder">
-                  <span>
-                    <HiOutlineSparkles aria-hidden="true" />
-                  </span>
-                  <p>
-                    {isGenerating
-                      ? "Generating your virtual try-on..."
-                      : "Your virtual try-on result will appear here."}
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="download-result-section">
-        <button
-          type="button"
-          className="download-result-btn"
-          disabled={!generatedImageUrl}
-          onClick={onDownloadResult}
-        >
-          <FiDownload aria-hidden="true" /> Download Try-On Result
-        </button>
-        <p>
-          {generatedImageUrl
-            ? "Your generated Try-On image is ready to download."
-            : "Generate your virtual try-on first to download the result."}
-        </p>
       </div>
-    </>
+
+      <div
+        className={`tryon-preview-shell ${isGenerating ? "is-generating" : ""}`}
+      >
+        <div className="tryon-preview-canvas" ref={canvasRef}>
+          {displayImage ? (
+            <Image
+              key={displayImage}
+              src={displayImage}
+              alt={
+                generatedImageUrl
+                  ? "Generated virtual try-on result"
+                  : "Selected model preview"
+              }
+              width={900}
+              height={1200}
+              unoptimized
+              priority
+              className="tryon-preview-image"
+            />
+          ) : (
+            <div className="tryon-preview-empty">
+              <span>
+                <HiOutlineSparkles aria-hidden="true" />
+              </span>
+              <strong>Your look starts here</strong>
+              <p>
+                Choose a model or upload a photo, then select a garment to
+                prepare your preview.
+              </p>
+            </div>
+          )}
+          {isGenerating && (
+            <>
+              <span className="tryon-scan-beam" ref={beamRef} />
+              <span className="tryon-scan-caption">Rendering your look</span>
+            </>
+          )}
+          {generatedImageUrl && (
+            <span className="tryon-result-stamp">AI RESULT</span>
+          )}
+        </div>
+        <div className="tryon-preview-toolbar">
+          <span>
+            <FiMaximize2 aria-hidden="true" /> Studio canvas
+          </span>
+          <button
+            type="button"
+            onClick={onDownloadResult}
+            disabled={!generatedImageUrl}
+          >
+            <FiDownload aria-hidden="true" /> Download result
+          </button>
+        </div>
+      </div>
+      <p className="tryon-preview-footnote">
+        Preview images are generated from your selected photo or model and
+        garment.
+      </p>
+    </section>
   );
 }

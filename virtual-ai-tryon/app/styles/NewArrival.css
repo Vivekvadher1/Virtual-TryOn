@@ -1,163 +1,315 @@
-/* =========================
-   NEW ARRIVALS SECTION
-========================= */
+
+/* =========================================================
+   NEW ARRIVALS — PREMIUM SAGE BURGUNDY LAYOUT
+   ========================================================= */
 
 .new-arrivals-section {
-    padding: 90px 7%;
-    background: var(--gradient-soft-bg);
-    overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(78px, 8vw, 112px) 6%;
+  background: var(--sb-sage-soft, #e9eee5);
 }
 
-/* =========================
-   SECTION HEADER
-========================= */
+.new-arrivals-section::before {
+  position: absolute;
+  z-index: -1;
+  top: -190px;
+  left: -170px;
+  width: 460px;
+  height: 460px;
+  border: 1px solid rgba(113, 59, 74, 0.1);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.new-arrivals-section::after {
+  position: absolute;
+  z-index: -1;
+  top: -125px;
+  left: -105px;
+  width: 330px;
+  height: 330px;
+  border: 1px solid rgba(120, 139, 114, 0.16);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+/* =========================================================
+   SPLIT SECTION HEADER
+   ========================================================= */
 
 .new-arrivals-header {
-    text-align: center;
-    max-width: 650px;
-    margin: 0 auto 50px;
-    animation: uiFadeUp 0.6s ease forwards;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  max-width: 1320px;
+  margin: 0 auto 42px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid rgba(113, 59, 74, 0.17);
+  text-align: left;
 }
 
 .new-arrivals-label {
-    display: inline-block;
-    color: var(--brand-violet);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 14px;
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: fit-content;
+  margin: 0 0 14px;
+  color: var(--sb-burgundy, #713b4a);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.new-arrivals-label::before {
+  width: 28px;
+  height: 2px;
+  background: var(--sb-burgundy, #713b4a);
+  content: "";
 }
 
 .new-arrivals-header h2 {
-    font-size: clamp(30px, 4vw, 44px);
-    font-weight: 800;
-    color: #1f1635;
-    margin-bottom: 14px;
-    line-height: 1.2;
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0 0 12px;
+  color: var(--sb-text, #292b26);
+  font-family: var(--font-display, inherit);
+  font-size: clamp(2.3rem, 5vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
 }
 
 .new-arrivals-header p {
-    font-size: 15px;
-    color: #77718a;
-    line-height: 1.7;
+  grid-column: 1;
+  grid-row: 3;
+  max-width: 520px;
+  margin: 0;
+  color: var(--sb-text-muted, #77766f);
+  font-size: 0.95rem;
+  line-height: 1.8;
 }
 
-/* =========================
-   PRODUCT GRID
-========================= */
-
-.new-arrivals-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 26px;
-    max-width: 1400px;
-    margin: 0 auto;
-}
-
-/* =========================
-   PRODUCT CARD ANIMATION
-========================= */
-
-.new-arrivals-grid .product-card {
-    animation: uiFadeUp 0.6s ease both;
-}
-
-.new-arrivals-grid .product-card:nth-child(1) {
-    animation-delay: 0.1s;
-}
-
-.new-arrivals-grid .product-card:nth-child(2) {
-    animation-delay: 0.2s;
-}
-
-.new-arrivals-grid .product-card:nth-child(3) {
-    animation-delay: 0.3s;
-}
-
-.new-arrivals-grid .product-card:nth-child(4) {
-    animation-delay: 0.4s;
-}
-
-/* =========================
-   LOADING / EMPTY / ERROR
-========================= */
-
-.new-arrivals-section>p {
-    text-align: center;
-    padding: 35px 15px;
-    font-size: 15px;
-    color: #77718a;
-}
-
-
-/* =========================
+/* =========================================================
    VIEW ALL LINK
-========================= */
+   ========================================================= */
 
 .new-arrivals-view-all {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    justify-content: center;
-    margin-top: 20px;
-    color: var(--brand-violet);
-    font-size: 14px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: color 0.3s ease, transform 0.3s ease;
+  grid-column: 2;
+  grid-row: 1 / 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  align-self: center;
+  min-height: 49px;
+  margin-left: 25px;
+  padding: 0 22px;
+  color: var(--sb-burgundy, #713b4a);
+  background: var(--sb-surface, #ffffff);
+  border: 1px solid rgba(113, 59, 74, 0.22);
+  border-radius: var(--sb-radius-pill, 999px);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 250ms ease,
+    background 250ms ease,
+    border-color 250ms ease,
+    transform 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.new-arrivals-view-all svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 250ms ease;
 }
 
 .new-arrivals-view-all:hover {
-    color: var(--brand-purple);
-    transform: translateX(5px);
+  color: #ffffff;
+  background: var(--sb-burgundy, #713b4a);
+  border-color: var(--sb-burgundy, #713b4a);
+  box-shadow: 0 8px 20px rgba(113, 59, 74, 0.13);
+  transform: translateY(-2px);
 }
 
+.new-arrivals-view-all:hover svg {
+  transform: translateX(4px);
+}
 
-/* =========================
-   RESPONSIVE DESIGN
-========================= */
+.new-arrivals-view-all:focus-visible {
+  outline: 3px solid var(--sb-burgundy, #713b4a);
+  outline-offset: 4px;
+}
+
+/* =========================================================
+   PRODUCT GRID
+   ========================================================= */
+
+.new-arrivals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 25px;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+/* =========================================================
+   PRODUCT CARD REVEAL
+   ========================================================= */
+
+.new-arrivals-grid .product-card {
+  animation: uiFadeUp 0.55s ease both;
+}
+
+.new-arrivals-grid .product-card:nth-child(1) {
+  animation-delay: 0.08s;
+}
+
+.new-arrivals-grid .product-card:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.new-arrivals-grid .product-card:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.new-arrivals-grid .product-card:nth-child(4) {
+  animation-delay: 0.32s;
+}
+
+/* =========================================================
+   LOADING / ERROR / EMPTY STATE
+   ========================================================= */
+
+.new-arrivals-section > p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 30px;
+  color: var(--sb-text-muted, #77766f);
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(113, 59, 74, 0.12);
+  border-radius: var(--sb-radius-card, 20px);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
 
 @media (max-width: 1024px) {
-    .new-arrivals-section {
-        padding: 75px 5%;
-    }
+  .new-arrivals-section {
+    padding-right: 5%;
+    padding-left: 5%;
+  }
 
-    .new-arrivals-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 22px;
-    }
+  .new-arrivals-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
 }
 
-@media (max-width: 768px) {
-    .new-arrivals-section {
-        padding: 65px 5%;
-    }
+/* =========================================================
+   MOBILE
+   ========================================================= */
 
-    .new-arrivals-header {
-        margin-bottom: 35px;
-    }
+@media (max-width: 600px) {
+  .new-arrivals-section {
+    padding: 62px 5%;
+  }
 
-    .new-arrivals-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
-    }
+  .new-arrivals-section::before {
+    top: -130px;
+    left: -240px;
+    width: 340px;
+    height: 340px;
+  }
+
+  .new-arrivals-section::after {
+    display: none;
+  }
+
+  .new-arrivals-header {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    gap: 0;
+    margin-bottom: 28px;
+    padding-bottom: 23px;
+  }
+
+  .new-arrivals-label {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 13px;
+  }
+
+  .new-arrivals-header h2 {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: clamp(2rem, 9vw, 2.65rem);
+  }
+
+  .new-arrivals-header p {
+    grid-column: 1;
+    grid-row: 3;
+    font-size: 0.88rem;
+  }
+
+  .new-arrivals-view-all {
+    grid-column: 1;
+    grid-row: 4;
+    justify-self: start;
+    min-height: 44px;
+    margin: 19px 0 0;
+    padding: 0 18px;
+    font-size: 0.82rem;
+  }
+
+  .new-arrivals-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
 }
 
-@media (max-width: 480px) {
-    .new-arrivals-section {
-        padding: 50px 4%;
-    }
+@media (max-width: 360px) {
+  .new-arrivals-grid {
+    gap: 10px;
+  }
+}
 
-    .new-arrivals-header h2 {
-        font-size: 30px;
-    }
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
 
-    .new-arrivals-header p {
-        font-size: 13px;
-    }
+@media (prefers-reduced-motion: reduce) {
+  .new-arrivals-grid .product-card {
+    animation: none;
+  }
 
-    .new-arrivals-grid {
-        gap: 12px;
-    }
+  .new-arrivals-view-all,
+  .new-arrivals-view-all svg {
+    transition: none;
+  }
+
+  .new-arrivals-view-all:hover {
+    transform: none;
+  }
 }
