@@ -1,5 +1,6 @@
 // routes/orderRoutes.js
 const express = require("express");
+const mongoose = require("mongoose");
 const { requireAdmin } = require("../middleware/authmiddleware");
 
 const Cart = require("../models/cart");
@@ -8,23 +9,19 @@ const Product = require("../models/product");
 
 const router = express.Router();
 
-// Extracts authenticated user ID regardless of whether auth middleware sets _id or id
 function getUserId(req) {
   return req.user?._id || req.user?.id;
 }
 
-// Generates a readable unique order number for display and tracking
 function generateOrderNumber() {
   const randomDigits = Math.floor(100000 + Math.random() * 900000);
   return `VAI-${Date.now().toString().slice(-5)}-${randomDigits}`;
 }
 
-// Calculates delivery fee using the same free-shipping threshold as the cart UI
 function calculateDeliveryFee(subtotal) {
   return subtotal > 0 && subtotal < 1999 ? 99 : 0;
 }
 
-// Finds the stock entry matching a product's color and size (case-insensitive)
 function findStockEntry(product, color, size) {
   const list = Array.isArray(product.variantStock) ? product.variantStock : [];
   const targetColor = String(color || "").trim().toLowerCase();
@@ -37,202 +34,219 @@ function findStockEntry(product, color, size) {
   );
 }
 
-// Creates a new order from submitted items or the user's persisted MongoDB cart
+function createOrderError(message, statusCode) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+}
+
+// Creates an order, deducts tracked stock, and clears the persisted cart atomically.
 router.post("/", async (req, res, next) => {
+  const userId = getUserId(req);
+  const {
+    shippingAddress,
+    paymentMethod = "COD",
+    items: clientItems,
+  } = req.body;
+
+  if (
+    !shippingAddress?.fullName?.trim() ||
+    !shippingAddress?.phone?.trim() ||
+    !shippingAddress?.addressLine1?.trim() ||
+    !shippingAddress?.city?.trim() ||
+    !shippingAddress?.state?.trim() ||
+    !shippingAddress?.postalCode?.trim()
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Please complete all required shipping address fields.",
+    });
+  }
+
+  const session = await mongoose.startSession();
+
   try {
-    const userId = getUserId(req);
-    const {
-      shippingAddress,
-      paymentMethod = "COD",
-      items: clientItems,
-    } = req.body;
+    let createdOrder = null;
 
-    if (
-      !shippingAddress?.fullName?.trim() ||
-      !shippingAddress?.phone?.trim() ||
-      !shippingAddress?.addressLine1?.trim() ||
-      !shippingAddress?.city?.trim() ||
-      !shippingAddress?.state?.trim() ||
-      !shippingAddress?.postalCode?.trim()
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Please complete all required shipping address fields.",
-      });
-    }
+    await session.withTransaction(async () => {
+      let sourceItems = Array.isArray(clientItems) ? clientItems : [];
 
-    let sourceItems = Array.isArray(clientItems) ? clientItems : [];
-
-    // Fallback to stored DB cart if client didn't pass items explicitly
-    if (sourceItems.length === 0) {
-      const dbCart = await Cart.findOne({ user: userId });
-      sourceItems = dbCart?.items || [];
-    }
-
-    if (sourceItems.length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Your cart is empty.",
-      });
-    }
-
-    const verifiedItems = [];
-const stockDeductions = [];
-
-    for (const raw of sourceItems) {
-      const productId = raw.productId || raw.product;
-      const quantity = Math.max(1, Number(raw.quantity) || 1);
-
-      if (!productId) continue;
-      const product = await Product.findById(productId);
-      if (!product) {
-        return res.status(404).json({
-          success: false,
-          message: `Product not found for item "${raw.productName || productId}".`,
-        });
+      // Fall back to the persisted cart when the client did not submit items.
+      if (sourceItems.length === 0) {
+        const dbCart = await Cart.findOne({ user: userId }).session(session);
+        sourceItems = dbCart?.items || [];
       }
 
-      const color = raw.color || "";
-      const size = raw.size || "";
+      if (sourceItems.length === 0) {
+        throw createOrderError("Your cart is empty.", 400);
+      }
 
-      // Enforce per-size and per-color stock when variantStock entries exist
-      if (Array.isArray(product.variantStock) && product.variantStock.length > 0) {
-        const stockEntry = findStockEntry(product, color, size);
-        const availableStock = stockEntry ? Number(stockEntry.stock) : 0;
+      const verifiedItems = [];
+      const stockDeductions = [];
 
-        if (!stockEntry || availableStock < quantity) {
-          const label = [color, size].filter(Boolean).join(" / ") || "selected variant";
-          return res.status(400).json({
-            success: false,
-            message: `Insufficient stock for "${product.name}" (${label}). Available: ${availableStock}.`,
+      for (const raw of sourceItems) {
+        const productId = raw.productId || raw.product;
+        const quantity = Math.max(1, Number(raw.quantity) || 1);
+
+        if (!productId) continue;
+
+        const product = await Product.findById(productId).session(session);
+        if (!product) {
+          throw createOrderError(
+            `Product not found for item "${raw.productName || productId}".`,
+            404,
+          );
+        }
+
+        const color = raw.color || "";
+        const size = raw.size || "";
+
+        if (
+          Array.isArray(product.variantStock) &&
+          product.variantStock.length > 0
+        ) {
+          const stockEntry = findStockEntry(product, color, size);
+          const availableStock = stockEntry ? Number(stockEntry.stock) : 0;
+
+          if (!stockEntry || availableStock < quantity) {
+            const label =
+              [color, size].filter(Boolean).join(" / ") || "selected variant";
+            throw createOrderError(
+              `Insufficient stock for "${product.name}" (${label}). Available: ${availableStock}.`,
+              400,
+            );
+          }
+
+          stockDeductions.push({
+            productId: product._id,
+            color: stockEntry.color,
+            size: stockEntry.size,
+            quantity,
           });
         }
 
-        stockDeductions.push({
-          productId: product._id,
-          color: stockEntry.color,
-          size: stockEntry.size,
+        const variantKey =
+          raw.variantKey || `${String(product._id)}__${color}__${size}`;
+        const imageUrl =
+          product.colorVariants?.find(
+            (variant) =>
+              variant.color?.toLowerCase() === color.toLowerCase(),
+          )?.image ||
+          raw.imageUrl ||
+          product.image ||
+          "";
+
+        verifiedItems.push({
+          variantKey,
+          product: product._id,
+          productName: product.name,
+          color,
+          size,
+          price: Number(product.price) || 0,
+          imageUrl,
           quantity,
         });
       }
 
-    const variantKey =
-        raw.variantKey || `${String(product._id)}__${color}__${size}`;
-      const imageUrl =
-        product.colorVariants?.find(
-          (v) => v.color?.toLowerCase() === color.toLowerCase(),
-        )?.image ||
-        raw.imageUrl ||
-        product.image ||
-        "";
-
-      verifiedItems.push({
-        variantKey,
-        product: product._id,
-        productName: product.name,
-        color,
-        size,
-        price: Number(product.price) || 0,
-        imageUrl,
-        quantity,
-      });
-    }
-
-    if (verifiedItems.length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: "No valid items found to place an order.",
-      });
-    }
-
-    // Atomically decrement per-color, per-size stock where tracked
-    const appliedDeductions = [];
-    for (const deduction of stockDeductions) {
-      const updated = await Product.findOneAndUpdate(
-        {
-          _id: deduction.productId,
-          variantStock: {
-            $elemMatch: {
-              color: deduction.color,
-              size: deduction.size,
-              stock: { $gte: deduction.quantity },
-            },
-          },
-        },
-        {
-          $inc: { "variantStock.$.stock": -deduction.quantity },
-        },
-        { new: true },
-      );
-
-      if (!updated) {
-        // Roll back earlier deductions in this request if a concurrent order won the stock
-        for (const prev of appliedDeductions) {
-          await Product.findOneAndUpdate(
-            {
-              _id: prev.productId,
-              "variantStock.color": prev.color,
-              "variantStock.size": prev.size,
-            },
-            {
-              $inc: { "variantStock.$.stock": prev.quantity },
-            },
-          );
-        }
-
-        return res.status(400).json({
-          success: false,
-          message: `Stock changed while placing your order for ${deduction.color} / ${deduction.size}. Please review your cart.`,
-        });
+      if (verifiedItems.length === 0) {
+        throw createOrderError(
+          "No valid items found to place an order.",
+          400,
+        );
       }
 
-      appliedDeductions.push(deduction);
-    }
+      // Conditional updates prevent stock from becoming negative under concurrent orders.
+      // Throwing on a failed deduction aborts and rolls back all earlier deductions.
+      for (const deduction of stockDeductions) {
+        const updated = await Product.findOneAndUpdate(
+          {
+            _id: deduction.productId,
+            variantStock: {
+              $elemMatch: {
+                color: deduction.color,
+                size: deduction.size,
+                stock: { $gte: deduction.quantity },
+              },
+            },
+          },
+          {
+            $inc: { "variantStock.$.stock": -deduction.quantity },
+          },
+          { new: true, session },
+        );
 
-    const subtotal = verifiedItems.reduce(
-      (sum, item) => sum + item.price * item.quantity,
-      0,
-    );
-    const deliveryFee = calculateDeliveryFee(subtotal);
-    const totalAmount = subtotal + deliveryFee;
+        if (!updated) {
+          throw createOrderError(
+            `Stock changed while placing your order for ${deduction.color} / ${deduction.size}. Please review your cart.`,
+            400,
+          );
+        }
+      }
 
-    const order = await Order.create({
-      user: userId,
-      orderNumber: generateOrderNumber(),
-      items: verifiedItems,
-      shippingAddress: {
-        fullName: shippingAddress.fullName.trim(),
-        phone: shippingAddress.phone.trim(),
-        addressLine1: shippingAddress.addressLine1.trim(),
-        addressLine2: (shippingAddress.addressLine2 || "").trim(),
-        city: shippingAddress.city.trim(),
-        state: shippingAddress.state.trim(),
-        postalCode: shippingAddress.postalCode.trim(),
-        country: (shippingAddress.country || "India").trim(),
-      },
-      paymentMethod: ["COD", "UPI", "CARD"].includes(paymentMethod)
-        ? paymentMethod
-        : "COD",
-      subtotal,
-      deliveryFee,
-      totalAmount,
-      status: "Placed",
+      const subtotal = verifiedItems.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0,
+      );
+      const deliveryFee = calculateDeliveryFee(subtotal);
+      const totalAmount = subtotal + deliveryFee;
+
+      const [order] = await Order.create(
+        [
+          {
+            user: userId,
+            orderNumber: generateOrderNumber(),
+            items: verifiedItems,
+            shippingAddress: {
+              fullName: shippingAddress.fullName.trim(),
+              phone: shippingAddress.phone.trim(),
+              addressLine1: shippingAddress.addressLine1.trim(),
+              addressLine2: (shippingAddress.addressLine2 || "").trim(),
+              city: shippingAddress.city.trim(),
+              state: shippingAddress.state.trim(),
+              postalCode: shippingAddress.postalCode.trim(),
+              country: (shippingAddress.country || "India").trim(),
+            },
+            paymentMethod: ["COD", "UPI", "CARD"].includes(paymentMethod)
+              ? paymentMethod
+              : "COD",
+            subtotal,
+            deliveryFee,
+            totalAmount,
+            status: "Placed",
+          },
+        ],
+        { session },
+      );
+
+      // Cart clearing commits or rolls back with the order and stock updates.
+      await Cart.updateOne(
+        { user: userId },
+        { $set: { items: [] } },
+        { session },
+      );
+
+      createdOrder = order;
     });
-
-    // Clear the user's persisted MongoDB cart after order placement
-    await Cart.findOneAndUpdate({ user: userId }, { $set: { items: [] } });
 
     return res.status(201).json({
       success: true,
       message: "Order placed successfully.",
-      data: order,
+      data: createdOrder,
     });
   } catch (err) {
-    next(err);
+    if (err.statusCode) {
+      return res.status(err.statusCode).json({
+        success: false,
+        message: err.message,
+      });
+    }
+
+    return next(err);
+  } finally {
+    await session.endSession();
   }
 });
 
-// Lists all orders placed by the authenticated user, newest first
 router.get("/", async (req, res, next) => {
   try {
     const userId = getUserId(req);
@@ -246,7 +260,6 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-// Lists all orders across customers for admin management, newest first
 router.get("/admin", requireAdmin, async (req, res, next) => {
   try {
     const orders = await Order.find({})
@@ -262,47 +275,6 @@ router.get("/admin", requireAdmin, async (req, res, next) => {
   }
 });
 
-// Updates the fulfillment status of an existing order
-// router.patch("/:id/status", requireAdmin, async (req, res, next) => {
-//   try {
-//     const allowedStatuses = [
-//       "Placed",
-//       "Confirmed",
-//       "Shipped",
-//       "Delivered",
-//       "Cancelled",
-//     ];
-//     const nextStatus = String(req.body.status || "").trim();
-
-//     if (!allowedStatuses.includes(nextStatus)) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid order status value.",
-//       });
-//     }
-
-//     const updatedOrder = await Order.findByIdAndUpdate(
-//       req.params.id,
-//       { $set: { status: nextStatus } },
-//       { new: true, runValidators: true },
-//     ).populate("user", "name email");
-
-//     if (!updatedOrder) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Order not found.",
-//       });
-//     }
-
-//     return res.status(200).json({
-//       success: true,
-//       message: `Order status updated to ${nextStatus}.`,
-//       data: updatedOrder,
-//     });
-//   } catch (err) {
-//     next(err);
-//   }
-// });
 router.patch("/:id/status", requireAdmin, async (req, res, next) => {
   try {
     const allowedStatuses = [
@@ -331,7 +303,7 @@ router.patch("/:id/status", requireAdmin, async (req, res, next) => {
 
     const previousStatus = existingOrder.status;
 
-    // Restore stock when an active order moves to Cancelled
+    // Restore stock when an active order moves to Cancelled.
     if (previousStatus !== "Cancelled" && nextStatus === "Cancelled") {
       for (const item of existingOrder.items || []) {
         if (!item.product || !item.color || !item.size) continue;
