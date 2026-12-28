@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Product = require("../models/product");
 const User = require("../models/user");
+const AdminRoleGuard = require("../models/adminRoleGuard");
 const { requireAuth, requireAdmin } = require("../middleware/authmiddleware");
 
 const router = express.Router();
@@ -81,24 +82,60 @@ router.patch("/users/:id/role", async (req, res, next) => {
       });
     }
 
-    if (String(req.user._id) === id && role !== "admin") {
+    const targetId = new mongoose.Types.ObjectId(id);
+    if (req.user._id.equals(targetId) && role !== "admin") {
       return res.status(400).json({
         success: false,
         message: "You cannot remove your own admin role.",
       });
     }
 
-    const updated = await User.findByIdAndUpdate(
-      id,
-      { role },
-      { new: true },
+    // Ensure the shared guard exists before opening the transaction.
+    // Its version update below serializes role changes across concurrent requests.
+    await AdminRoleGuard.updateOne(
+      { _id: "global" },
+      { $setOnInsert: { version: 0 } },
+      { upsert: true },
     );
 
-    if (!updated) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found.",
+    const session = await mongoose.startSession();
+    let updated;
+
+    try {
+      await session.withTransaction(async () => {
+        await AdminRoleGuard.updateOne(
+          { _id: "global" },
+          { $inc: { version: 1 } },
+          { session },
+        );
+
+        const current = await User.findById(targetId).session(session);
+        if (!current) {
+          const error = new Error("User not found.");
+          error.statusCode = 404;
+          throw error;
+        }
+
+        if (current.role === "admin" && role !== "admin") {
+          const adminCount = await User.countDocuments({ role: "admin" }).session(
+            session,
+          );
+
+          if (adminCount <= 1) {
+            const error = new Error(
+              "The last administrator cannot be demoted. Promote another user first.",
+            );
+            error.statusCode = 409;
+            throw error;
+          }
+        }
+
+        current.role = role;
+        await current.save({ session });
+        updated = current;
       });
+    } finally {
+      await session.endSession();
     }
 
     return res.status(200).json({
@@ -107,6 +144,13 @@ router.patch("/users/:id/role", async (req, res, next) => {
       data: updated.toSafeJSON(),
     });
   } catch (error) {
+    if (error.statusCode === 404 || error.statusCode === 409) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
     next(error);
   }
 });
