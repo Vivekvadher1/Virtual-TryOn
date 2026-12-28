@@ -109,6 +109,18 @@ router.patch("/users/:id/role", async (req, res, next) => {
           { session },
         );
 
+        // The caller may have been demoted after requireAdmin ran.
+        // Re-check the actor inside the serialized transaction.
+        const actingAdmin = await User.findById(req.user._id)
+          .select("role")
+          .session(session);
+
+        if (!actingAdmin || actingAdmin.role !== "admin") {
+          const error = new Error("Admin access is no longer available.");
+          error.statusCode = 403;
+          throw error;
+        }
+
         const current = await User.findById(targetId).session(session);
         if (!current) {
           const error = new Error("User not found.");
@@ -144,7 +156,11 @@ router.patch("/users/:id/role", async (req, res, next) => {
       data: updated.toSafeJSON(),
     });
   } catch (error) {
-    if (error.statusCode === 404 || error.statusCode === 409) {
+    if (
+      error.statusCode === 403 ||
+      error.statusCode === 404 ||
+      error.statusCode === 409
+    ) {
       return res.status(error.statusCode).json({
         success: false,
         message: error.message,
