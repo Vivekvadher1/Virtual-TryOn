@@ -35,13 +35,12 @@ router.post("/register", async (req, res, next) => {
       });
     }
 
-    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-    const role = adminEmail && email === adminEmail ? "admin" : "user";
-
+    // Public registration must never grant privileged roles.
     const user = await User.create({
       name,
       email,
       passwordHash: User.hashPassword(password),
+      role: "user",
     });
 
     const token = signAuthToken(user._id);
