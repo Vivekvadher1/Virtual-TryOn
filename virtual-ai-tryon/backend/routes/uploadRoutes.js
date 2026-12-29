@@ -4,6 +4,7 @@ const path = require("path");
 const fs = require("fs");
 const cloudinary = require("../config/cloudinary");
 const { requireAdmin, requireAuth } = require("../middleware/authmiddleware");
+const { createPhotoAccessToken } = require("../utils/tryonPhotoAccess");
 
 const router = express.Router();
 
@@ -109,6 +110,7 @@ router.post(
           url: result.secure_url,
           public_id: result.public_id,
         },
+        photoAccessToken: createPhotoAccessToken(req.user._id, result.secure_url),
       });
     } catch (error) {
       await removeTempFile(tempFilePath);
