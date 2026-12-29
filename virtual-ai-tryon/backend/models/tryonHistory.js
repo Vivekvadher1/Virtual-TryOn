@@ -42,7 +42,7 @@ const tryOnHistorySchema = new mongoose.Schema(
     },
     shareToken: {
       type: String,
-      default: null,
+      default: undefined,
       select: false,
       unique: true,
       sparse: true,
