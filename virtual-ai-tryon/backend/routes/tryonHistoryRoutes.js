@@ -24,34 +24,23 @@ async function uploadTryOnAsset(imageInput) {
   });
 }
 
-// Publicly fetches non-sensitive look details for a shared try-on output
-router.get("/share/:id", async (req, res, next) => {
+// Public sharing is opt-in and uses a high-entropy token rather than a MongoDB ID.
+router.get("/share/:token", async (req, res, next) => {
   try {
-    const { id } = req.params;
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(404).json({
-        success: false,
-        message: "Shared look not found.",
-      });
+    const token = String(req.params.token || "");
+    if (!/^[a-f0-9]{64}$/i.test(token)) {
+      return res.status(404).json({ success: false, message: "Shared look not found." });
     }
 
-    const look = await TryOnHistory.findById(id)
-      .select(
-        "product productName color size resultImageUrl garmentImageUrl createdAt"
-      )
+    const look = await TryOnHistory.findOne({ shareToken: token })
+      .select("product productName color size resultImageUrl garmentImageUrl createdAt")
       .lean();
 
     if (!look) {
-      return res.status(404).json({
-        success: false,
-        message: "Shared look not found.",
-      });
+      return res.status(404).json({ success: false, message: "Shared look not found." });
     }
 
-    return res.status(200).json({
-      success: true,
-      data: look,
-    });
+    return res.status(200).json({ success: true, data: look });
   } catch (err) {
     next(err);
   }
@@ -125,6 +114,60 @@ router.get("/", async (req, res, next) => {
       success: true,
       data: history,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Enables sharing only when the owner explicitly requests a share link.
+router.post("/:id/share", async (req, res, next) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, message: "Saved try-on item not found." });
+    }
+
+    const entry = await TryOnHistory.findOne({
+      _id: req.params.id,
+      user: getUserId(req),
+    }).select("+shareToken");
+
+    if (!entry) {
+      return res.status(404).json({ success: false, message: "Saved try-on item not found." });
+    }
+
+    const shareToken = entry.shareToken || entry.enableSharing();
+    await entry.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Share link enabled.",
+      data: { shareToken },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Revokes an existing public share link immediately.
+router.delete("/:id/share", async (req, res, next) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, message: "Saved try-on item not found." });
+    }
+
+    const entry = await TryOnHistory.findOne({
+      _id: req.params.id,
+      user: getUserId(req),
+    }).select("+shareToken");
+
+    if (!entry) {
+      return res.status(404).json({ success: false, message: "Saved try-on item not found." });
+    }
+
+    entry.shareToken = undefined;
+    await entry.save();
+
+    return res.status(200).json({ success: true, message: "Share link revoked." });
   } catch (err) {
     next(err);
   }
