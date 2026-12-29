@@ -113,6 +113,7 @@ router.get("/", async (req, res, next) => {
 
     const data = history.map(({ shareToken, ...item }) => ({
       ...item,
+      shareToken: shareToken || null,
       isShared: Boolean(shareToken),
     }));
 
