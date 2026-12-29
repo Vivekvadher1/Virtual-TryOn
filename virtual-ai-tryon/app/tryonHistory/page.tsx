@@ -40,6 +40,7 @@ export default function SavedTryOnsPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [sharingId, setSharingId] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadSavedTryOns() {
@@ -82,15 +83,55 @@ export default function SavedTryOnsPage() {
   }, []);
 
   async function handleCopyShareLink(id: string) {
-    const shareUrl = `${window.location.origin}/look?id=${encodeURIComponent(id)}`;
+    setSharingId(id);
+    setErrorMsg("");
+
     try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopiedId(id);
-      setTimeout(() => {
-        setCopiedId((prev) => (prev === id ? null : prev));
-      }, 2000);
-    } catch {
-      window.prompt("Copy this shareable look link:", shareUrl);
+      const res = await fetch(`${API_BASE}/api/tryon-history/${encodeURIComponent(id)}/share`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload.success || !payload.data?.shareToken) {
+        throw new Error(payload.message || "Unable to create a share link.");
+      }
+
+      const shareUrl = `${window.location.origin}/look?token=${encodeURIComponent(payload.data.shareToken)}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        setCopiedId(id);
+        setTimeout(() => {
+          setCopiedId((prev) => (prev === id ? null : prev));
+        }, 2000);
+      } catch {
+        window.prompt("Copy this shareable look link:", shareUrl);
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Unable to create a share link.");
+    } finally {
+      setSharingId(null);
+    }
+  }
+
+  async function handleRevokeShareLink(id: string) {
+    setSharingId(id);
+    setErrorMsg("");
+
+    try {
+      const res = await fetch(`${API_BASE}/api/tryon-history/${encodeURIComponent(id)}/share`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload.success) {
+        throw new Error(payload.message || "Unable to revoke the share link.");
+      }
+      setCopiedId((prev) => (prev === id ? null : prev));
+      setErrorMsg("Share link revoked.");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Unable to revoke the share link.");
+    } finally {
+      setSharingId(null);
     }
   }
 
@@ -248,6 +289,7 @@ export default function SavedTryOnsPage() {
                       <button
                         type="button"
                         onClick={() => handleCopyShareLink(item._id)}
+                        disabled={sharingId === item._id}
                         className={`tryon-share-btn ${isCopied ? "is-copied" : ""}`}
                         aria-label={
                           isCopied
@@ -260,6 +302,15 @@ export default function SavedTryOnsPage() {
                         ) : (
                           <FiShare2 aria-hidden="true" />
                         )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRevokeShareLink(item._id)}
+                        disabled={sharingId === item._id}
+                        className="tryon-delete-btn"
+                        aria-label={`Revoke share link for ${item.productName}`}
+                      >
+                        Revoke Link
                       </button>
                     </div>
                   </div>
