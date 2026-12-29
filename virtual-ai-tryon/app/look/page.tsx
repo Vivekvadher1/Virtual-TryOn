@@ -53,7 +53,7 @@ export default function SharedLookPage() {
 
 function SharedLookContent() {
   const searchParams = useSearchParams();
-  const id = searchParams.get("id")?.trim() || "";
+  const token = searchParams.get("token")?.trim() || "";
   const [look, setLook] = useState<SharedLookData | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -63,7 +63,7 @@ function SharedLookContent() {
     let active = true;
 
     async function loadSharedLook() {
-      if (!id) {
+      if (!token) {
         if (active) {
           setNotFound(true);
           setLoading(false);
@@ -76,7 +76,7 @@ function SharedLookContent() {
         setNotFound(false);
 
         const res = await fetch(
-          `${API_BASE}/api/tryon-history/share/${encodeURIComponent(id)}`
+          `${API_BASE}/api/tryon-history/share/${encodeURIComponent(token)}`
         );
         if (res.status === 404) {
           if (active) setNotFound(true);
@@ -104,7 +104,7 @@ function SharedLookContent() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [token]);
 
   const handleCopyLink = async () => {
     try {
