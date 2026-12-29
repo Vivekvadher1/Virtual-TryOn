@@ -1,6 +1,8 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const Product = require("../models/product");
+const { requireAuth } = require("../middleware/authmiddleware");
+const { verifyPhotoAccessToken } = require("../utils/tryonPhotoAccess");
 
 const router = express.Router();
 
@@ -11,6 +13,11 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const MAX_CONCURRENT_GENERATIONS = 2;
 const generationAttempts = new Map();
+
+async function optionalAuth(req, res, next) {
+  if (!req.headers.authorization) return next();
+  return requireAuth(req, res, next);
+}
 
 function getClientKey(req) {
   return req.ip || req.socket?.remoteAddress || "unknown";
@@ -135,9 +142,9 @@ function toGarmentCloudinaryUrl(imageUrl) {
   return `${prefix}${marker}e_trim:10/c_pad,w_768,h_1024,b_auto,f_jpg,q_auto,a_exif/${cleanPublicId}.jpg`;
 }
 
-router.post("/", limitGenerationRequests, async (req, res, next) => {
+router.post("/", optionalAuth, limitGenerationRequests, async (req, res, next) => {
   try {
-    const { personImageUrl, garmentImageUrl, garmentCategory, productId } =
+    const { personImageUrl, garmentImageUrl, garmentCategory, productId, personPhotoAccessToken } =
       req.body || {};
 
     if (
@@ -181,6 +188,31 @@ router.post("/", limitGenerationRequests, async (req, res, next) => {
       if (!resolvedGarmentUrl) {
         resolvedGarmentUrl =
           product.colorVariants?.[0]?.image || product.image || "";
+      }
+    }
+
+    let parsedPersonUrl;
+    try {
+      parsedPersonUrl = new URL(personImageUrl);
+    } catch {
+      parsedPersonUrl = null;
+    }
+
+    const isUploadedPersonalPhoto = Boolean(
+      parsedPersonUrl?.pathname.includes("/virtual-ai-tryon/user-photos/"),
+    );
+
+    if (isUploadedPersonalPhoto) {
+      const userId = req.user?._id || req.user?.id;
+      if (
+        !userId ||
+        !verifyPhotoAccessToken(personPhotoAccessToken, userId, personImageUrl)
+      ) {
+        return res.status(401).json({
+          success: false,
+          code: "TRYON_PERSON_PHOTO_UNAUTHORIZED",
+          message: "Please upload your personal photo again before generating a try-on.",
+        });
       }
     }
 
