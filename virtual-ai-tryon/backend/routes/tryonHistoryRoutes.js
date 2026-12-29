@@ -106,13 +106,19 @@ router.post("/", async (req, res, next) => {
 router.get("/", async (req, res, next) => {
   try {
     const userId = getUserId(req);
-    const history = await TryOnHistory.find({ user: userId }).sort({
-      createdAt: -1,
-    });
+    const history = await TryOnHistory.find({ user: userId })
+      .select("+shareToken")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const data = history.map(({ shareToken, ...item }) => ({
+      ...item,
+      isShared: Boolean(shareToken),
+    }));
 
     return res.status(200).json({
       success: true,
-      data: history,
+      data,
     });
   } catch (err) {
     next(err);
