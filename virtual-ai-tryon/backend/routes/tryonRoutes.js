@@ -126,7 +126,7 @@ function toPortraitCloudinaryUrl(imageUrl) {
   if (!imageUrl.includes(marker)) return imageUrl;
 
   const [prefix, rest] = imageUrl.split(marker);
-  const cleanPublicId = rest.replace(/\\.[a-zA-Z0-9]+(\\?.*)?$/, "");
+  const cleanPublicId = rest.replace(/\.[a-zA-Z0-9]+(\?.*)?$/, "");
 
   return `${prefix}${marker}c_fill,g_auto,w_768,h_1024,f_jpg,q_auto,a_exif/${cleanPublicId}.jpg`;
 }
@@ -137,7 +137,7 @@ function toGarmentCloudinaryUrl(imageUrl) {
   if (!imageUrl.includes(marker)) return imageUrl;
 
   const [prefix, rest] = imageUrl.split(marker);
-  const cleanPublicId = rest.replace(/\\.[a-zA-Z0-9]+(\\?.*)?$/, "");
+  const cleanPublicId = rest.replace(/\.[a-zA-Z0-9]+(\?.*)?$/, "");
 
   return `${prefix}${marker}e_trim:10/c_pad,w_768,h_1024,b_auto,f_jpg,q_auto,a_exif/${cleanPublicId}.jpg`;
 }
