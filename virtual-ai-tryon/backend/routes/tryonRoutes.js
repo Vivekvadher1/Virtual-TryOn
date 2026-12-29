@@ -13,6 +13,16 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const MAX_CONCURRENT_GENERATIONS = 2;
 const generationAttempts = new Map();
+const MAX_RATE_LIMIT_KEYS = 10000;
+
+const ALLOWED_VIRTUAL_MODEL_URLS = new Set([
+  "https://res.cloudinary.com/dtgxlzlmw/image/upload/v1795285938/Male-1.png",
+  "https://res.cloudinary.com/dtgxlzlmw/image/upload/v1795285939/Male-2.png",
+  "https://res.cloudinary.com/dtgxlzlmw/image/upload/v1795285940/Male-3.png",
+  "https://res.cloudinary.com/dtgxlzlmw/image/upload/v1795285856/Female-1.png",
+  "https://res.cloudinary.com/dtgxlzlmw/image/upload/v1795285856/Female-2.png",
+  "https://res.cloudinary.com/dtgxlzlmw/image/upload/v1795285857/Female-3.png",
+]);
 
 async function optionalAuth(req, res, next) {
   if (!req.headers.authorization) return next();
@@ -37,6 +47,11 @@ function limitGenerationRequests(req, res, next) {
 
   const key = getClientKey(req);
   let entry = generationAttempts.get(key);
+
+  if (!entry && generationAttempts.size >= MAX_RATE_LIMIT_KEYS) {
+    const oldestKey = generationAttempts.keys().next().value;
+    if (oldestKey) generationAttempts.delete(oldestKey);
+  }
 
   if (!entry || now - entry.windowStartedAt >= RATE_LIMIT_WINDOW_MS) {
     entry = { count: 0, windowStartedAt: now };
@@ -158,7 +173,7 @@ router.post("/", optionalAuth, limitGenerationRequests, async (req, res, next) =
       });
     }
 
-    if (productId && !mongoose.Types.ObjectId.isValid(productId)) {
+    if (productId && (typeof productId !== "string" || !mongoose.Types.ObjectId.isValid(productId))) {
       return res.status(400).json({
         success: false,
         code: "TRYON_INVALID_PRODUCT_ID",
@@ -214,6 +229,12 @@ router.post("/", optionalAuth, limitGenerationRequests, async (req, res, next) =
           message: "Please upload your personal photo again before generating a try-on.",
         });
       }
+    } else if (!ALLOWED_VIRTUAL_MODEL_URLS.has(personImageUrl)) {
+      return res.status(400).json({
+        success: false,
+        code: "TRYON_INVALID_PERSON_SOURCE",
+        message: "Choose one of the available virtual models or upload your personal photo.",
+      });
     }
 
     if (
