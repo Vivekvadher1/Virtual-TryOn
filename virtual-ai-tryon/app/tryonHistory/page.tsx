@@ -98,6 +98,10 @@ export default function SavedTryOnsPage() {
         throw new Error(payload.message || "Unable to create a share link.");
       }
 
+      setItems((prev) => prev.map((item) => item._id === id
+        ? { ...item, isShared: true, shareToken: payload.data.shareToken }
+        : item));
+
       const shareUrl = `${window.location.origin}/look?token=${encodeURIComponent(payload.data.shareToken)}`;
       try {
         await navigator.clipboard.writeText(shareUrl);
@@ -128,6 +132,9 @@ export default function SavedTryOnsPage() {
       if (!res.ok || !payload.success) {
         throw new Error(payload.message || "Unable to revoke the share link.");
       }
+      setItems((prev) => prev.map((item) => item._id === id
+        ? { ...item, isShared: false, shareToken: null }
+        : item));
       setCopiedId((prev) => (prev === id ? null : prev));
       setErrorMsg("Share link revoked.");
     } catch (err) {
