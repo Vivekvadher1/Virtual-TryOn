@@ -110,7 +110,6 @@ router.post(
           url: result.secure_url,
           public_id: result.public_id,
         },
-        photoAccessToken: createPhotoAccessToken(req.user._id, result.secure_url),
       });
     } catch (error) {
       await removeTempFile(tempFilePath);
@@ -147,6 +146,7 @@ router.post(
           url: result.secure_url,
           public_id: result.public_id,
         },
+        photoAccessToken: createPhotoAccessToken(req.user._id, result.secure_url),
       });
     } catch (error) {
       await removeTempFile(tempFilePath);
