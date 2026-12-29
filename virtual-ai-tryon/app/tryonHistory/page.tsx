@@ -15,6 +15,7 @@ interface SavedTryOnItem {
   color?: string;
   size?: string;
   resultImageUrl: string;
+  isShared?: boolean;
   createdAt: string;
 }
 
@@ -303,15 +304,17 @@ export default function SavedTryOnsPage() {
                           <FiShare2 aria-hidden="true" />
                         )}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRevokeShareLink(item._id)}
-                        disabled={sharingId === item._id}
-                        className="tryon-delete-btn"
-                        aria-label={`Revoke share link for ${item.productName}`}
-                      >
-                        Revoke Link
-                      </button>
+                      {item.isShared && (
+                        <button
+                          type="button"
+                          onClick={() => handleRevokeShareLink(item._id)}
+                          disabled={sharingId === item._id}
+                          className="tryon-delete-btn"
+                          aria-label={`Revoke share link for ${item.productName}`}
+                        >
+                          Revoke Link
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
