@@ -58,6 +58,7 @@ function TryOnContent() {
   const [lastUploadedFile, setLastUploadedFile] = useState<File | null>(null);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [uploadedPhotoUrl, setUploadedPhotoUrl] = useState<string | null>(null);
+  const [photoAccessToken, setPhotoAccessToken] = useState<string | null>(null);
   const [, setUploadedPhotoPublicId] = useState<string | null>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [photoUploadError, setPhotoUploadError] = useState("");
@@ -282,6 +283,7 @@ function TryOnContent() {
     setLastUploadedFile(null);
     setUploadedImage(null);
     setUploadedPhotoUrl(null);
+    setPhotoAccessToken(null);
     setUploadedPhotoPublicId(null);
     setPhotoUploadError("");
     setGenerationMessage("");
@@ -310,6 +312,7 @@ function TryOnContent() {
       }
 
       setUploadedPhotoUrl(data.image.url);
+      setPhotoAccessToken(data.photoAccessToken);
       setUploadedPhotoPublicId(data.image.public_id);
     } catch (err) {
       setPhotoUploadError(
@@ -340,6 +343,7 @@ function TryOnContent() {
     setLastUploadedFile(file);
     setUploadedImage(URL.createObjectURL(file));
     setUploadedPhotoUrl(null);
+    setPhotoAccessToken(null);
     setUploadedPhotoPublicId(null);
     setPhotoUploadError("");
     setGenerationMessage("");
@@ -386,12 +390,16 @@ function TryOnContent() {
 
       const res = await fetch(`${API_BASE}/api/tryon`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(selectedMode === "personal" ? getAuthHeaders() : {}),
+        },
         body: JSON.stringify({
           personImageUrl,
           garmentImageUrl: activeGarmentImage,
           garmentCategory: selectedProduct.category,
           garmentDescription,
+          ...(selectedMode === "personal" ? { personPhotoAccessToken: photoAccessToken } : {}),
         }),
       });
 
