@@ -1,5 +1,6 @@
 // models/TryOnHistory.js
 const mongoose = require("mongoose");
+const crypto = require("crypto");
 
 const tryOnHistorySchema = new mongoose.Schema(
   {
@@ -39,6 +40,13 @@ const tryOnHistorySchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+    shareToken: {
+      type: String,
+      default: null,
+      select: false,
+      unique: true,
+      sparse: true,
+    },
     garmentImageUrl: {
       type: String,
       default: "",
@@ -47,5 +55,10 @@ const tryOnHistorySchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+tryOnHistorySchema.methods.enableSharing = function () {
+  this.shareToken = crypto.randomBytes(32).toString("hex");
+  return this.shareToken;
+};
 
 module.exports = mongoose.model("TryOnHistory", tryOnHistorySchema);
