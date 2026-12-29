@@ -1,7 +1,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const cloudinary = require("../config/cloudinary");
-const TryOnHistory = require("../models/TryOnHistory");
+const TryOnHistory = require("../models/tryonHistory");
 const { requireAuth } = require("../middleware/authmiddleware");
 
 const router = express.Router();
