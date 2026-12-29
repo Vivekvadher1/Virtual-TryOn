@@ -16,6 +16,7 @@ interface SavedTryOnItem {
   size?: string;
   resultImageUrl: string;
   isShared?: boolean;
+  shareToken?: string | null;
   createdAt: string;
 }
 
@@ -236,7 +237,9 @@ export default function SavedTryOnsPage() {
       ) : (
         <section className="tryons-grid">
           {items.map((item) => {
-            const lookHref = `/look?id=${encodeURIComponent(item._id)}`;
+            const lookHref = item.shareToken
+              ? `/look?token=${encodeURIComponent(item.shareToken)}`
+              : "";
             const productHref = item.product
               ? `/explore/${item.product}${
                   item.color ? `?color=${encodeURIComponent(item.color)}` : ""
@@ -269,9 +272,11 @@ export default function SavedTryOnsPage() {
 
                   <div className="tryon-card-actions">
                     <div className="tryon-actions-primary-row">
-                      <Link href={lookHref} className="tryon-open-look-btn">
-                        Open Look
-                      </Link>
+                      {item.isShared && lookHref && (
+                        <Link href={lookHref} className="tryon-open-look-btn">
+                          Open Look
+                        </Link>
+                      )}
                       <Link href={productHref} className="tryon-view-btn">
                         Product
                       </Link>
