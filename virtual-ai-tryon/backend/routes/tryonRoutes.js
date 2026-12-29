@@ -295,6 +295,17 @@ router.post("/", optionalAuth, limitGenerationRequests, async (req, res, next) =
         throw new Error("OOTDiffusion did not return a valid generated image.");
       }
 
+      let parsedOutputUrl;
+      try {
+        parsedOutputUrl = new URL(imageUrl);
+      } catch {
+        parsedOutputUrl = null;
+      }
+
+      if (!parsedOutputUrl || parsedOutputUrl.protocol !== "https:") {
+        throw new Error("OOTDiffusion returned an unsupported image URL.");
+      }
+
       return res.status(200).json({
         success: true,
         message: "Virtual try-on generated successfully!",
@@ -309,7 +320,12 @@ router.post("/", optionalAuth, limitGenerationRequests, async (req, res, next) =
       activeGenerations = Math.max(0, activeGenerations - 1);
     }
   } catch (error) {
-    return next(error);
+    console.error("Try-on generation failed:", error.message);
+    const safeError = new Error(
+      "Try-on generation is temporarily unavailable. Please try again.",
+    );
+    safeError.statusCode = 502;
+    return next(safeError);
   }
 });
 
