@@ -32,6 +32,7 @@ function createPhotoAccessToken(
   if (
     userId === undefined ||
     userId === null ||
+    !String(userId).trim() ||
     typeof imageUrl !== "string" ||
     !imageUrl.trim()
   ) {
@@ -96,7 +97,7 @@ function verifyPhotoAccessToken(token, userId, imageUrl) {
     return (
       payload.sub === String(userId) &&
       Number.isInteger(payload.exp) &&
-      payload.exp >= Math.floor(Date.now() / 1000) &&
+      payload.exp > Math.floor(Date.now() / 1000) &&
       payload.imageHash === imageHash
     );
   } catch {
