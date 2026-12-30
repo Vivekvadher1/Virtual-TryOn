@@ -64,6 +64,10 @@ test("rejects missing user IDs and invalid image URLs when creating tokens", () 
     TypeError,
   );
   assert.throws(
+    () => createPhotoAccessToken("   ", imageUrl),
+    TypeError,
+  );
+  assert.throws(
     () => createPhotoAccessToken(userId, ""),
     TypeError,
   );
