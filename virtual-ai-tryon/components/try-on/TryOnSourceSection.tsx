@@ -17,7 +17,7 @@ interface TryOnSourceSectionProps {
   isUploadingPhoto: boolean;
   photoUploadError: string;
   lastUploadedFile: File | null;
-  onImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onImageFile: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onRetryPhotoUpload: () => void;
   onClearUploadedPhoto: () => void;
   selectedModelGender: ModelGender;
@@ -35,7 +35,7 @@ export default function TryOnSourceSection({
   isUploadingPhoto,
   photoUploadError,
   lastUploadedFile,
-  onImageUpload,
+  onImageFile,
   onRetryPhotoUpload,
   onClearUploadedPhoto,
   selectedModelGender,
@@ -54,7 +54,7 @@ export default function TryOnSourceSection({
             type="file"
             id="photo-upload"
             accept="image/png, image/jpeg, image/webp"
-            onChange={onImageUpload}
+            onChange={onImageFile}
             onClick={(e) => {
               e.currentTarget.value = "";
             }}
