@@ -6,6 +6,13 @@ const { requireAuth } = require("../middleware/authmiddleware");
 
 const router = express.Router();
 
+// History contains personal images and revocable share data. Never cache API
+// responses in browsers, reverse proxies, or intermediary CDNs.
+router.use((req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
+
 // Extracts the authenticated user ID from req.user
 function getUserId(req) {
   return req.user?._id || req.user?.id;
