@@ -587,7 +587,7 @@ function TryOnContent() {
           isUploadingPhoto={isUploadingPhoto}
           photoUploadError={photoUploadError}
           lastUploadedFile={lastUploadedFile}
-          onImageUpload={handleImageUpload}
+          onImageFile={handleImageUpload}
           onRetryPhotoUpload={handleRetryPhotoUpload}
           onClearUploadedPhoto={clearUploadedPhoto}
           selectedModelGender={selectedModelGender}
