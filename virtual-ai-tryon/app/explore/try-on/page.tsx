@@ -558,6 +558,7 @@ function TryOnContent() {
           </div>
         </section>
 
+        <div className="try-on-panels">
         <TryOnProductPanel
           productId={productId}
           product={selectedProduct}
@@ -597,6 +598,7 @@ function TryOnContent() {
           selectedVirtualModel={selectedVirtualModel}
           onSelectVirtualModel={setSelectedVirtualModel}
         />
+        </div>
       </section>
 
       <section className="try-on-summary-section">
