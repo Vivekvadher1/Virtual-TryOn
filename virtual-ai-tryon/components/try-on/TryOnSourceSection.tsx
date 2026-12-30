@@ -140,6 +140,7 @@ export default function TryOnSourceSection({
               onClick={() => {
                 onChangeModelGender(g);
                 onChangeModelIndex(0);
+                onSelectVirtualModel(VIRTUAL_MODELS[g][0]?.id ?? null);
               }}
             >
               {g === "male" ? "Male" : "Female"}
@@ -152,11 +153,12 @@ export default function TryOnSourceSection({
             type="button"
             className="model-nav-btn"
             aria-label="Previous model"
-            onClick={() =>
-              onChangeModelIndex(
-                (i) => (i - 1 + currentModels.length) % currentModels.length,
-              )
-            }
+            onClick={() => {
+              const nextIndex =
+                (modelIndex - 1 + currentModels.length) % currentModels.length;
+              onChangeModelIndex(nextIndex);
+              onSelectVirtualModel(currentModels[nextIndex]?.id ?? null);
+            }}
           >
             <FiChevronLeft aria-hidden="true" />
           </button>
@@ -198,9 +200,11 @@ export default function TryOnSourceSection({
             type="button"
             className="model-nav-btn"
             aria-label="Next model"
-            onClick={() =>
-              onChangeModelIndex((i) => (i + 1) % currentModels.length)
-            }
+            onClick={() => {
+              const nextIndex = (modelIndex + 1) % currentModels.length;
+              onChangeModelIndex(nextIndex);
+              onSelectVirtualModel(currentModels[nextIndex]?.id ?? null);
+            }}
           >
             <FiChevronRight aria-hidden="true" />
           </button>

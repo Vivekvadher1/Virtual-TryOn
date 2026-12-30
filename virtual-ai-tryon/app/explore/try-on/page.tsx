@@ -291,6 +291,11 @@ function TryOnContent() {
   };
 
   const uploadPhotoFile = useCallback(async (file: File) => {
+    if (!getAuthToken()) {
+      setPhotoUploadError("Please sign in to upload a personal photo.");
+      return;
+    }
+
     const formData = new FormData();
     formData.append("photo", file);
 
@@ -327,6 +332,11 @@ function TryOnContent() {
     const file = e.target.files?.[0];
 
     if (!file) return;
+
+    if (!getAuthToken()) {
+      setPhotoUploadError("Please sign in to upload a personal photo.");
+      return;
+    }
 
     if (!ALLOWED_TYPES.includes(file.type)) {
       setPhotoUploadError("Only JPG, PNG and WEBP images are allowed!");
