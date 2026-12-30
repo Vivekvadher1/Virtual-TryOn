@@ -63,6 +63,18 @@ router.post("/", async (req, res, next) => {
       size = "",
     } = req.body;
 
+    if (
+      productId !== null &&
+      productId !== undefined &&
+      productId !== "" &&
+      (typeof productId !== "string" || !mongoose.Types.ObjectId.isValid(productId))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid product ID is required.",
+      });
+    }
+
     const sourceImage = resultImageBase64 || resultImageUrl;
     if (!sourceImage || typeof sourceImage !== "string") {
       return res.status(400).json({
@@ -183,6 +195,13 @@ router.delete("/:id/share", async (req, res, next) => {
 // Deletes a single saved try-on item belonging to the authenticated user
 router.delete("/:id", async (req, res, next) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({
+        success: false,
+        message: "Saved try-on item not found.",
+      });
+    }
+
     const userId = getUserId(req);
     const entry = await TryOnHistory.findOne({
       _id: req.params.id,
